@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 238" width="820" height="238" role="img" aria-label="Sum of Squares benchmark race">
+<style>
+        .bg { fill: #ffffff; stroke: #e2e8f0; stroke-width: 1; }
+        .title { fill: #0f172a; font: 700 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .sub { fill: #64748b; font: 400 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+        .label { fill: #1e293b; font: 600 12.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .metric { fill: #0f172a; font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+        .ratio { fill: #64748b; font: 500 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+        .track { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1; }
+        @media (prefers-color-scheme: dark) {
+          .bg { fill: #141414; stroke: #262626; }
+          .title { fill: #f4f4f5; }
+          .sub { fill: #8e8e93; }
+          .label { fill: #e4e4e7; }
+          .metric { fill: #f4f4f5; }
+          .ratio { fill: #a1a1aa; }
+          .track { fill: #1e1e1e; stroke: #333333; }
+        }
+        @keyframes b_math_sum_squares_0 { 0% { transform: translateX(229px); } 100% { transform: translateX(641px); } }.b_math_sum_squares_0 { animation: b_math_sum_squares_0 1.6s linear infinite alternate; }@keyframes b_math_sum_squares_1 { 0% { transform: translateX(229px); } 100% { transform: translateX(641px); } }.b_math_sum_squares_1 { animation: b_math_sum_squares_1 1.778s linear infinite alternate; }@keyframes b_math_sum_squares_2 { 0% { transform: translateX(229px); } 100% { transform: translateX(641px); } }.b_math_sum_squares_2 { animation: b_math_sum_squares_2 32.0s linear infinite alternate; }</style>
+<rect class="bg" x="0.5" y="0.5" width="819" height="237" rx="12"/>
+<text class="title" x="24" y="30">Act 1 · Math (SAME-SPEC) — Sum of Squares</text>
+<text class="sub" x="24" y="48">Linear speed · N=200,000,000 · AMD Ryzen 9 9950X 16-Core Processor · A/A noise 4‰</text>
+<text class="label" x="24" y="88">C (clang -O3)</text>
+<rect class="track" x="220" y="74" width="430" height="20" rx="10"/>
+<circle class="b_math_sum_squares_0" cx="0" cy="84" r="7" fill="#3B82F6"/>
+<text class="metric" x="668" y="88">498,287.1 M ops/s</text>
+<text class="ratio" x="796" y="88" text-anchor="end">1.00×</text>
+<text class="label" x="24" y="134">lean-native (LLVM -O3)</text>
+<rect class="track" x="220" y="120" width="430" height="20" rx="10"/>
+<circle class="b_math_sum_squares_1" cx="0" cy="130" r="7" fill="#10B981"/>
+<text class="metric" x="668" y="134">448,402.3 M ops/s</text>
+<text class="ratio" x="796" y="134" text-anchor="end">0.90×</text>
+<text class="label" x="24" y="180">Lean 4 (stock leanc -O3)</text>
+<rect class="track" x="220" y="166" width="430" height="20" rx="10"/>
+<circle class="b_math_sum_squares_2" cx="0" cy="176" r="7" fill="#64748B"/>
+<text class="metric" x="668" y="180">146.9 M ops/s</text>
+<text class="ratio" x="796" y="180" text-anchor="end">0.00×</text>
+<text class="sub" x="24" y="226">Click to open interactive playground: veritylabs.dev/lean-native-benchmark</text>
+</svg>
