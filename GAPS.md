@@ -6,9 +6,9 @@ Measured with lean-native `2c3b3bd` on the DGX Spark. Gap = lean-native time / e
 |:--|--:|:--|
 | divisor_sum | 4,352x | search for divisors only up to √n |
 | walsh_hadamard | 1,658x | factor the double loop into butterflies, n² → n log n |
-| max_subarray | 8,690x* | replace all starts × all ends by one pass over segment summaries |
+| max_subarray | 8,764x | replace all starts × all ends by one pass over segment summaries |
 | pipeline | 46x | fuse the four passes, then SIMD |
-| chacha20 | 57x* | compute independent blocks side by side in SIMD |
+| chacha20 | 57x | compute independent blocks side by side in SIMD |
 | matmul | 240x | tile and pack the triple loop, SIMD, GPU |
 | life | 1,072x | 64 cells per word with bit-sliced adders |
 | histogram | 592x | count all 256 values in one pass |
@@ -17,8 +17,6 @@ Measured with lean-native `2c3b3bd` on the DGX Spark. Gap = lean-native time / e
 | crc32c | 476x | fold many bytes at once with carry-less multiplication |
 | nqueens | 23x | represent attacked columns as bitmasks |
 | expr_trees | 14.6x | compose the eight passes into one |
-
-\* Measured with stock Lean; the lean-native time is still to be measured.
 
 On `expr_trees`, naive Lean is 4 to 7 times faster than naive C, Rust and Zig, probably because it reuses nodes in place where the others free and allocate. Against stock Lean, lean-native is within 10% everywhere except on `matmul`, where it was 17% slower.
 

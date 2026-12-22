@@ -26,7 +26,7 @@ Results: [`RESULTS.md`](RESULTS.md). What lean-native is missing: [`GAPS.md`](GA
 - Every program prints a digest of its answer. Every run, timed or not, is compared with naive C on the same input, or with expert C where naive C would take too long.
 - Only the computation is timed. Building the input and hashing the answer are not. CUDA times are host memory to host memory; kernel-only times are in the raw results.
 - The *small* size runs in every version. The *large* size runs where the version is fast enough.
-- Each of the 11 rounds runs every version once, in rotating order, on pinned Cortex-X925 cores. One version runs twice per round to show the noise. A run disturbed by other work on the machine is discarded and repeated; that includes GPU work during large CPU cells, because the GPU shares its memory with the CPU. All versions get huge pages.
+- Each of the 11 rounds runs every version once, in rotating order, on pinned Cortex-X925 cores. One version runs twice per round to show the noise. A run disturbed by other work on the machine is discarded and repeated; that includes GPU work during large CPU cells, because the GPU shares its memory with the CPU. All versions get huge pages. `MAX_OTHER_CORES` relaxes the limit on other work for inputs that fit in the private cache; the result files record it.
 
 ## Run it
 

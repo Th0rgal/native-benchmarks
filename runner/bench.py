@@ -11,6 +11,7 @@ from suite import PROGRAMS, cells
 SLOW = {0, 1, 2, 3, 4, 10, 11, 12, 13, 14}
 ROOT = Path(__file__).resolve().parent.parent
 B = ROOT / os.environ.get("BUILD", "build")
+MAX_OTHER = float(os.environ.get("MAX_OTHER_CORES", 4))  # raise only for inputs that fit in the private cache
 TICK = os.sysconf("SC_CLK_TCK")
 # Same allocator policy for every version: keep freed pages instead of returning them to the kernel, and
 # ask for huge pages, as Lean's allocator does.
@@ -39,12 +40,12 @@ class GpuWatch:
         text = os.pread(self.f.fileno(), 1 << 24, since).decode()
         return max([int(f[3]) for f in (l.split() for l in text.splitlines() if not l.startswith("#")) if len(f) > 3 and f[3].isdigit()], default=0)
     def stop(self): self.p.terminate(); self.p.wait()
-def wait_quiet(cpus, limit=180):
-    """Wait until other work leaves the pinned cores idle and uses at most 4 cores in total."""
+def wait_quiet(cpus, limit=180 if MAX_OTHER <= 4 else 0.2):
+    """Wait until other work leaves the pinned cores idle and uses at most MAX_OTHER cores in total."""
     end = time.monotonic() + limit
     while time.monotonic() < end:
         b0, r0, t0 = busy(), ran(), time.monotonic(); time.sleep(0.15); w = time.monotonic() - t0; b1, r1 = busy(), ran()
-        if sum(r1[c] - r0[c] for c in cpus) / 1e9 <= 0.02 * w * len(cpus) and sum(b1[c] - b0[c] for c in b1) / TICK <= 4 * w: return
+        if sum(r1[c] - r0[c] for c in cpus) / 1e9 <= 0.02 * w * len(cpus) and sum(b1[c] - b0[c] for c in b1) / TICK <= MAX_OTHER * w: return
 def command(p, impl, n, it):
     exe = [sys.executable, "-I", str(ROOT / f"programs/{p}/naive.py")] if impl == "python" else [str(B / f"{p}.{impl.removesuffix('_gpu')}")]  # one lean-native binary for both
     return exe + [str(n), str(it)]
@@ -62,7 +63,7 @@ def execute(p, impl, n, it, cpus):
     total = sum(b1[c] - b0[c] for c in b1) / TICK - mine
     why = None
     if pinned > 0.02 * wall * len(cpus) + 0.001: why = f"other work took {100 * pinned / wall / len(cpus):.0f}% of the pinned cores"
-    elif total > 4 * wall + 0.1: why = f"other work used {total / wall:.1f} cores"
+    elif total > MAX_OTHER * wall + 0.1: why = f"other work used {total / wall:.1f} cores"
     return out.split(), why
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--rounds", type=int, default=11); ap.add_argument("--out", default="results/results.json")
@@ -119,7 +120,7 @@ def main():
         if not t["A/A"]: print(f"{p:15} {cell:13} NO CLEAN ROUNDS: {dropped[-1]}", flush=True); res["cells"].append({"program": p, "cell": cell, "n": n, "complete": False, "dropped": dropped}); continue
         med = {q: st.median(v) for q, v in t.items()}; first = impls[0][0]
         noise = abs(med["A/A"] - med[first]) / min(med["A/A"], med[first])
-        res["cells"].append({"program": p, "cell": cell, "n": n, "cpus": cpus, "threads": len(cpus), "complete": full, "aa_noise": round(noise, 4), "digest": want[impls[0][1]][2],
+        res["cells"].append({"program": p, "cell": cell, "n": n, "cpus": cpus, "threads": len(cpus), "complete": full, "max_other_cores": MAX_OTHER, "aa_noise": round(noise, 4), "digest": want[impls[0][1]][2],
             "dropped": dropped, "load1": [round(x, 2) for x in load],
             "results": {i: {"median_ns": med[i], "samples_ns": t[i], **({"kernel_median_ns": st.median(dev[i]), "kernel_samples_ns": dev[i]} if dev[i] else {})} for i, _ in impls}})
         print(f"{p:15} {cell:13} noise {100 * noise:4.1f}% dropped {len(dropped):2}{'' if full else ' INCOMPLETE'}  " + "  ".join(f"{i}={med[i] / 1e3:.1f}us" for i, _ in impls), flush=True)
