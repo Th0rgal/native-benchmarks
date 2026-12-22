@@ -44,7 +44,7 @@ def main(only):
     jobs = [(p, i, cs) for p in only or PROGRAMS for i, cs in commands(p, t)]
     def job(j):
         for c in j[2]: sh(c, env=env, cwd=LEAN_NATIVE if j[1] == "lean_native" else ROOT)
-    with cf.ThreadPoolExecutor(4) as ex: list(ex.map(job, jobs))
+    with cf.ThreadPoolExecutor(int(os.environ.get("JOBS", 4))) as ex: list(ex.map(job, jobs))
     git = lambda d: sh(["git", "-C", d, "describe", "--always", "--dirty", "--abbrev=40"]).strip()
     rel = lambda c: str(c).replace(str(ROOT), ".").replace(str(LEAN_NATIVE), "$LEAN_NATIVE_DIR")
     info = {"versions": {"clang": sh([t["clang"], "--version"]).splitlines()[0], "rustc": sh([t["rustc"], "--version"]).strip(), "zig": sh([t["zig"], "version"]).strip(),
