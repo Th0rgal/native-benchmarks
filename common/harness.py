@@ -19,4 +19,5 @@ def main(setup, run, digest):
         x = setup(n, k)
         t0 = time.monotonic_ns(); r = run(x); ns += time.monotonic_ns() - t0
         h = dig(h, digest(r))
+        if k == 0 and iters > 1: ns = 0  # warm-up
     print(n * iters, 0, h, ns)

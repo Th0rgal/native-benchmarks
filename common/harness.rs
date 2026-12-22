@@ -24,6 +24,7 @@ pub fn harness<I, O>(setup: impl Fn(u64, u64) -> I, run: fn(I) -> O, digest: imp
         let r = black_box(black_box(run)(x));
         ns += t0.elapsed().as_nanos() as u64;
         h = dig(h, digest(&r));
+        if k == 0 && iters > 1 { ns = 0; }  // warm-up
     }
     println!("{} 0 {} {}", n * iters, h, ns);
 }

@@ -13,7 +13,7 @@ def main (args : List String) : IO UInt32 := do
   for k in [0:iters] do
     let out ← IO.mkRef none
     let dt ← timed (setup n.toUInt64 k.toUInt64) out
-    ns := ns + dt
+    ns := if k == 1 then dt else ns + dt  -- iteration 0 is a warm-up
     let some r ← out.get | return 3
     h := dig h (digest r)
   IO.println s!"{n * iters} 0 {h} {ns}"

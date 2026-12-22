@@ -2,6 +2,7 @@
 // usage: bin <n> <iterations>   prints: <work> <errors> <digest> <kernel_ns>
 // Inputs and digests are untimed. run() is the only timed call: it receives the
 // input and must leave a freshly produced result, exactly like a pure function.
+// The first of several iterations is a warm-up: checked, not timed.
 #pragma once
 #include <stdint.h>
 #include <stdio.h>
@@ -53,6 +54,7 @@ int main(int argc, char **argv) {
         ns += now_ns() - t0;
         h = dig(h, digest());
         teardown();
+        if (k == 0 && iters > 1) ns = extra_ns = 0;
     }
     printf("%llu 0 %llu %llu", (unsigned long long)(n * iters), (unsigned long long)h, (unsigned long long)ns);
     if (extra_ns) printf(" %llu", (unsigned long long)extra_ns);

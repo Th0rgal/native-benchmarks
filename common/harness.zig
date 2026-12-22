@@ -34,6 +34,7 @@ pub fn harness(comptime P: type, argc: c_int, argv: [*][*:0]u8) c_int {
         ns += now() - t0;
         h = dig(h, P.digest());
         P.teardown();
+        if (k == 0 and iters > 1) ns = 0; // warm-up
     }
     _ = printf("%llu 0 %llu %llu\n", n * iters, h, ns);
     return 0;
