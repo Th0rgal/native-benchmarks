@@ -29,7 +29,7 @@ def gpu_others():
     o = subprocess.run(["nvidia-smi", "pmon", "-c", "1", "-s", "u"], capture_output=True, text=True).stdout
     return max([int(f[3]) for f in (l.split() for l in o.splitlines() if not l.startswith("#")) if len(f) > 3 and f[3].isdigit()], default=0)
 class GpuWatch:
-    """Records GPU use every second while CPU cells run: the GPU shares its memory with the CPU, so foreign GPU work slows large inputs."""
+    """Records GPU use every second while CPU cells run: the GPU shares its memory with the CPU, so foreign GPU work can slow single runs up to 3.5x; medians did not move below 40% use."""
     def __init__(self):
         self.f = tempfile.TemporaryFile("w+")
         self.p = subprocess.Popen(["nvidia-smi", "pmon", "-s", "u", "-d", "1"], stdout=self.f, stderr=subprocess.DEVNULL, preexec_fn=lambda: os.sched_setaffinity(0, SLOW))
@@ -91,25 +91,26 @@ def main():
         r = 0; watch = GpuWatch() if cell.startswith("large") and not gpu else None
         while len(t["A/A"]) < a.rounds:
             if len(dropped) > 8 * a.rounds: break
-            if gpu or watch:
+            if gpu:
                 for _ in range(20):
                     if gpu_others() <= 3: break
                     time.sleep(2)
             seq = list(range(len(order))); k = r % len(seq); seq = seq[k:] + seq[:k]; seq = seq[::-1] if r % 2 else seq; r += 1
-            got, why, since = {}, None, watch and watch.mark()
+            got, why = {}, None
             for j in seq:
                 impl, it = order[j]
                 for _ in range(8):
+                    since = watch and watch.mark()
                     f, w = execute(p, impl, n, it, cpus)
                     if f[:3] != want[it]: raise SystemExit(f"WRONG ANSWER {p}/{impl} n={n}: {f[:3]} expected {want[it]}")
+                    if watch and not w:
+                        time.sleep(1.1)  # let the last second be recorded
+                        if (g := watch.busiest(since)) > 3: w = f"GPU work at {g}% shares the memory"
                     if not w: break
                     dropped.append(f"{impl}: {w}"); wait_quiet(cpus)
                 if w: why = f"{impl}: {w}"; break
                 got[names[j]] = [int(x) / (it - 1) for x in f[3:]]
             if gpu and not why and (g := gpu_others()) > 3: why = f"another GPU process at {g}%"
-            if watch and not why:
-                time.sleep(1.1)  # let the last second be recorded
-                if (g := watch.busiest(since)) > 3: why = f"GPU work at {g}% shares the memory"
             if why: dropped.append(why); continue
             load.append(os.getloadavg()[0])
             for q, v in got.items(): t[q].append(v[0]); dev[q] += v[1:]
