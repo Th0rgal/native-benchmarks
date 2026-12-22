@@ -7,7 +7,7 @@ FILES = {"lean": "naive.lean", "c": "naive.c", "rust": "naive.rs", "zig": "naive
 def main(path, out):
     r = json.load(open(path)); programs = {}
     for c in r["cells"]:
-        if c["complete"]: programs.setdefault(c["program"], {})[c["cell"]] = {"n": c["n"], "threads": c["threads"], "ns": {i: round(v["median_ns"], 1) for i, v in c["results"].items()}}
+        if c["complete"]: programs.setdefault(c["program"], {})[c["cell"]] = {"n": c["n"], "threads": c["threads"], **({"busy": True} if c.get("max_other_cores", 4) > 4 else {}), "ns": {i: round(v["median_ns"], 1) for i, v in c["results"].items()}}
     commit = subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
     data = {"schema": "native-benchmarks.site.v2", "date": r["date"], "rounds": r["rounds"], "host": r["host"], "versions": r["versions"], "commit": commit, "programs": programs}
     sources = {p: {k: (ROOT / "programs" / p / f).read_text().strip() for k, f in FILES.items() if (ROOT / "programs" / p / f).exists()} for p in programs}
