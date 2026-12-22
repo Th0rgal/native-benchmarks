@@ -24,14 +24,19 @@ On `expr_trees`, naive Lean is 4 to 7 times faster than naive C, Rust and Zig, p
 
 ## Features, by programs helped
 
-| Feature | Programs | Which |
-|:--|--:|:--|
-| **Threads for independent work**: loop iterations that do not depend on each other, and associative folds | 9 | walsh_hadamard, pipeline, life, histogram, compaction, lower_bound, crc32c, nqueens, expr_trees |
-| **Unboxed arrays**: store `Array UInt32` as 4-byte words, not 8-byte boxed objects | 6 | walsh_hadamard, max_subarray, pipeline, matmul, compaction, lower_bound |
-| **SIMD for whole-array operations**: `map`, `filter`, folds and array-building loops, through the word programs that ChaCha20 now uses | 5 | pipeline, life, histogram, compaction, lower_bound |
-| **GPU for the same operations** | 4 | chacha20, life, histogram, compaction |
-| **Composing passes**: one traversal in place of several | 2 | pipeline, expr_trees |
-| One algorithm rule each | 1 | divisor search (divisor_sum), segment summaries (max_subarray), counter-mode blocks (chacha20), tiled contraction (matmul), butterflies (walsh_hadamard), one pass for all buckets (histogram), search in sorted arrays (lower_bound), linear folds over GF(2) (crc32c), bit-sliced neighbours (life), bitmask sets (nqueens) |
+| Feature | Issue | Programs | Which |
+|:--|:--|--:|:--|
+| Threads for independent loops and associative folds | [#355](https://github.com/lfglabs-dev/lean-native/issues/355) | 9 | walsh_hadamard, pipeline, life, histogram, compaction, lower_bound, crc32c, nqueens, expr_trees |
+| Unboxed arrays: 4-byte words instead of 8-byte slots | [#356](https://github.com/lfglabs-dev/lean-native/issues/356) | 6 | walsh_hadamard, max_subarray, pipeline, matmul, compaction, lower_bound |
+| SIMD for independent loop iterations | [#353](https://github.com/lfglabs-dev/lean-native/issues/353) | 6 | chacha20, pipeline, life, histogram, compaction, lower_bound |
+| GPU: PTX from the same loops | [#354](https://github.com/lfglabs-dev/lean-native/issues/354) | 5 | chacha20, matmul, life, histogram, compaction |
+| Fusion of several passes | [#357](https://github.com/lfglabs-dev/lean-native/issues/357) | 2 | pipeline, expr_trees |
+| Skipping useless iterations | [#360](https://github.com/lfglabs-dev/lean-native/issues/360) | 2 | divisor_sum, lower_bound |
+| Sharing work between repeated scans | [#361](https://github.com/lfglabs-dev/lean-native/issues/361) | 2 | histogram, walsh_hadamard |
+| Bit-level data | [#362](https://github.com/lfglabs-dev/lean-native/issues/362) | 2 | life, nqueens |
+| Loop tiling | [#358](https://github.com/lfglabs-dev/lean-native/issues/358) | 1 | matmul |
+| Segment summaries | [#359](https://github.com/lfglabs-dev/lean-native/issues/359) | 1 | max_subarray |
+| Linear bit folds | [#363](https://github.com/lfglabs-dev/lean-native/issues/363) | 1 | crc32c |
 
 Threads alone give at most 10x here, and most gaps are far larger, so the algorithm rules matter most per program. The shared features decide how close the result gets to expert C afterwards.
 
