@@ -1,0 +1,16 @@
+/-! Generated file: common/harness.lean.head + programs/<name>/naive.lean + common/harness.lean.tail -/
+def mix (x : UInt64) : UInt64 :=
+  let z := x + 0x9e3779b97f4a7c15
+  let z := (z ^^^ (z >>> 30)) * 0xbf58476d1ce4e5b9
+  let z := (z ^^^ (z >>> 27)) * 0x94d049bb133111eb
+  z ^^^ (z >>> 31)
+def rnd (seed i : UInt64) : UInt64 := mix ((seed <<< 40) + i)
+def dig (h v : UInt64) : UInt64 := (h ^^^ v) * 0x100000001b3
+def dig0 : UInt64 := 0xcbf29ce484222325
+def words (n : UInt64) (f : UInt64 → UInt32) : Array UInt32 :=
+  n.toNat.fold (fun i _ a => a.push (f i.toUInt64)) (Array.emptyWithCapacity n.toNat)
+def bytes (n : UInt64) (f : UInt64 → UInt8) : ByteArray :=
+  n.toNat.fold (fun i _ a => a.push (f i.toUInt64)) (ByteArray.emptyWithCapacity n.toNat)
+def digWords (a : Array UInt32) : UInt64 := a.foldl (fun h x => dig h x.toUInt64) dig0
+def digBytes (a : ByteArray) : UInt64 := a.foldl (fun h x => dig h x.toUInt64) dig0
+

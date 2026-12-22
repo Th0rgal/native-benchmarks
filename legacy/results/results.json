@@ -1,0 +1,230 @@
+{
+  "schema": "native-benchmarks.results.v1",
+  "generated_at": "2026-12-21T16:39:55Z",
+  "host": {
+    "cpu_model": "AMD Ryzen 9 9950X 16-Core Processor",
+    "arch": "x86_64",
+    "logical_cores": 8,
+    "os": "Linux-7.3.7-x86_64-with-glibc2.43 (Ubuntu 26.04 LTS, lean.ci KVM guest)"
+  },
+  "protocol": {
+    "runs": 11,
+    "warmup_pairs": 1,
+    "metric": "median_ns (interleaved A/A + A/B)",
+    "digest_check": "3-field <work_units> <error_count> <digest_u64>"
+  },
+  "pending_toolchains": [
+    {
+      "id": "rattle-verified",
+      "label": "Rattle (verified -O3)",
+      "reason": "Blocked: anthropics/rattle@3237c14 has no prebuilt releases; ./bootstrap.sh requires cargo (nightly-2026-08-15 + musl) and 4-6h on 12 cores / 32 GiB RAM for the 6-stage self-hosting bootstrap.",
+      "repo": "https://github.com/anthropics/rattle"
+    }
+  ],
+  "workloads": [
+    {
+      "id": "math_sum_squares",
+      "act": "Act 1 · Math (SAME-SPEC)",
+      "title": "Sum of Squares",
+      "description": "Wrapping UInt64 sum_{i=0}^{N-1} i*i. Closed-form / algebraic optimization target (IR-01).",
+      "unit": "M ops/s",
+      "n": 200000000,
+      "reference_digest": "5323371213918391040",
+      "aa_spread_permille": 4,
+      "results": [
+        {
+          "id": "c-clang-o3",
+          "label": "C (clang -O3)",
+          "color": "#3B82F6",
+          "badges": ["UNSAFE", "HAND-TUNED"],
+          "flags": "clang -O3 -march=native",
+          "n": 200000000,
+          "scaled_from_smaller_n": false,
+          "digest": "5323371213918391040",
+          "median_ns": 401375,
+          "throughput_mops": 498287.138,
+          "relative_to_max": 1.0,
+          "relative_to_ref": 1.0
+        },
+        {
+          "id": "lean-native",
+          "label": "lean-native (LLVM -O3)",
+          "color": "#10B981",
+          "badges": ["PURE", "VERIFIED", "LLVM-O3"],
+          "flags": "lean-native compile-llvm + clang -O3 -march=native",
+          "n": 200000000,
+          "scaled_from_smaller_n": false,
+          "digest": "5323371213918391040",
+          "median_ns": 446028,
+          "throughput_mops": 448402.342,
+          "relative_to_max": 0.8999,
+          "relative_to_ref": 0.8999
+        },
+        {
+          "id": "lean-stock",
+          "label": "Lean 4 (stock leanc -O3)",
+          "color": "#64748B",
+          "badges": ["PURE", "STOCK"],
+          "flags": "lean -c && leanc -O3",
+          "n": 200000000,
+          "scaled_from_smaller_n": false,
+          "digest": "5323371213918391040",
+          "median_ns": 1361460718,
+          "throughput_mops": 146.901,
+          "relative_to_max": 0.0003,
+          "relative_to_ref": 0.0003
+        },
+        {
+          "id": "python3",
+          "label": "Python 3",
+          "color": "#A855F7",
+          "badges": ["INTERPRETED"],
+          "flags": "python 3.14.4",
+          "n": 200000,
+          "scaled_from_smaller_n": true,
+          "digest": "2666646666700000",
+          "median_ns": 12540816,
+          "throughput_mops": 15.948,
+          "relative_to_max": 0.0,
+          "relative_to_ref": 0.0
+        }
+      ]
+    },
+    {
+      "id": "prog_mixsum",
+      "act": "Act 2 · Programmer (EQUAL-WORK)",
+      "title": "SplitMix64 Reduction",
+      "description": "Associative SplitMix64 hash reduction over N indices (closed-form resistant, WL-PAR-MIXSUM).",
+      "unit": "M ops/s",
+      "n": 50000000,
+      "reference_digest": "6344826266206050583",
+      "aa_spread_permille": 5,
+      "results": [
+        {
+          "id": "c-clang-o3",
+          "label": "C (clang -O3)",
+          "color": "#3B82F6",
+          "badges": ["UNSAFE", "HAND-TUNED"],
+          "flags": "clang -O3 -march=native",
+          "n": 50000000,
+          "scaled_from_smaller_n": false,
+          "digest": "6344826266206050583",
+          "median_ns": 3792910,
+          "throughput_mops": 13182.49,
+          "relative_to_max": 1.0,
+          "relative_to_ref": 1.0
+        },
+        {
+          "id": "lean-native",
+          "label": "lean-native (LLVM -O3)",
+          "color": "#10B981",
+          "badges": ["PURE", "VERIFIED", "LLVM-O3"],
+          "flags": "lean-native compile-llvm + clang -O3 -march=native",
+          "n": 50000000,
+          "scaled_from_smaller_n": false,
+          "digest": "6344826266206050583",
+          "median_ns": 3951739,
+          "throughput_mops": 12652.657,
+          "relative_to_max": 0.9598,
+          "relative_to_ref": 0.9598
+        },
+        {
+          "id": "lean-stock",
+          "label": "Lean 4 (stock leanc -O3)",
+          "color": "#64748B",
+          "badges": ["PURE", "STOCK"],
+          "flags": "lean -c && leanc -O3",
+          "n": 50000000,
+          "scaled_from_smaller_n": false,
+          "digest": "6344826266206050583",
+          "median_ns": 356135655,
+          "throughput_mops": 140.396,
+          "relative_to_max": 0.0107,
+          "relative_to_ref": 0.0107
+        },
+        {
+          "id": "python3",
+          "label": "Python 3",
+          "color": "#A855F7",
+          "badges": ["INTERPRETED"],
+          "flags": "python 3.14.4",
+          "n": 100000,
+          "scaled_from_smaller_n": true,
+          "digest": "4585503891714830623",
+          "median_ns": 25460695,
+          "throughput_mops": 3.928,
+          "relative_to_max": 0.0003,
+          "relative_to_ref": 0.0003
+        }
+      ]
+    },
+    {
+      "id": "low_adler32",
+      "act": "Act 3 · Low-Level (EQUAL-WORK)",
+      "title": "RFC 1950 Adler-32",
+      "description": "Streaming Adler-32 checksum with 5552-byte chunking (IR-06 contract client).",
+      "unit": "MB/s",
+      "n": 16777216,
+      "reference_digest": "2143582442",
+      "aa_spread_permille": 8,
+      "results": [
+        {
+          "id": "c-clang-o3",
+          "label": "C (clang -O3)",
+          "color": "#3B82F6",
+          "badges": ["UNSAFE", "HAND-TUNED"],
+          "flags": "clang -O3 -march=native",
+          "n": 16777216,
+          "scaled_from_smaller_n": false,
+          "digest": "2143582442",
+          "median_ns": 3538733,
+          "throughput_mops": 4741.023,
+          "relative_to_max": 1.0,
+          "relative_to_ref": 1.0
+        },
+        {
+          "id": "lean-native",
+          "label": "lean-native (LLVM -O3)",
+          "color": "#10B981",
+          "badges": ["PURE", "VERIFIED", "LLVM-O3"],
+          "flags": "lean-native compile-llvm + clang -O3 -march=native",
+          "n": 16777216,
+          "scaled_from_smaller_n": false,
+          "digest": "2143582442",
+          "median_ns": 3556797,
+          "throughput_mops": 4716.945,
+          "relative_to_max": 0.9949,
+          "relative_to_ref": 0.9949
+        },
+        {
+          "id": "lean-stock",
+          "label": "Lean 4 (stock leanc -O3)",
+          "color": "#64748B",
+          "badges": ["PURE", "STOCK"],
+          "flags": "lean -c && leanc -O3",
+          "n": 16777216,
+          "scaled_from_smaller_n": false,
+          "digest": "2143582442",
+          "median_ns": 82186989,
+          "throughput_mops": 204.135,
+          "relative_to_max": 0.0431,
+          "relative_to_ref": 0.0431
+        },
+        {
+          "id": "python3",
+          "label": "Python 3",
+          "color": "#A855F7",
+          "badges": ["INTERPRETED"],
+          "flags": "python 3.14.4",
+          "n": 65536,
+          "scaled_from_smaller_n": true,
+          "digest": "1769768818",
+          "median_ns": 8591692,
+          "throughput_mops": 7.628,
+          "relative_to_max": 0.0016,
+          "relative_to_ref": 0.0016
+        }
+      ]
+    }
+  ]
+}
