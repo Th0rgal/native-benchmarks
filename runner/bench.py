@@ -53,14 +53,21 @@ def execute(p, impl, n, it, cpus):
     return out.split(), why
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--rounds", type=int, default=11); ap.add_argument("--out", default="results/results.json")
-    ap.add_argument("--cell"); ap.add_argument("programs", nargs="*"); a = ap.parse_args()
+    ap.add_argument("--cell"); ap.add_argument("--no-gpu", action="store_true"); ap.add_argument("--resume", action="store_true", help="keep the complete cells already in --out"); ap.add_argument("programs", nargs="*"); a = ap.parse_args()
     if a.rounds < 11: print("note: fewer than 11 rounds, exploratory only")
     info = json.loads((B / "build.json").read_text())
     res = {"schema": "native-benchmarks.v2", "date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "rounds": a.rounds,
            "host": {"machine": "NVIDIA DGX Spark (GB10)", "cpu": "10x Cortex-X925 + 10x Cortex-A725", "kernel": platform.release(),
                     "gpu": subprocess.run(["nvidia-smi", "--query-gpu=name,driver_version", "--format=csv,noheader"], capture_output=True, text=True).stdout.strip()},
            "suite": subprocess.run(["git", "-C", ROOT, "describe", "--always", "--dirty", "--abbrev=40"], capture_output=True, text=True).stdout.strip(), **info, "cells": []}
+    o = ROOT / a.out
+    if a.resume and o.exists():
+        old = json.loads(o.read_text())
+        if old["versions"] != res["versions"] or old["rounds"] != a.rounds: raise SystemExit("--resume: different build or round count")
+        res["cells"] = [c for c in old["cells"] if c["complete"]]
+    have = {(c["program"], c["cell"]) for c in res["cells"]}
     for p, cell, n, cpus, impls in cells():
+        if (p, cell) in have or (a.no_gpu and cell.endswith("gpu")): continue
         if (a.programs and p not in a.programs) or (a.cell and cell != a.cell): continue
         gpu = cell.endswith("gpu"); want = {}
         for it in {i for _, i in impls}:
@@ -72,7 +79,7 @@ def main():
         while len(t["A/A"]) < a.rounds:
             if len(dropped) > 8 * a.rounds: break
             if gpu:
-                for _ in range(120):
+                for _ in range(20):
                     if gpu_others() <= 3: break
                     time.sleep(2)
             seq = list(range(len(order))); k = r % len(seq); seq = seq[k:] + seq[:k]; seq = seq[::-1] if r % 2 else seq; r += 1
@@ -98,5 +105,5 @@ def main():
             "dropped": dropped, "load1": [round(x, 2) for x in load],
             "results": {i: {"median_ns": med[i], "samples_ns": t[i], **({"kernel_median_ns": st.median(dev[i]), "kernel_samples_ns": dev[i]} if dev[i] else {})} for i, _ in impls}})
         print(f"{p:15} {cell:13} noise {100 * noise:4.1f}% dropped {len(dropped):2}{'' if full else ' INCOMPLETE'}  " + "  ".join(f"{i}={med[i] / 1e3:.1f}us" for i, _ in impls), flush=True)
-        o = ROOT / a.out; o.parent.mkdir(exist_ok=True); o.write_text(json.dumps(res, indent=1) + "\n")
+        o.parent.mkdir(exist_ok=True); o.write_text(json.dumps(res, indent=1) + "\n")
 if __name__ == "__main__": main()
