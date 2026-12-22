@@ -1,39 +1,45 @@
-# `native-benchmarks`
+# native-benchmarks
 
-Reproducible compiler & machine-code performance races comparing **C (`clang -O3`)**, **Rust (`rustc -O`)**, **Zig (`ReleaseFast`)**, **Rattle (`verified -O3`)**, **Stock Lean 4 (`leanc -O3`)**, **`lean-native`**, and **Python 3** on identical hardware using an interleaved `N >= 11` A/A + A/B harness with 64-bit digest validation.
+How close does a naive program get to expert machine code? Thirteen small programs, each written the same naive way in **C, Rust, Zig, Lean 4 and Python**, against an **expert version in C** (SIMD and threads) and, for five of them, **CUDA C**. The Lean source is compiled twice: by the stock Lean compiler and by [lean-native](https://github.com/lfglabs-dev/lean-native), which is meant to find the expert version by itself.
 
-**Interactive Playground:** [veritylabs.dev/lean-native-benchmark](https://veritylabs.dev/lean-native-benchmark)
+| Program | What an expert does |
+|:--|:--|
+| `divisor_sum` | search up to √n, in SIMD, on all threads |
+| `walsh_hadamard` | n log n butterflies |
+| `max_subarray` | one linear pass over segment summaries |
+| `pipeline` | fuse map, filter, map and fold |
+| `chacha20` | many blocks at once, one per lane |
+| `matmul` | packed, tiled micro-kernel |
+| `life` | 64 cells per word, bit-sliced adders |
+| `histogram` | one pass with private tables |
+| `compaction` | count, prefix sum, packed writes |
+| `lower_bound` | interleaved branch-free binary search |
+| `crc32c` | carry-less-multiply folding |
+| `nqueens` | bitmasks and symmetry |
+| `expr_trees` | compose the passes, reuse nodes in place |
 
-## Races (Animated Zero-JS SVGs)
+Results: [`RESULTS.md`](RESULTS.md). What lean-native is missing: [`GAPS.md`](GAPS.md).
 
-Click any race to open the interactive playground (`Bouncing Balls` / `Sprint` / `Linear` vs `Log` / `0.5×–5×` playback / source & flags).
+## Rules
 
-### Act 1 · Math Optimization (`SAME-SPEC`)
-[![Sum of Squares benchmark race](./assets/race-math_sum_squares.svg)](https://veritylabs.dev/lean-native-benchmark)
+- The naive versions use the same algorithm in every language. The Lean code has no `@[csimp]`, no hints and no fast version. Only C and CUDA have expert versions.
+- Every program prints a digest of its answer. Every run, timed or not, is compared with naive C on the same input, or with expert C where naive C would take too long.
+- Only the computation is timed. Building the input and hashing the answer are not. CUDA times are host memory to host memory; kernel-only times are in the raw results.
+- The *small* size runs in every version. The *large* size runs where the version is fast enough.
+- Each of the 11 rounds runs every version once, in rotating order, on pinned Cortex-X925 cores. One version runs twice per round to show the noise. A run disturbed by other work on the machine is discarded and repeated.
 
-### Act 2 · Programmer Optimization (`EQUAL-WORK`)
-[![SplitMix64 Reduction benchmark race](./assets/race-prog_mixsum.svg)](https://veritylabs.dev/lean-native-benchmark)
+## Run it
 
-### Act 3 · Low-Level Optimization (`EQUAL-WORK`)
-[![RFC 1950 Adler-32 benchmark race](./assets/race-low_adler32.svg)](https://veritylabs.dev/lean-native-benchmark)
-
-## Methodology
-
-Every benchmark binary implements the identical `<work_units> <error_count> <digest_u64>` contract from [`lean-native/docs/BENCHMARKING.md`](https://github.com/Th0rgal/lean-native/blob/main/docs/BENCHMARKING.md):
-- **1 warmup pair** discarded before measurement.
-- **`N >= 11` interleaved A/A control pairs** measure floor noise (`aa_spread_permille`).
-- **`N >= 11` alternating A/B trials** compute median latency and throughput.
-- **Fail-closed digest verification:** any mismatch in `work_units` or `digest_u64`, or any `error_count != 0`, aborts the run.
-
-## Rattle Status
-
-[Rattle](https://github.com/anthropics/rattle) is included as a first-class competitor in `implementations/rattle/` and will be enabled automatically once the `rattle` compiler binary is built on the `lean.ci` runner (`build/bench_rattle`).
-
-## Reproduce Locally
+Needs a DGX Spark (or an aarch64 Linux machine with an NVIDIA GPU), Nix, `rustc`, `zig`, `nvcc`, Lean 4.36 and a lean-native checkout next to this one, or at `LEAN_NATIVE_DIR`.
 
 ```bash
-python3 runner/run_bench.py --runs 11
-python3 assets/generate_svg.py
+(cd ../lean-native && lake build lean-native)
+python3 runner/build.py
+python3 runner/bench.py --out results/results.json
+python3 runner/report.py results/baseline.json results/results.json
+tests/check_c.sh; tests/check_lean.sh; tests/check_rust_zig.sh; tests/check_cuda.sh
 ```
 
-Raw validated output is written to [`results/results.json`](./results/results.json).
+`--no-gpu` skips the GPU cells and `--resume` keeps finished ones, for machines that are shared. Compiler versions, exact commands, threads, machine load, discarded rounds and every sample are in the result files.
+
+Each program lives in `programs/<name>/`: `io.h` builds the input and hashes the answer for C, `naive.*` and `expert.*` are the versions. `legacy/` holds the earlier races and their site assets.

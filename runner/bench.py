@@ -33,11 +33,11 @@ def wait_quiet(cpus, limit=180):
         b0, r0, t0 = busy(), ran(), time.monotonic(); time.sleep(0.15); w = time.monotonic() - t0; b1, r1 = busy(), ran()
         if sum(r1[c] - r0[c] for c in cpus) / 1e9 <= 0.02 * w * len(cpus) and sum(b1[c] - b0[c] for c in b1) / TICK <= 4 * w: return
 def command(p, impl, n, it):
-    exe = [sys.executable, "-I", str(ROOT / f"programs/{p}/naive.py")] if impl == "python" else [str(B / f"{p}.{impl}")]
+    exe = [sys.executable, "-I", str(ROOT / f"programs/{p}/naive.py")] if impl == "python" else [str(B / f"{p}.{impl.removesuffix('_gpu')}")]  # one lean-native binary for both
     return exe + [str(n), str(it)]
 def execute(p, impl, n, it, cpus):
     """-> (output fields, reason the run was disturbed or None)"""
-    env = {**ENV, "THREADS": str(len(cpus)), "LEAN_NUM_THREADS": str(len(cpus))}
+    env = {**ENV, "THREADS": str(len(cpus)), "LEAN_NUM_THREADS": str(len(cpus)), "LEAN_NATIVE_GPU": "on" if impl.endswith("_gpu") else "off"}
     b0, r0, t0 = busy(), ran(), time.monotonic()
     pr = subprocess.Popen(command(p, impl, n, it), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env, preexec_fn=lambda: os.sched_setaffinity(0, cpus))
     out, err = pr.stdout.read(), pr.stderr.read()

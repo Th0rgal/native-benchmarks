@@ -26,7 +26,7 @@ def lean_source(p):
     return f
 def commands(p, t):
     d = ROOT / "programs" / p
-    c = [t["clang"], "-O3", CPU + "+crc+aes+sha2+sha3", "-pthread"]
+    c = [t["clang"], "-O3", CPU + "+crc+aes+sha2+sha3", "-pthread", "-lm"]
     yield "c_naive", [c + [d / "naive.c", "-o", B / f"{p}.c_naive"]]
     yield "c_expert", [c + [d / "expert.c", "-o", B / f"{p}.c_expert"]]
     yield "rust", [[t["rustc"], "-C", "opt-level=3", "-C", CPU[1:].replace("mcpu", "target-cpu"), "-C", "codegen-units=1", "-o", B / f"{p}.rust", d / "naive.rs"]]

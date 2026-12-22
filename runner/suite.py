@@ -20,9 +20,12 @@ PROGRAMS = {
 }
 GPU = ["chacha20", "matmul", "life", "histogram", "compaction"]
 # naive programs whose lean-native build is fast enough for the large size, extended as the compiler improves
-NATIVE_LARGE = [p for p, (_, _, naive) in PROGRAMS.items() if naive]
-NATIVE_THREADS = []  # lean-native output that uses threads
-NATIVE_GPU = []      # lean-native output that uses the GPU
+NATIVE_LARGE = [p for p, (_, _, naive) in PROGRAMS.items() if naive] + ["divisor_sum", "max_subarray", "matmul"]
+NATIVE_THREADS = ["divisor_sum", "max_subarray", "chacha20", "matmul"]  # lean-native output that uses threads
+NATIVE_GPU = ["matmul"]  # lean-native output that uses the GPU
+
+if os.environ.get("BASELINE"):  # lean-native without algorithm rewrites: naive speed, one thread
+    NATIVE_LARGE, NATIVE_THREADS, NATIVE_GPU = [p for p, (_, _, naive) in PROGRAMS.items() if naive], [], []
 
 def cells():
     """(program, cell, n, cpus, [(implementation, iterations)])"""
