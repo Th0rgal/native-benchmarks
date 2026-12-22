@@ -1,0 +1,20 @@
+
+/-- One timed call. Storing the result forces it between the two clock reads. -/
+@[noinline] def timed (x : Input) (out : IO.Ref (Option Output)) : IO Nat := do
+  let t0 ← IO.monoNanosNow
+  out.set (some (run x))
+  let t1 ← IO.monoNanosNow
+  return t1 - t0
+
+def main (args : List String) : IO UInt32 := do
+  let [n, iters] := args.filterMap String.toNat? | return 2
+  let mut h := dig0
+  let mut ns := 0
+  for k in [0:iters] do
+    let out ← IO.mkRef none
+    let dt ← timed (setup n.toUInt64 k.toUInt64) out
+    ns := ns + dt
+    let some r ← out.get | return 3
+    h := dig h (digest r)
+  IO.println s!"{n * iters} 0 {h} {ns}"
+  return 0
