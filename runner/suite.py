@@ -1,5 +1,4 @@
 """What is measured. Sizes: small runs in every version, large only where it is practical."""
-import os
 FAST = [5, 6, 7, 8, 9, 15, 16, 17, 18, 19]  # Cortex-X925 cores of the DGX Spark
 ONE = [5]
 # program: (small n, large n, True if the naive algorithm is practical at the large size)
@@ -19,13 +18,9 @@ PROGRAMS = {
     "expr_trees": (10, 20, True),
 }
 GPU = ["chacha20", "matmul", "life", "histogram", "compaction"]
-# naive programs whose lean-native build is fast enough for the large size, extended as the compiler improves
-NATIVE_LARGE = [p for p, (_, _, naive) in PROGRAMS.items() if naive] + ["divisor_sum", "max_subarray", "matmul"]
-NATIVE_THREADS = ["divisor_sum", "max_subarray", "chacha20", "matmul"]  # lean-native output that uses threads
-NATIVE_GPU = ["matmul"]  # lean-native output that uses the GPU
-
-if os.environ.get("BASELINE"):  # lean-native without algorithm rewrites: naive speed, one thread
-    NATIVE_LARGE, NATIVE_THREADS, NATIVE_GPU = [p for p, (_, _, naive) in PROGRAMS.items() if naive], [], []
+# lean-native compiles these programs at the speed of naive code, on one thread. Extend the lists as it improves.
+NATIVE_LARGE = [p for p, (_, _, naive) in PROGRAMS.items() if naive]
+NATIVE_THREADS, NATIVE_GPU = [], []
 
 def cells():
     """(program, cell, n, cpus, [(implementation, iterations)])"""

@@ -36,7 +36,8 @@ Needs a DGX Spark (or an aarch64 Linux machine with an NVIDIA GPU), Nix, `rustc`
 (cd ../lean-native && lake build lean-native)
 python3 runner/build.py
 python3 runner/bench.py --out results/results.json
-python3 runner/report.py results/baseline.json results/results.json
+python3 runner/report.py results/results.json > RESULTS.md
+python3 runner/export_site.py results/results.json <site data directory>
 tests/check_c.sh; tests/check_lean.sh; tests/check_rust_zig.sh; tests/check_cuda.sh
 ```
 
