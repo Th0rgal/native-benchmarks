@@ -5,14 +5,16 @@ rounds. Each run is checked against naive C (or expert C where naive is impracti
 same input. A run disturbed by other work is discarded and repeated on the spot; if it cannot
 be repeated cleanly, the whole round is discarded.
 The first implementation of each cell runs twice per round: that pair is the A/A noise."""
-import argparse, json, os, platform, statistics as st, subprocess, sys, time
+import argparse, json, os, platform, statistics as st, subprocess, sys, tempfile, time
 from pathlib import Path
 from suite import PROGRAMS, cells
+SLOW = {0, 1, 2, 3, 4, 10, 11, 12, 13, 14}
 ROOT = Path(__file__).resolve().parent.parent
 B = ROOT / os.environ.get("BUILD", "build")
 TICK = os.sysconf("SC_CLK_TCK")
-# Same allocator policy for every version: keep freed pages instead of returning them to the kernel.
-ENV = {**os.environ, "GLIBC_TUNABLES": "glibc.malloc.mmap_threshold=1073741824:glibc.malloc.trim_threshold=2147483647"}
+# Same allocator policy for every version: keep freed pages instead of returning them to the kernel, and
+# ask for huge pages, as Lean's allocator does.
+ENV = {**os.environ, "GLIBC_TUNABLES": "glibc.malloc.mmap_threshold=1073741824:glibc.malloc.trim_threshold=2147483647:glibc.malloc.hugetlb=1"}
 def busy():
     out = {}
     for l in Path("/proc/stat").read_text().splitlines():
@@ -26,6 +28,17 @@ def gpu_others():
     """Busiest foreign GPU process, percent, sampled over about one second."""
     o = subprocess.run(["nvidia-smi", "pmon", "-c", "1", "-s", "u"], capture_output=True, text=True).stdout
     return max([int(f[3]) for f in (l.split() for l in o.splitlines() if not l.startswith("#")) if len(f) > 3 and f[3].isdigit()], default=0)
+class GpuWatch:
+    """Records GPU use every second while CPU cells run: the GPU shares its memory with the CPU, so foreign GPU work slows large inputs."""
+    def __init__(self):
+        self.f = tempfile.TemporaryFile("w+")
+        self.p = subprocess.Popen(["nvidia-smi", "pmon", "-s", "u", "-d", "1"], stdout=self.f, stderr=subprocess.DEVNULL, preexec_fn=lambda: os.sched_setaffinity(0, SLOW))
+    def mark(self): return os.fstat(self.f.fileno()).st_size
+    def busiest(self, since):
+        if self.p.poll() is not None: raise SystemExit("nvidia-smi pmon stopped")
+        text = os.pread(self.f.fileno(), 1 << 24, since).decode()
+        return max([int(f[3]) for f in (l.split() for l in text.splitlines() if not l.startswith("#")) if len(f) > 3 and f[3].isdigit()], default=0)
+    def stop(self): self.p.terminate(); self.p.wait()
 def wait_quiet(cpus, limit=180):
     """Wait until other work leaves the pinned cores idle and uses at most 4 cores in total."""
     end = time.monotonic() + limit
@@ -75,15 +88,15 @@ def main():
             want[it] = execute(p, ref, n, it, cpus)[0][:3]
         order = [impls[0]] + impls; names = ["A/A"] + [i for i, _ in impls]
         t = {k: [] for k in names}; dev = {k: [] for k in names}; dropped = []; load = []
-        r = 0
+        r = 0; watch = GpuWatch() if cell.startswith("large") and not gpu else None
         while len(t["A/A"]) < a.rounds:
             if len(dropped) > 8 * a.rounds: break
-            if gpu:
+            if gpu or watch:
                 for _ in range(20):
                     if gpu_others() <= 3: break
                     time.sleep(2)
             seq = list(range(len(order))); k = r % len(seq); seq = seq[k:] + seq[:k]; seq = seq[::-1] if r % 2 else seq; r += 1
-            got, why = {}, None
+            got, why, since = {}, None, watch and watch.mark()
             for j in seq:
                 impl, it = order[j]
                 for _ in range(8):
@@ -94,9 +107,13 @@ def main():
                 if w: why = f"{impl}: {w}"; break
                 got[names[j]] = [int(x) / (it - 1) for x in f[3:]]
             if gpu and not why and (g := gpu_others()) > 3: why = f"another GPU process at {g}%"
+            if watch and not why:
+                time.sleep(1.1)  # let the last second be recorded
+                if (g := watch.busiest(since)) > 3: why = f"GPU work at {g}% shares the memory"
             if why: dropped.append(why); continue
             load.append(os.getloadavg()[0])
             for q, v in got.items(): t[q].append(v[0]); dev[q] += v[1:]
+        if watch: watch.stop()
         full = len(t["A/A"]) >= a.rounds
         if not t["A/A"]: print(f"{p:15} {cell:13} NO CLEAN ROUNDS: {dropped[-1]}", flush=True); res["cells"].append({"program": p, "cell": cell, "n": n, "complete": False, "dropped": dropped}); continue
         med = {q: st.median(v) for q, v in t.items()}; first = impls[0][0]
