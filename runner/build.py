@@ -49,9 +49,8 @@ def main(only):
     rel = lambda c: str(c).replace(str(ROOT), ".").replace(str(LEAN_NATIVE), "$LEAN_NATIVE_DIR")
     info = {"versions": {"clang": sh([t["clang"], "--version"]).splitlines()[0], "rustc": sh([t["rustc"], "--version"]).strip(), "zig": sh([t["zig"], "version"]).strip(),
                          "lean": sh([t["lean"], "--version"]).strip(), "nvcc": sh([t["nvcc"], "--version"]).splitlines()[-1], "lean-native": git(LEAN_NATIVE), "python": sys.version.split()[0]},
-            "commands": {f"{p}/{i}": [" ".join(map(rel, c)) for c in cs] for p, i, cs in jobs}}
+            "commands": {f"{p}/{i}": [" ".join(map(rel, c)) for c in cs] for p in PROGRAMS for i, cs in commands(p, t)}}
     old = B / "build.json"
-    if only and old.exists(): info["commands"] = {**json.loads(old.read_text())["commands"], **info["commands"]}
     old.write_text(json.dumps(info, indent=1))
     print(f"built {len(jobs)} binaries"); print(json.dumps(info["versions"], indent=1))
 if __name__ == "__main__": main(sys.argv[1:])
