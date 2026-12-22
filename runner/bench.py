@@ -9,7 +9,7 @@ import argparse, json, os, platform, statistics as st, subprocess, sys, time
 from pathlib import Path
 from suite import PROGRAMS, cells
 ROOT = Path(__file__).resolve().parent.parent
-B = ROOT / "build"
+B = ROOT / os.environ.get("BUILD", "build")
 TICK = os.sysconf("SC_CLK_TCK")
 # Same allocator policy for every version: keep freed pages instead of returning them to the kernel.
 ENV = {**os.environ, "GLIBC_TUNABLES": "glibc.malloc.mmap_threshold=1073741824:glibc.malloc.trim_threshold=2147483647"}

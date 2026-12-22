@@ -13,12 +13,12 @@ static S scalar(const i32 *p, u64 n) {
     for (u64 i = 0; i < n; i++) { s.sum += p[i]; s.pre = mx(s.pre, s.sum); s.suf = mx(0, s.suf + p[i]); s.best = mx(s.best, s.suf); }
     return s;
 }
-static S chunk(const i32 *p) {
+static S chunk(const i32 *p, u64 seg) {  // 16 * seg elements, seg a multiple of 4
     int32x4_t z = vdupq_n_s32(0), su[4] = {z, z, z, z}, pr[4] = {z, z, z, z}, sf[4] = {z, z, z, z}, be[4] = {z, z, z, z};
-    for (u64 i = 0; i < SEG; i += 4)
+    for (u64 i = 0; i < seg; i += 4)
         for (int g = 0; g < 4; g++) {
-            const i32 *q = p + g * 4 * SEG + i;
-            int32x4_t a = vld1q_s32(q), b = vld1q_s32(q + SEG), c = vld1q_s32(q + 2 * SEG), d = vld1q_s32(q + 3 * SEG);
+            const i32 *q = p + g * 4 * seg + i;
+            int32x4_t a = vld1q_s32(q), b = vld1q_s32(q + seg), c = vld1q_s32(q + 2 * seg), d = vld1q_s32(q + 3 * seg);
             int64x2_t ab0 = vreinterpretq_s64_s32(vtrn1q_s32(a, b)), ab1 = vreinterpretq_s64_s32(vtrn2q_s32(a, b));
             int64x2_t cd0 = vreinterpretq_s64_s32(vtrn1q_s32(c, d)), cd1 = vreinterpretq_s64_s32(vtrn2q_s32(c, d));
             int32x4_t v[4] = {vreinterpretq_s32_s64(vtrn1q_s64(ab0, cd0)), vreinterpretq_s32_s64(vtrn1q_s64(ab1, cd1)),
@@ -37,7 +37,7 @@ static S chunk(const i32 *p) {
 static S part[256]; static u64 TASKS;
 static void task(u64 t) {
     u64 c = N / CH, lo = c * t / TASKS, hi = c * (t + 1) / TASKS; S s = {0, 0, 0, 0};
-    for (u64 i = lo; i < hi; i++) s = join(s, chunk(IN + i * CH));
+    for (u64 i = lo; i < hi; i++) s = join(s, chunk(IN + i * CH, SEG));
     part[t] = s;
 }
 static void run(void) {
@@ -45,5 +45,7 @@ static void run(void) {
     par_for(TASKS, task);
     S s = {0, 0, 0, 0};
     for (u64 t = 0; t < TASKS; t++) s = join(s, part[t]);
-    OUT = join(s, scalar(IN + N / CH * CH, N % CH)).best;
+    const i32 *p = IN + N / CH * CH; u64 r = N % CH, seg = r / 64 * 4;
+    if (seg) { s = join(s, chunk(p, seg)); p += 16 * seg; r -= 16 * seg; }
+    OUT = join(s, scalar(p, r)).best;
 }
