@@ -1,5 +1,5 @@
 """Tests of the acceptance gate with fake programs and made-up results; needs no compiler. Usage: python3 tests/test_accept.py"""
-import json, os, shutil, subprocess, sys, tempfile, unittest
+import argparse, json, os, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "runner"))
@@ -30,8 +30,9 @@ class Kind(unittest.TestCase):
         with self.assertRaises(SystemExit): accept.kind("0" * 40, d)
 class Judge(unittest.TestCase):
     def judged(self, kind, change=lambda cells: None, **file):
-        cells = [{"program": p, "cell": c, "complete": True, "digest": "7", "probe_max_ns": 1000, "results": {i: {"samples_ns": [1000.0] * 11} for i in (e, l)}} for p, c, e, l in suite.applicable()]; change(cells)
-        r = {"versions": {"lean-native": "x"}, "host": {"machine": accept.MACHINE}, "target_cpu": "default", "suite": "abc", "date": "2026-01-01", "rounds": 11, "probe": {"best_ns": {"1": 1000}},
+        size = accept.wanted_cells()
+        cells = [{"program": p, "cell": c, "n": size[p, c][0], "threads": size[p, c][1], "complete": True, "digest": "7", "probe_max_ns": 1000, "results": {i: {"samples_ns": [1000.0] * 11} for i in (e, l)}} for p, c, e, l in suite.applicable()]; change(cells)
+        r = {"versions": {"lean-native": "x"}, "host": {"machine": accept.MACHINE}, "target_cpu": "default", "suite": "abc", "date": "2026-01-01", "rounds": 11, "probe": {"best_ns": {"1": 1000}}, "gpu_opened": [f"{p}/{c}" for p, c, _, l in suite.applicable() if l.endswith("_gpu")],
              "binaries": {f"{p}/{i.removesuffix('_gpu')}": "h" for p, _, e, l in suite.applicable() for i in (e, l)}, "cells": cells, **file}
         with tempfile.NamedTemporaryFile("w", suffix=".json") as f:
             json.dump({k: v for k, v in r.items() if v is not None}, f); f.flush()
@@ -45,14 +46,26 @@ class Judge(unittest.TestCase):
         for file in ({"target_cpu": None}, {"target_cpu": "native"}, {"suite": "abc-dirty"}, {"suite": None}, {"binaries": None}, {"rounds": 12},
                      {"rounds": 5, "cells": [{"program": p, "cell": c, "complete": True, "digest": "7", "probe_max_ns": 1000, "results": {i: {"samples_ns": [1000.0] * 5} for i in (e, l)}} for p, c, e, l in suite.applicable()]}):
             with self.subTest(file=list(file.items())[0]): self.assertFalse(self.judged("production", **file))
+        for change in (dict(n=1), dict(threads=99)):
+            with self.subTest(cell=change): self.assertFalse(self.judged("production", lambda c: c[2].update(change)))
+        if suite.GPU: self.assertFalse(self.judged("production", gpu_opened=None)); self.assertFalse(self.judged("production", gpu_opened=["chacha20/large-gpu"]))
         for name, change in {"answer": lambda c: c[0].pop("digest"), "samples": lambda c: [x["samples_ns"].pop() for x in c[0]["results"].values()], "a version": lambda c: c[0]["results"].popitem()}.items():
             with self.subTest(missing=name): self.assertFalse(self.judged("production", change))
     def test_on_x86_the_probe_is_evidence_too(self):
-        old, accept.MACHINE = accept.MACHINE, host.LEAN_CI; results, accept.RESULTS = accept.RESULTS, "results/results.json"
+        old, accept.MACHINE = accept.MACHINE, host.LEAN_CI; results, accept.RESULTS = accept.RESULTS, "results/results.json"; fast, accept.FAST = accept.FAST, [1, 2, 3, 4, 5, 6, 7, 8]
         try:
             self.assertTrue(self.judged("production")); self.assertFalse(self.judged("production", probe=None)); self.assertFalse(self.judged("production", lambda c: c[0].pop("probe_max_ns")))
-        finally: accept.MACHINE, accept.RESULTS = old, results
+            accept.FAST = [1, 2, 3]; self.assertFalse(self.judged("production"), "a small VM")
+        finally: accept.FAST = fast; accept.MACHINE, accept.RESULTS = old, results
     def test_another_machine_is_not_accepted(self): self.assertFalse(self.judged("production", host={"machine": "other x86_64 machine"}))
+class Resume(unittest.TestCase):
+    def test_a_file_of_another_build_is_refused(self):
+        d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, d); (d / "build").mkdir(); old, accept.ROOT = accept.ROOT, d
+        info = {"versions": {"lean-native": "a"}, "binaries": {"matmul/c_expert": "1"}, "target_cpu": "default"}
+        (d / "build/build.json").write_text(json.dumps(info)); (d / "r.json").write_text(json.dumps({**info, "binaries": {"matmul/c_expert": "2"}, "cells": []}))
+        try:
+            with self.assertRaisesRegex(SystemExit, "binaries differ"): accept.run(argparse.Namespace(out="r.json", resume=True, programs=["matmul"], rounds=11, all=False), "")
+        finally: accept.ROOT = old
 class Probe(unittest.TestCase):
     def setUp(self): self.d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, self.d); self.b, bench.B = bench.B, self.d
     def tearDown(self): bench.B = self.b

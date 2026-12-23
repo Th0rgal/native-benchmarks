@@ -12,7 +12,7 @@ FAIL       the whole interval is below 0.99, or there was no answer within RUN_L
            or the GPU version did not use the GPU
 UNDECIDED  the interval contains 0.99: repeat with more --rounds
 MISSING    not measured, or without the evidence that makes it count: hashes of both binaries, the answer, every
-           round, and on x86 the probe for neighbours. `run` leaves out a program's later cells once one has
+           round, the right input and threads, use of the GPU, and on x86 the probe for neighbours. `run` leaves out a program's later cells once one has
            failed, unless --all is given
 
 "production" means that the measured lean-native commit is on origin/main and has no local changes. Everything
@@ -45,13 +45,18 @@ def unusable(r):
     if "target_cpu" not in r: yield "the target CPU was not recorded"
     if r["rounds"] < ROUNDS: yield f"{r['rounds']} rounds, {ROUNDS} are needed"
     if not r.get("suite") or r["suite"].endswith("-dirty"): yield "the suite was changed, or its commit was not recorded"
+    if MACHINE == host.LEAN_CI and len(FAST) != 8: yield f"{len(FAST)} pinned cores, the lean.ci cases need 8"
     if MACHINE == host.LEAN_CI and "1" not in r.get("probe", {}).get("best_ns", {}): yield "no probe for neighbours"
+def wanted_cells(): return {(p, cell): (n, len(cpus)) for p, cell, n, cpus, _ in cells()}
 def gap(r, c, p, expert, native):
     """What is missing from the evidence for one measured cell, or None."""
     for i in (expert, native):
         if not r.get("binaries", {}).get(f"{p}/{i.removesuffix('_gpu')}"): return f"the {i} binary was not recorded"
         if len(c["results"].get(i, {}).get("samples_ns", [])) != r["rounds"]: return f"{i} does not have {r['rounds']} rounds"
     if not c.get("digest"): return "the answer was not recorded"
+    n, threads = wanted_cells()[p, c["cell"]]
+    if (c.get("n"), c.get("threads")) != (n, threads): return f"measured with n={c.get('n')} on {c.get('threads')} threads, not n={n} on {threads}"
+    if native.endswith("_gpu") and f"{p}/{c['cell']}" not in r.get("gpu_opened", []): return "nothing shows that it used the GPU"
     if MACHINE == host.LEAN_CI and "probe_max_ns" not in c: return "no probe for neighbours"
 def kind(version, repo):
     """production or prototype, from the commit alone."""
@@ -89,9 +94,12 @@ def probe(p, cell, n, cpus, native):
         if q.returncode: return f"exit {q.returncode}: {err.read()[-200:].strip()}"
     if gpu and not used: return "did not open the GPU: it ran on the CPU"
 def run(a, repo):
-    out = ROOT / a.out; failed = []; built = {}
-    for k in json.loads((ROOT / "build/build.json").read_text()).get("binaries", {}): built.setdefault(k.split("/")[0], set()).add(k.split("/")[1])
+    out = ROOT / a.out; failed = []; built = {}; info = json.loads((ROOT / "build/build.json").read_text()); opened = set()
+    for k in info.get("binaries", {}): built.setdefault(k.split("/")[0], set()).add(k.split("/")[1])
     if out.exists() and not a.resume: raise SystemExit(f"{a.out} exists: give another --out, or --resume")
+    if out.exists():
+        old = json.loads(out.read_text()); opened = set(old.get("gpu_opened", []))
+        if diff := [k for k in ("versions", "binaries", "target_cpu") if old.get(k) != info.get(k)]: raise SystemExit(f"--resume: {', '.join(diff)} differ, {a.out} is from another build")
     for p in a.programs or PROGRAMS:
         for q, cell, n, cpus, impls in cells():
             if q != p: continue
@@ -99,6 +107,7 @@ def run(a, repo):
             if expert not in built.get(p, ()): failed.append({"program": p, "cell": cell, "n": n, "complete": False, "dropped": [f"{expert} was not built"]}); v, why = "MISSING", f"{expert} was not built"
             elif why := "it was not built" if native.removesuffix("_gpu") not in built[p] else probe(p, cell, n, cpus, native): failed.append({"program": p, "cell": cell, "n": n, "complete": False, "failed": why}); v = "FAIL"
             else:
+                if native.endswith("_gpu"): opened.add(f"{p}/{cell}")
                 c = subprocess.run([sys.executable, "-u", ROOT / "runner/bench.py", "--rounds", str(a.rounds), "--cell", cell, "--resume", "--out", a.out, p])
                 old = json.loads(out.read_text()) if out.exists() else {"cells": []}
                 m = next((c for c in old["cells"] if (c["program"], c["cell"]) == (p, cell)), None)
@@ -108,7 +117,7 @@ def run(a, repo):
             if v == "FAIL" and not a.all: break
     if not out.exists(): raise SystemExit("nothing could be measured: " + "; ".join(f"{c['program']}/{c['cell']}: {c.get('failed') or c['dropped'][0]}" for c in failed))
     r = json.loads(out.read_text()); have = {(c["program"], c["cell"]) for c in failed}
-    r["cells"] = [c for c in r["cells"] if (c["program"], c["cell"]) not in have] + failed; out.write_text(json.dumps(r, indent=1) + "\n")
+    r["cells"] = [c for c in r["cells"] if (c["program"], c["cell"]) not in have] + failed; r["gpu_opened"] = sorted(opened); out.write_text(json.dumps(r, indent=1) + "\n")
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); s = ap.add_subparsers(dest="mode", required=True)
     r = s.add_parser("run"); r.add_argument("--out", required=True); r.add_argument("--rounds", type=int, default=11); r.add_argument("--all", action="store_true"); r.add_argument("--resume", action="store_true"); r.add_argument("programs", nargs="*")
