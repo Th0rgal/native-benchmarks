@@ -1,24 +1,24 @@
 # What lean-native is missing
 
-Measured with lean-native `2c3b3bd` on the DGX Spark. Gap = lean-native time / expert C time for the small input on one Cortex-X925 core, 11 rounds; every sample is in [`results/results.json`](results/results.json). lean-native compiled all 13 programs correctly and rewrote none of them, so these are the gaps of naive code.
+Measured with lean-native `2c3b3bd` on the DGX Spark. Gap = lean-native time / expert C time for the small input on one Cortex-X925 core, 11 rounds; every sample is in [`results/spark.json`](results/spark.json). lean-native compiled all 13 programs correctly and rewrote none of them, so these are the gaps of naive code.
 
 | Program | Gap | Missing compiler feature |
 |:--|--:|:--|
-| divisor_sum | 4,352x | search for divisors only up to √n |
-| walsh_hadamard | 1,658x | factor the double loop into butterflies, n² → n log n |
-| max_subarray | 8,764x | replace all starts × all ends by one pass over segment summaries |
-| pipeline | 46x | fuse the four passes, then SIMD |
-| chacha20 | 57x | compute independent blocks side by side in SIMD |
+| divisor_sum | 4,330x | search for divisors only up to √n |
+| walsh_hadamard | 1,654x | factor the double loop into butterflies, n² → n log n |
+| max_subarray | 8,581x | replace all starts × all ends by one pass over segment summaries |
+| pipeline | 45x | fuse the four passes, then SIMD |
+| chacha20 | 56x | compute independent blocks side by side in SIMD |
 | matmul | 240x | tile and pack the triple loop, SIMD, GPU |
-| life | 1,072x | 64 cells per word with bit-sliced adders |
-| histogram | 592x | count all 256 values in one pass |
-| compaction | 9.8x | SIMD filter with packed writes |
-| lower_bound | 82x | use the sortedness proof to search by halving |
-| crc32c | 476x | fold many bytes at once with carry-less multiplication |
-| nqueens | 23x | represent attacked columns as bitmasks |
-| expr_trees | 14.6x | compose the eight passes into one |
+| life | 1,069x | 64 cells per word with bit-sliced adders |
+| histogram | 636x | count all 256 values in one pass |
+| compaction | 9.6x | SIMD filter with packed writes |
+| lower_bound | 81x | use the sortedness proof to search by halving |
+| crc32c | 477x | fold many bytes at once with carry-less multiplication |
+| nqueens | 24x | represent attacked columns as bitmasks |
+| expr_trees | 14.3x | compose the eight passes into one |
 
-On `expr_trees`, naive Lean is 4 to 7 times faster than naive C, Rust and Zig, probably because it reuses nodes in place where the others free and allocate. Against stock Lean, lean-native is within 10% everywhere except on `matmul`, where it was 17% slower.
+On `expr_trees`, naive Lean is 4 to 7 times faster than naive C, Rust and Zig, probably because it reuses nodes in place where the others free and allocate. Against stock Lean, lean-native is within 10% everywhere except on `matmul`, where it was 18% slower.
 
 ## Features, by programs helped
 
