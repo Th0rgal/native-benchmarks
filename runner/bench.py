@@ -16,6 +16,8 @@ TICK = os.sysconf("SC_CLK_TCK")
 # Same allocator policy for every version: keep freed pages instead of returning them to the kernel, and
 # ask for huge pages, as Lean's allocator does.
 ENV = {**os.environ, "GLIBC_TUNABLES": "glibc.malloc.mmap_threshold=1073741824:glibc.malloc.trim_threshold=2147483647:glibc.malloc.hugetlb=1"}
+PINNED = float(os.environ.get("PINNED_SHARE", 2))  # percent of the pinned cores that other work may take during a run, input building included
+ONLY = os.environ.get("ONLY", "").split(",") if os.environ.get("ONLY") else None  # measure just these versions
 RETRIES = int(os.environ.get("RETRIES", 8))  # disturbed runs of one program before its whole round is given up
 def busy():
     out = {}
@@ -74,7 +76,7 @@ def execute(p, impl, n, it, cpus):
     pinned = sum(r1[c] - r0[c] for c in cpus) / 1e9 - mine
     total = sum(b1[c] - b0[c] for c in b1) / TICK - mine
     why = None
-    if pinned > 0.02 * wall * len(cpus) + 0.001: why = f"other work took {100 * pinned / wall / len(cpus):.0f}% of the pinned cores"
+    if pinned > PINNED / 100 * wall * len(cpus) + 0.001: why = f"other work took {100 * pinned / wall / len(cpus):.0f}% of the pinned cores"
     elif (s := stolen(cpus) - s0) > 0.02 * wall * len(cpus) + 0.01: why = f"the hypervisor took {100 * s / wall / len(cpus):.0f}% of the pinned cores"
     elif total > MAX_OTHER * wall + 0.1: why = f"other work used {total / wall:.1f} cores"
     return out.split(), why
@@ -97,6 +99,7 @@ def main():
     for p, cell, n, cpus, impls in cells():
         if (p, cell) in have or (a.no_gpu and cell.endswith("gpu")): continue
         if (a.programs and p not in a.programs) or (a.cell and cell != a.cell): continue
+        if ONLY: impls = [x for x in impls if x[0] in ONLY]
         gpu = cell.endswith("gpu"); want = {}
         for it in {i for _, i in impls}:
             ref = "c_naive" if cell.startswith("small") or PROGRAMS[p][2] else "c_expert"
@@ -135,7 +138,7 @@ def main():
         if not t["A/A"]: print(f"{p:15} {cell:13} NO CLEAN ROUNDS: {dropped[-1]}", flush=True); res["cells"].append({"program": p, "cell": cell, "n": n, "complete": False, "dropped": dropped}); continue
         med = {q: st.median(v) for q, v in t.items()}; first = impls[0][0]
         noise = abs(med["A/A"] - med[first]) / min(med["A/A"], med[first])
-        res["cells"].append({"program": p, "cell": cell, "n": n, "cpus": cpus, "threads": len(cpus), "complete": full, "max_other_cores": MAX_OTHER, "aa_noise": round(noise, 4), "digest": want[impls[0][1]][2],
+        res["cells"].append({"program": p, "cell": cell, "n": n, "cpus": cpus, "threads": len(cpus), "complete": full, "max_other_cores": MAX_OTHER, "pinned_share": PINNED, "aa_noise": round(noise, 4), "digest": want[impls[0][1]][2],
             "dropped": dropped, "load1": [round(x, 2) for x in load],
             "results": {i: {"median_ns": med[i], "samples_ns": t[i], **({"kernel_median_ns": st.median(dev[i]), "kernel_samples_ns": dev[i]} if dev[i] else {})} for i, _ in impls}})
         print(f"{p:15} {cell:13} noise {100 * noise:4.1f}% dropped {len(dropped):2}{'' if full else ' INCOMPLETE'}  " + "  ".join(f"{i}={med[i] / 1e3:.1f}us" for i, _ in impls), flush=True)
