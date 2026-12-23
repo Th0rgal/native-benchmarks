@@ -67,6 +67,8 @@ class Runner(Base):
     def test_compare_refuses_an_unfinished_run(self):
         self.run_("bench", RETRIES="50"); r = self.read(); r["cells"].pop(); (self.d / "b.json").write_text(json.dumps(r))
         self.assertIn("b.json is incomplete: p/large-1core", self.run_("compare", "results/results.json", "b.json", ok=False))
+        r["cells"].append({"program": "p", "cell": "large-gpu", "n": 9, "complete": False, "failed": "no answer"}); r["planned"] = ["p/small-1core"]; (self.d / "b.json").write_text(json.dumps(r))
+        self.assertIn("b.json is incomplete: p/large-gpu", self.run_("compare", "b.json", "b.json", ok=False)); self.assertIn("INCOMPLETE: p/large-gpu", self.run_("pack", "kept", "b.json"))
         del r["planned"]; (self.d / "b.json").write_text(json.dumps(r)); self.assertIn("does not say which cells", self.run_("compare", "b.json", "b.json", ok=False))
     def test_a_version_that_was_not_built_is_named_and_nothing_is_measured(self):
         del self.info["binaries"]["p/rust"]; self.info["failed"] = {"p/rust": "error"}; (self.d / "build/build.json").write_text(json.dumps(self.info)); (self.d / "build/p.rust").unlink()
@@ -106,11 +108,11 @@ class Host(unittest.TestCase):
     def test_other_machines_and_cpu_targets_are_not_published(self):
         ok = {"host": {"machine": host.LEAN_CI}, "target_cpu": "default"}; self.assertIsNone(host.problem(ok, host.LEAN_CI))
         self.assertTrue(host.problem(ok, host.SPARK)); self.assertTrue(host.problem({**ok, "target_cpu": "native"}))
-        self.assertTrue(host.problem({"host": {"machine": "other x86_64 machine"}}))
+        why = host.problem({"host": {"machine": "other x86_64 machine"}, "target_cpu": "native"}); self.assertIn("other x86_64", why); self.assertIn("TARGET_CPU=native", why)
     def test_the_published_files_are_of_the_published_machines(self):
         for f, m in (("results.json", host.LEAN_CI), ("spark.json", host.SPARK)): self.assertIsNone(host.problem(json.loads((ROOT / "results" / f).read_text()), m))
 TOOL = """#!/bin/sh
-case "$*" in *version*) echo 1; exit;; *"$BREAK"*) echo "error: unsupported"; exit 1;; esac
+case "$*" in *version*) echo 1; exit;; *"$BREAK"*) echo "x.c:1: error: unsupported"; seq 2000; echo "18 errors generated."; exit 1;; esac
 while [ $# -gt 0 ]; do case $1 in -o|-c) o=$2;; -femit-bin=*) o=${1#*=};; esac; shift; done
 echo "$TAG" > "$o"
 """
@@ -124,7 +126,7 @@ class Build(Base):
         git("init"); git("commit", "--allow-empty", "-m", "x")
         self.tools = {"CLANG": f"{d}/bin/clang", "RUSTC": f"{d}/bin/rustc", "ZIG": f"{d}/bin/zig", "LEAN_TOOLCHAIN": str(d), "LEAN_NATIVE_DIR": f"{d}/ln", "TARGET_CPU": "native", "TAG": "new", "BREAK": "nothing-breaks"}
     def test_one_failure_is_recorded_and_the_rest_is_built(self):
-        out = self.run_("build", ok=False, **{**self.tools, "BREAK": "/expert.c"}); self.assertIn("NOT BUILT p/c_expert: error: unsupported", out)
+        out = self.run_("build", ok=False, **{**self.tools, "BREAK": "/expert.c"}); self.assertIn("NOT BUILT p/c_expert: x.c:1: error: unsupported", out)
         info = self.read("build/build.json"); self.assertEqual(list(info["failed"]), ["p/c_expert"]); self.assertEqual(info["target_cpu"], "native")
         self.assertEqual(sorted(info["binaries"]), ["p/c_naive", "p/lean_native", "p/lean_stock", "p/rust", "p/zig"])
     def test_binaries_of_an_earlier_build_are_not_recorded(self):
