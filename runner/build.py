@@ -1,18 +1,25 @@
 """Build every program and record exactly how. Usage: runner/build.py [program ...]"""
-import concurrent.futures as cf, json, os, subprocess, sys
+import concurrent.futures as cf, hashlib, json, os, subprocess, sys
 from pathlib import Path
-from suite import PROGRAMS, GPU, X86, NO_RATTLE
+from suite import PROGRAMS, GPU, X86, NO_RATTLE, RATTLE_COMMIT
 ROOT = Path(__file__).resolve().parent.parent
 B = ROOT / "build"
 LEAN_NATIVE = Path(os.environ.get("LEAN_NATIVE_DIR", ROOT.parent / "lean-native")).resolve()
 NIXPKGS = "a349d4b3ce421fa2a68b233bf13609665ebf0884"  # clang 23.1.5
-CPU = "znver5" if X86 else "cortex-x925"
+CPU = os.environ.get("TARGET_CPU") or ("znver5" if X86 else "cortex-x925")
 CFLAGS = [f"-march={CPU}"] if X86 else [f"-mcpu={CPU}+crc+aes+sha2+sha3"]
 RATTLE = Path(os.environ.get("RATTLE_DIR", ROOT.parent / "rattle/rattle")).resolve()
 def sh(cmd, **kw):
     r = subprocess.run([str(c) for c in cmd], capture_output=True, text=True, **kw)
     if r.returncode: raise SystemExit(f"FAILED: {' '.join(map(str, cmd))}\n{(r.stdout + r.stderr)[-3000:]}")
     return r.stdout + r.stderr
+def sha256(path): return hashlib.file_digest(open(path, "rb"), "sha256").hexdigest()
+def check_cpu():
+    """Zen 5 code dies with an illegal instruction elsewhere, and only in some programs."""
+    if not X86 or os.environ.get("TARGET_CPU"): return
+    cpu = dict(l.split(":", 1) for l in open("/proc/cpuinfo").read().split("\n\n")[0].replace("\t", "").splitlines())
+    if cpu["vendor_id"].strip() != "AuthenticAMD" or cpu["cpu family"].strip() != "26" or "avx512f" not in cpu["flags"].split():
+        raise SystemExit("This is not a Zen 5 CPU, which the published x86 results use. Set TARGET_CPU=native to test the suite here; do not publish those times with the lean.ci ones.")
 def nix_clang():
     # Unwrapped: the Nix wrapper adds -march=armv8-a and frame pointers, which would slow C down.
     out = sh(["nix", "build", "--no-link", "--print-out-paths", f"nixpkgs/{NIXPKGS}#llvmPackages_latest.clang-unwrapped"]).split()
@@ -33,6 +40,8 @@ def rattle_source(p):
     s = (ROOT / "programs" / p / "naive.rs").read_text(); head = '#[path = "../../common/harness.rs"] mod harness;'
     assert head in s
     (d / "main.rs").write_text(s.replace(head, "mod harness;")); return d / "main.rs"
+def rattle_files(): return [RATTLE / "build/rattle"] + [RATTLE / f"bazel-bin/library/{c}/{c}.rti" for c in RATTLE_LIBS]
+RATTLE_LIBS = ["core", "os", "access", "heap", "global", "alloc", "std"]
 def commands(p, t):
     d = ROOT / "programs" / p
     c = [t["clang"], "-O3", *CFLAGS, "-pthread", "-lm"]
@@ -44,26 +53,29 @@ def commands(p, t):
     yield "lean_stock", [[t["lean"], "-c", f"{src}.c", src], [t["leanc"], "-O3", f"-march={CPU}" if X86 else f"-mcpu={CPU}", "-o", B / f"{p}.lean_stock", f"{src}.c"]]
     yield "lean_native", [[t["lean_native"], "build-exe", src, "-o", B / f"{p}.lean_native", "--backend=hybrid", "--lto=thin", "--enable-dataflow", "--backend-receipt", B / f"{p}.receipt.json"]]
     if X86 and not NO_RATTLE:
-        libs = ["core", "os", "access", "heap", "global", "alloc", "std"]
+        libs = RATTLE_LIBS
         yield "rattle", [[RATTLE / "build/rattle", "build", "--unproved", "-O3", "--crate-name", p, "--output", B / f"{p}.rattle", "--library-crates", ",".join(libs),
                           *[f"{c}={RATTLE}/bazel-bin/library/{c}/{c}.rti" for c in libs], f"{p}={rattle_source(p)},core,std"]]
     if p in GPU:
         yield "cuda", [[t["nvcc"], "-O3", "-std=c++17", "--extended-lambda", "-arch=sm_121", "-Xcompiler", "-Wno-unused-function", "-o", B / f"{p}.cuda", d / "expert.cu"]]
 def main(only):
     B.mkdir(exist_ok=True); (ROOT / "results").mkdir(exist_ok=True)
-    t = tools()
+    check_cpu(); t = tools(); git = lambda d: sh(["git", "-C", d, "describe", "--always", "--dirty", "--abbrev=40"]).strip()
+    if X86 and not NO_RATTLE and (have := git(RATTLE)) != RATTLE_COMMIT: raise SystemExit(f"Rattle is at {have}, the suite pins {RATTLE_COMMIT}")
+    if unknown := set(only) - set(PROGRAMS): raise SystemExit(f"no such program: {', '.join(sorted(unknown))}")
     env = {**os.environ, "LEAN_NATIVE_TELEMETRY": "off", "LEAN_NUM_THREADS": "1",
            "PATH": f"{Path(t['lean']).parent}:{os.environ['PATH']}", "ZIG_LOCAL_CACHE_DIR": str(B / "zig-cache"), "ZIG_GLOBAL_CACHE_DIR": str(B / "zig-cache")}
     jobs = [(p, i, cs) for p in only or PROGRAMS for i, cs in commands(p, t)]
     def job(j):
         for c in j[2]: sh(c, env=env, cwd=LEAN_NATIVE if j[1] == "lean_native" else ROOT)
+    if X86: sh([t["clang"], "-O2", "-pthread", "-o", B / "probe", ROOT / "common/probe.c"])
     with cf.ThreadPoolExecutor(int(os.environ.get("JOBS", 4))) as ex: list(ex.map(job, jobs))
-    git = lambda d: sh(["git", "-C", d, "describe", "--always", "--dirty", "--abbrev=40"]).strip()
     rel = lambda c: str(c).replace(str(ROOT), ".").replace(str(LEAN_NATIVE), "$LEAN_NATIVE_DIR")
     info = {"versions": {"clang": sh([t["clang"], "--version"]).splitlines()[0], "rustc": sh([t["rustc"], "--version"]).strip(), "zig": sh([t["zig"], "version"]).strip(),
                          "lean": sh([t["lean"], "--version"]).strip(), **(({} if NO_RATTLE else {"rattle": git(RATTLE)}) if X86 else {"nvcc": sh([t["nvcc"], "--version"]).splitlines()[-1]}), "lean-native": git(LEAN_NATIVE), "python": sys.version.split()[0]},
+            "binaries": {f"{p}/{i}": sha256(f) for p in PROGRAMS for i, _ in commands(p, t) if (f := B / f"{p}.{i}").exists()},
+            **({"rattle_files": {str(f.relative_to(RATTLE)): sha256(f) for f in rattle_files()}} if X86 and not NO_RATTLE else {}),
             "commands": {f"{p}/{i}": [" ".join(map(rel, c)) for c in cs] for p in PROGRAMS for i, cs in commands(p, t)}}
-    old = B / "build.json"
-    old.write_text(json.dumps(info, indent=1))
+    (B / "build.json").write_text(json.dumps(info, indent=1))
     print(f"built {len(jobs)} binaries"); print(json.dumps(info["versions"], indent=1))
 if __name__ == "__main__": main(sys.argv[1:])

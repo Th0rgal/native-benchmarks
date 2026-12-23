@@ -1,6 +1,6 @@
 #!/bin/bash
 # Prepares a fresh lean.ci x86-64 VM: toolchains, sources, builds and checks. Everything is public, no secrets.
-# Usage: setup_lean_ci.sh <work folder>   (this checkout is used as is; RATTLE_DIR=<rattle checkout>/rattle has to be built, or set NO_RATTLE=1)
+# Usage: setup_lean_ci.sh <work folder>   (this checkout is used as is; build Rattle first with setup_rattle.sh and pass its RATTLE_DIR, or set NO_RATTLE=1)
 # Writes <work folder>/env.sh, to be sourced before runner/bench.py.
 set -euo pipefail
 W=$(realpath -m "$1"); REPO=$(cd "$(dirname "$0")/.." && pwd); T=$W/tools; mkdir -p "$W"/{dl,tools,logs}
@@ -33,8 +33,8 @@ if [ ! -x $LEAN_TOOLCHAIN/bin/lean ]; then
 fi
 cat > "$W/env.sh" <<EOF
 export LEAN_TOOLCHAIN=$LEAN_TOOLCHAIN CLANG=$T/LLVM-23.1.5-Linux-X64/bin/clang RUSTC=$T/rust/bin/rustc ZIG=$T/zig-x86_64-linux-0.17.1/zig LEAN_NATIVE_DIR=$W/lean-native
-export RATTLE_DIR=${RATTLE_DIR:-} NO_RATTLE=${NO_RATTLE:-0}
+export RATTLE_DIR=${RATTLE_DIR:-} NO_RATTLE=${NO_RATTLE:-0} TARGET_CPU=${TARGET_CPU:-}
 EOF
 . "$W/env.sh"
 (cd "$W/lean-native" && PATH=$LEAN_TOOLCHAIN/bin:$PATH SANDBOXED_ALLOW_RAW_LAKE=1 LEAN_NUM_THREADS=2 lake build lean-native) > "$W/logs/lake.log" 2>&1
-cd "$REPO"; python3 runner/build.py; tests/check_all.sh
+cd "$REPO"; python3 runner/build.py; tests/check_all.sh | tee "$W/logs/check.log"
