@@ -70,7 +70,7 @@ class Probe(unittest.TestCase):
     def setUp(self): self.d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, self.d); self.b, bench.B = bench.B, self.d
     def tearDown(self): bench.B = self.b
     def probe(self, body, native="lean_native"):
-        f = self.d / "matmul.lean_native"; f.write_text("#!/bin/bash\n" + body + "\n"); f.chmod(0o755)
+        f = self.d / "matmul.lean_native"; f.write_text("#!/bin/sh\n" + body + "\n"); f.chmod(0o755)
         return accept.probe("matmul", "large-gpu", 5, [min(os.sched_getaffinity(0))], native)
     def test_answers_crashes_and_timeouts(self):
         old, accept.LIMIT = accept.LIMIT, 0.5
