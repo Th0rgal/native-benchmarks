@@ -19,10 +19,11 @@ def describe():
 def problem(result, expected=None):
     """Why a result file cannot stand for a published machine, or None."""
     m = result["host"]["machine"]
-    if m not in ((expected,) if expected else (LEAN_CI, SPARK)): return f"measured on: {m} ({result['host'].get('cpu')})"
-    if result.get("target_cpu", "default") != "default": return f"built with TARGET_CPU={result['target_cpu']}"
+    why = [f"measured on: {m} ({result['host'].get('cpu')})"] if m not in ((expected,) if expected else (LEAN_CI, SPARK)) else []
+    if result.get("target_cpu", "default") != "default": why.append(f"built with TARGET_CPU={result['target_cpu']}")
+    return ", ".join(why) or None
 def missing(result):
     """Planned cells without a complete measurement. A file that does not say what was planned is not complete either."""
     if "planned" not in result: return ["the file does not say which cells were planned"]
     done = {f"{c['program']}/{c['cell']}" for c in result["cells"] if c["complete"]}
-    return [c for c in result["planned"] if c not in done]
+    return [c for c in dict.fromkeys(result["planned"] + [f"{c['program']}/{c['cell']}" for c in result["cells"]]) if c not in done]
