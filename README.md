@@ -74,4 +74,17 @@ python3 runner/export_site.py <site data directory>
 
 `--no-gpu` skips the GPU cells and `--resume` keeps finished ones, for machines that are shared. Compiler versions, exact commands, threads, machine load, discarded rounds and every sample are in the result files.
 
+## Acceptance
+
+lean-native is accepted when a commit on its `main` reaches 99% of the expert's throughput in every applicable case: expert C on one core at both sizes and on all pinned cores, and CUDA C on the GPU. That is 44 cases on the DGX Spark and 39 on lean.ci.
+
+```bash
+ONLY=c_naive,c_expert,lean_native,cuda python3 runner/build.py     # LEAN_NATIVE_DIR=<checkout with a built lean-native>
+python3 runner/accept.py run --out results/acceptance/<name>.json  # [--rounds 31] [--all] [program ...]
+python3 runner/accept.py judge results/acceptance/<name>.json      # judge again without measuring
+python3 tests/test_accept.py
+```
+
+A case passes only if the whole confidence interval is at 99% or above. Commits that are not on `main` are reported as prototypes and are never accepted. A GPU version that runs on the CPU fails. The benchmark programs stay naive, and speed says nothing about proofs: lean-native's own lint and trust checks have to pass as well.
+
 Each program lives in `programs/<name>/`: `io.h` builds the input and hashes the answer for C, `naive.*` and `expert.*` are the versions. `legacy/` holds the earlier races and their site assets.
