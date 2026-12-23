@@ -4,7 +4,8 @@
 export BIN=${BUILD:-build} THREADS_MANY=${THREADS_MANY:-$(python3 -c 'import sys; sys.path.insert(0, "runner"); import suite; print(len(suite.FAST))')}
 one(){ p=$1 n=$2; a=($($BIN/$p.c_naive $n 3)); bad=""
   [ ${#a[@]} = 4 ] || bad=" c_naive:no-answer"
-  for i in c_expert rust zig lean_stock lean_native ${RATTLE-rattle}; do
+  [ "${NO_RATTLE:-0}" = 0 ] && [ $(uname -m) = x86_64 ] && r=rattle || r=
+  for i in c_expert rust zig lean_stock lean_native $r; do
     [ -x $BIN/$p.$i ] || { bad="$bad $i:not-built"; continue; }
     r=($(LEAN_NATIVE_GPU=off LEAN_NUM_THREADS=1 timeout 120 $BIN/$p.$i $n 3)); [ "${a[*]:0:3}" = "${r[*]:0:3}" ] || bad="$bad $i:MISMATCH"
   done
@@ -12,8 +13,8 @@ one(){ p=$1 n=$2; a=($($BIN/$p.c_naive $n 3)); bad=""
   echo "$p n=$n ${bad:-ok}"; [ -z "$bad" ]; }
 export -f one
 sizes(){ p=$1; shift; for n in "$@"; do echo "$p $n"; done; }
-{ sizes divisor_sum 1 36 1000000; sizes walsh_hadamard 1 2 4 8 512 2048; sizes max_subarray 1 100 127 128 5000; sizes pipeline 1 1000 1000003
-  sizes chacha20 64 1088 65536; sizes matmul 1 7 31 33 97; sizes life 64 128; sizes histogram 1 1003 65536; sizes compaction 1 15 16 17 1003 1000003
-  sizes lower_bound 4 1000 10000; sizes crc32c 1 255 511 512 513 1003 1000003; sizes nqueens 1 2 5 9; sizes expr_trees 0 1 5 14; } |
+{ sizes divisor_sum 1 36 1000000 123457; sizes walsh_hadamard 1 2 4 8 512 2048; sizes max_subarray 1 100 127 128 5000 32769 40000; sizes pipeline 1 1000 1000003
+  sizes chacha20 64 1088 16448 65536; sizes matmul 1 7 31 33 97 257 300; sizes life 64 128; sizes histogram 1 1003 65536; sizes compaction 1 15 16 17 1003 1000003
+  sizes lower_bound 4 1000 10000; sizes crc32c 1 255 511 512 513 1003 65537 1000003; sizes nqueens 1 2 5 9; sizes expr_trees 0 1 5 14; } |
   xargs -P 2 -L 1 bash -c 'one "$@"' _
 [ "${PIPESTATUS[1]}" = 0 ] && echo "ALL OK" || { echo "FAILED"; exit 1; }

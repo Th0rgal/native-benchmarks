@@ -1,7 +1,7 @@
 """Build every program and record exactly how. Usage: runner/build.py [program ...]"""
 import concurrent.futures as cf, json, os, subprocess, sys
 from pathlib import Path
-from suite import PROGRAMS, GPU, X86
+from suite import PROGRAMS, GPU, X86, NO_RATTLE
 ROOT = Path(__file__).resolve().parent.parent
 B = ROOT / "build"
 LEAN_NATIVE = Path(os.environ.get("LEAN_NATIVE_DIR", ROOT.parent / "lean-native")).resolve()
@@ -43,7 +43,7 @@ def commands(p, t):
     src = lean_source(p)
     yield "lean_stock", [[t["lean"], "-c", f"{src}.c", src], [t["leanc"], "-O3", f"-march={CPU}" if X86 else f"-mcpu={CPU}", "-o", B / f"{p}.lean_stock", f"{src}.c"]]
     yield "lean_native", [[t["lean_native"], "build-exe", src, "-o", B / f"{p}.lean_native", "--backend=hybrid", "--lto=thin", "--enable-dataflow", "--backend-receipt", B / f"{p}.receipt.json"]]
-    if X86:
+    if X86 and not NO_RATTLE:
         libs = ["core", "os", "access", "heap", "global", "alloc", "std"]
         yield "rattle", [[RATTLE / "build/rattle", "build", "--unproved", "-O3", "--crate-name", p, "--output", B / f"{p}.rattle", "--library-crates", ",".join(libs),
                           *[f"{c}={RATTLE}/bazel-bin/library/{c}/{c}.rti" for c in libs], f"{p}={rattle_source(p)},core,std"]]
@@ -61,7 +61,7 @@ def main(only):
     git = lambda d: sh(["git", "-C", d, "describe", "--always", "--dirty", "--abbrev=40"]).strip()
     rel = lambda c: str(c).replace(str(ROOT), ".").replace(str(LEAN_NATIVE), "$LEAN_NATIVE_DIR")
     info = {"versions": {"clang": sh([t["clang"], "--version"]).splitlines()[0], "rustc": sh([t["rustc"], "--version"]).strip(), "zig": sh([t["zig"], "version"]).strip(),
-                         "lean": sh([t["lean"], "--version"]).strip(), **({"rattle": git(RATTLE)} if X86 else {"nvcc": sh([t["nvcc"], "--version"]).splitlines()[-1]}), "lean-native": git(LEAN_NATIVE), "python": sys.version.split()[0]},
+                         "lean": sh([t["lean"], "--version"]).strip(), **(({} if NO_RATTLE else {"rattle": git(RATTLE)}) if X86 else {"nvcc": sh([t["nvcc"], "--version"]).splitlines()[-1]}), "lean-native": git(LEAN_NATIVE), "python": sys.version.split()[0]},
             "commands": {f"{p}/{i}": [" ".join(map(rel, c)) for c in cs] for p in PROGRAMS for i, cs in commands(p, t)}}
     old = B / "build.json"
     old.write_text(json.dumps(info, indent=1))

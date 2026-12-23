@@ -33,7 +33,9 @@ GPU = [] if X86 else ["chacha20", "matmul", "life", "histogram", "compaction"]
 # lean-native compiles these programs at the speed of naive code, on one thread. Extend the lists as it improves.
 NATIVE_LARGE = [p for p, (_, _, naive) in PROGRAMS.items() if naive]
 NATIVE_THREADS, NATIVE_GPU = [], []
-RATTLE = [("rattle", 8)] if X86 else []  # Rattle only makes x86-64 Linux programs
+# Rattle only makes x86-64 Linux programs. NO_RATTLE=1 skips it, for machines without a Rattle build.
+NO_RATTLE = os.environ.get("NO_RATTLE", "") not in ("", "0")
+RATTLE = [("rattle", 8)] if X86 and not NO_RATTLE else []
 
 def cells():
     """(program, cell, n, cpus, [(implementation, iterations)])"""

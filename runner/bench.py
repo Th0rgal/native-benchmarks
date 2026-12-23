@@ -84,7 +84,7 @@ def main():
     if a.rounds < 11: print("note: fewer than 11 rounds, exploratory only")
     info = json.loads((B / "build.json").read_text())
     res = {"schema": "native-benchmarks.v2", "date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "rounds": a.rounds,
-           "host": {"machine": "lean.ci virtual machine", "cpu": cpu_name(), "vcpus": os.cpu_count(), "kernel": platform.release()} if X86 else
+           "host": {"machine": "lean.ci virtual machine", "core": "Zen 5" if "9950X" in cpu_name() else "x86-64", "cpu": cpu_name(), "vcpus": os.cpu_count(), "kernel": platform.release()} if X86 else
                    {"machine": "NVIDIA DGX Spark (GB10)", "cpu": "10x Cortex-X925 + 10x Cortex-A725", "kernel": platform.release(),
                     "gpu": subprocess.run(["nvidia-smi", "--query-gpu=name,driver_version", "--format=csv,noheader"], capture_output=True, text=True).stdout.strip()},
            "suite": subprocess.run(["git", "-C", ROOT, "describe", "--always", "--dirty", "--abbrev=40"], capture_output=True, text=True).stdout.strip(), **info, "cells": []}
