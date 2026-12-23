@@ -29,6 +29,10 @@ class Kind(unittest.TestCase):
         self.assertEqual([accept.kind(x, d) for x in (main, main + "-dirty", branch)], ["production", "prototype", "prototype"])
         with self.assertRaises(SystemExit): accept.kind("0" * 40, d)
 class Judge(unittest.TestCase):
+    def setUp(self):
+        """Judge as on a machine with enough cores, and start from a result that is accepted: otherwise a refusal shows nothing."""
+        if suite.X86: self.addCleanup(setattr, accept, "FAST", accept.FAST); accept.FAST = list(range(1, 9))
+        self.assertTrue(self.judged("production"))
     def judged(self, kind, change=lambda cells: None, **file):
         size = accept.wanted_cells()
         cells = [{"program": p, "cell": c, "n": size[p, c][0], "threads": size[p, c][1], "complete": True, "digest": "7", "probe_max_ns": 1000, "results": {i: {"samples_ns": [1000.0] * 11} for i in (e, l)}} for p, c, e, l in suite.applicable()]; change(cells)
