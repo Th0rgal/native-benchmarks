@@ -3,7 +3,7 @@ import json, os, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "runner"))
-import accept, bench, suite
+import accept, bench, host, suite
 def cell(native, expert=1000.0, n=11, **kw):
     f = lambda v: {"samples_ns": v if isinstance(v, list) else [v + i for i in range(n)]}
     return {"complete": True, "results": {"c_expert": f(expert), "lean_native": f(native)}, **kw}
@@ -29,17 +29,30 @@ class Kind(unittest.TestCase):
         self.assertEqual([accept.kind(x, d) for x in (main, main + "-dirty", branch)], ["production", "prototype", "prototype"])
         with self.assertRaises(SystemExit): accept.kind("0" * 40, d)
 class Judge(unittest.TestCase):
-    def judged(self, kind, change=lambda cells: None):
-        cells = [{"program": p, "cell": c, "complete": True, "results": {i: {"samples_ns": [1000.0] * 11} for i in (e, l)}} for p, c, e, l in suite.applicable()]; change(cells)
-        host = "NVIDIA DGX Spark (GB10)" if suite.RESULTS == "results/spark.json" else "lean.ci virtual machine"
+    def judged(self, kind, change=lambda cells: None, **file):
+        cells = [{"program": p, "cell": c, "complete": True, "digest": "7", "probe_max_ns": 1000, "results": {i: {"samples_ns": [1000.0] * 11} for i in (e, l)}} for p, c, e, l in suite.applicable()]; change(cells)
+        r = {"versions": {"lean-native": "x"}, "host": {"machine": accept.MACHINE}, "target_cpu": "default", "suite": "abc", "date": "2026-01-01", "rounds": 11, "probe": {"best_ns": {"1": 1000}},
+             "binaries": {f"{p}/{i.removesuffix('_gpu')}": "h" for p, _, e, l in suite.applicable() for i in (e, l)}, "cells": cells, **file}
         with tempfile.NamedTemporaryFile("w", suffix=".json") as f:
-            json.dump({"versions": {"lean-native": "x"}, "host": {"machine": host}, "date": "2026-01-01", "rounds": 11, "cells": cells}, f); f.flush()
+            json.dump({k: v for k, v in r.items() if v is not None}, f); f.flush()
             old, accept.kind = accept.kind, lambda *a: kind
             try: return accept.judge(f.name, "")
             finally: accept.kind = old
     def test_accepted_means_every_case_and_production(self):
         self.assertTrue(self.judged("production")); self.assertFalse(self.judged("prototype"))
         self.assertFalse(self.judged("production", lambda c: c.pop())); self.assertFalse(self.judged("production", lambda c: c[3].update(complete=False)))
+    def test_incomplete_evidence_is_never_accepted(self):
+        for file in ({"target_cpu": None}, {"target_cpu": "native"}, {"suite": "abc-dirty"}, {"suite": None}, {"binaries": None}, {"rounds": 12},
+                     {"rounds": 5, "cells": [{"program": p, "cell": c, "complete": True, "digest": "7", "probe_max_ns": 1000, "results": {i: {"samples_ns": [1000.0] * 5} for i in (e, l)}} for p, c, e, l in suite.applicable()]}):
+            with self.subTest(file=list(file.items())[0]): self.assertFalse(self.judged("production", **file))
+        for name, change in {"answer": lambda c: c[0].pop("digest"), "samples": lambda c: [x["samples_ns"].pop() for x in c[0]["results"].values()], "a version": lambda c: c[0]["results"].popitem()}.items():
+            with self.subTest(missing=name): self.assertFalse(self.judged("production", change))
+    def test_on_x86_the_probe_is_evidence_too(self):
+        old, accept.MACHINE = accept.MACHINE, host.LEAN_CI; results, accept.RESULTS = accept.RESULTS, "results/results.json"
+        try:
+            self.assertTrue(self.judged("production")); self.assertFalse(self.judged("production", probe=None)); self.assertFalse(self.judged("production", lambda c: c[0].pop("probe_max_ns")))
+        finally: accept.MACHINE, accept.RESULTS = old, results
+    def test_another_machine_is_not_accepted(self): self.assertFalse(self.judged("production", host={"machine": "other x86_64 machine"}))
 class Probe(unittest.TestCase):
     def setUp(self): self.d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, self.d); self.b, bench.B = bench.B, self.d
     def tearDown(self): bench.B = self.b
