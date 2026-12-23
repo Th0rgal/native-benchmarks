@@ -1,0 +1,2354 @@
+{
+ "schema": "native-benchmarks.v2",
+ "date": "2026-12-23T10:21:58Z",
+ "rounds": 11,
+ "host": {
+  "machine": "lean.ci virtual machine",
+  "core": "Zen 5",
+  "cpu": "AMD Ryzen 9 9950X 16-Core Processor",
+  "vcpus": 16,
+  "kernel": "7.3.7"
+ },
+ "suite": "8532008562d0511cf3e4b1a252e5a85d12cf4e74",
+ "versions": {
+  "clang": "clang version 23.1.5 (https://github.com/llvm/llvm-project 392dfff97d29b59d77e5cac6d4b6ef2585fe7117)",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "zig": "0.17.1",
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "lean-native": "2c3b3bdf2f7729bfc5c8c09501b14d6055a30fd3",
+  "python": "3.14.4"
+ },
+ "commands": {
+  "divisor_sum/c_naive": [
+   "/var/lib/orb-node/work/caches/nb/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/divisor_sum/naive.c -o ./build/divisor_sum.c_naive"
+  ],
+  "divisor_sum/c_expert": [
+   "/var/lib/orb-node/work/caches/nb/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/divisor_sum/expert_x86.c -o ./build/divisor_sum.c_expert"
+  ],
+  "divisor_sum/rust": [
+   "/var/lib/orb-node/work/caches/nb/tools/rust/bin/rustc -C opt-level=3 -C target-cpu=znver5 -C codegen-units=1 -C overflow-checks=on -o ./build-checked/divisor_sum.rust ./programs/divisor_sum/naive.rs"
+  ],
+  "divisor_sum/zig": [
+   "/var/lib/orb-node/work/caches/nb/tools/zig-x86_64-linux-0.17.1/zig build-exe -O ReleaseFast -mcpu=znver5 -lc --dep harness -Mroot=./programs/divisor_sum/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/divisor_sum.zig"
+  ],
+  "divisor_sum/lean_stock": [
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean -c ./build/divisor_sum.lean.c ./build/divisor_sum.lean",
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/leanc -O3 -march=znver5 -o ./build/divisor_sum.lean_stock ./build/divisor_sum.lean.c"
+  ],
+  "divisor_sum/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/divisor_sum.lean -o ./build/divisor_sum.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/divisor_sum.receipt.json"
+  ],
+  "divisor_sum/rattle": [
+   "/var/lib/orb-node/work/caches/rattle/src/rattle/build/rattle build --unproved -O3 --crate-name divisor_sum --output ./build/divisor_sum.rattle --library-crates core,os,access,heap,global,alloc,std core=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/core/core.rti os=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/os/os.rti access=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/access/access.rti heap=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/heap/heap.rti global=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/global/global.rti alloc=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/alloc/alloc.rti std=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/std/std.rti divisor_sum=./build/divisor_sum.rattle.src/main.rs,core,std"
+  ],
+  "walsh_hadamard/c_naive": [
+   "/var/lib/orb-node/work/caches/nb/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/walsh_hadamard/naive.c -o ./build/walsh_hadamard.c_naive"
+  ],
+  "walsh_hadamard/c_expert": [
+   "/var/lib/orb-node/work/caches/nb/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/walsh_hadamard/expert.c -o ./build/walsh_hadamard.c_expert"
+  ],
+  "walsh_hadamard/rust": [
+   "/var/lib/orb-node/work/caches/nb/tools/rust/bin/rustc -C opt-level=3 -C target-cpu=znver5 -C codegen-units=1 -C overflow-checks=on -o ./build-checked/walsh_hadamard.rust ./programs/walsh_hadamard/naive.rs"
+  ],
+  "walsh_hadamard/zig": [
+   "/var/lib/orb-node/work/caches/nb/tools/zig-x86_64-linux-0.17.1/zig build-exe -O ReleaseFast -mcpu=znver5 -lc --dep harness -Mroot=./programs/walsh_hadamard/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/walsh_hadamard.zig"
+  ],
+  "walsh_hadamard/lean_stock": [
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean -c ./build/walsh_hadamard.lean.c ./build/walsh_hadamard.lean",
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/leanc -O3 -march=znver5 -o ./build/walsh_hadamard.lean_stock ./build/walsh_hadamard.lean.c"
+  ],
+  "walsh_hadamard/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/walsh_hadamard.lean -o ./build/walsh_hadamard.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/walsh_hadamard.receipt.json"
+  ],
+  "walsh_hadamard/rattle": [
+   "/var/lib/orb-node/work/caches/rattle/src/rattle/build/rattle build --unproved -O3 --crate-name walsh_hadamard --output ./build/walsh_hadamard.rattle --library-crates core,os,access,heap,global,alloc,std core=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/core/core.rti os=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/os/os.rti access=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/access/access.rti heap=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/heap/heap.rti global=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/global/global.rti alloc=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/alloc/alloc.rti std=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/std/std.rti walsh_hadamard=./build/walsh_hadamard.rattle.src/main.rs,core,std"
+  ],
+  "max_subarray/c_naive": [
+   "/var/lib/orb-node/work/caches/nb/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/max_subarray/naive.c -o ./build/max_subarray.c_naive"
+  ],
+  "max_subarray/c_expert": [
+   "/var/lib/orb-node/work/caches/nb/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/max_subarray/expert_x86.c -o ./build/max_subarray.c_expert"
+  ],
+  "max_subarray/rust": [
+   "/var/lib/orb-node/work/caches/nb/tools/rust/bin/rustc -C opt-level=3 -C target-cpu=znver5 -C codegen-units=1 -C overflow-checks=on -o ./build-checked/max_subarray.rust ./programs/max_subarray/naive.rs"
+  ],
+  "max_subarray/zig": [
+   "/var/lib/orb-node/work/caches/nb/tools/zig-x86_64-linux-0.17.1/zig build-exe -O ReleaseFast -mcpu=znver5 -lc --dep harness -Mroot=./programs/max_subarray/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/max_subarray.zig"
+  ],
+  "max_subarray/lean_stock": [
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean -c ./build/max_subarray.lean.c ./build/max_subarray.lean",
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/leanc -O3 -march=znver5 -o ./build/max_subarray.lean_stock ./build/max_subarray.lean.c"
+  ],
+  "max_subarray/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/max_subarray.lean -o ./build/max_subarray.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/max_subarray.receipt.json"
+  ],
+  "max_subarray/rattle": [
+   "/var/lib/orb-node/work/caches/rattle/src/rattle/build/rattle build --unproved -O3 --crate-name max_subarray --output ./build/max_subarray.rattle --library-crates core,os,access,heap,global,alloc,std core=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/core/core.rti os=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/os/os.rti access=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/access/access.rti heap=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/heap/heap.rti global=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/global/global.rti alloc=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/alloc/alloc.rti std=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/std/std.rti max_subarray=./build/max_subarray.rattle.src/main.rs,core,std"
+  ],
+  "pipeline/c_naive": [
+   "/var/lib/orb-node/work/caches/nb/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/pipeline/naive.c -o ./build/pipeline.c_naive"
+  ],
+  "pipeline/c_expert": [
+   "/var/lib/orb-node/work/caches/nb/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/pipeline/expert.c -o ./build/pipeline.c_expert"
+  ],
+  "pipeline/rust": [
+   "/var/lib/orb-node/work/caches/nb/tools/rust/bin/rustc -C opt-level=3 -C target-cpu=znver5 -C codegen-units=1 -C overflow-checks=on -o ./build-checked/pipeline.rust ./programs/pipeline/naive.rs"
+  ],
+  "pipeline/zig": [
+   "/var/lib/orb-node/work/caches/nb/tools/zig-x86_64-linux-0.17.1/zig build-exe -O ReleaseFast -mcpu=znver5 -lc --dep harness -Mroot=./programs/pipeline/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/pipeline.zig"
+  ],
+  "pipeline/lean_stock": [
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean -c ./build/pipeline.lean.c ./build/pipeline.lean",
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/leanc -O3 -march=znver5 -o ./build/pipeline.lean_stock ./build/pipeline.lean.c"
+  ],
+  "pipeline/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/pipeline.lean -o ./build/pipeline.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/pipeline.receipt.json"
+  ],
+  "pipeline/rattle": [
+   "/var/lib/orb-node/work/caches/rattle/src/rattle/build/rattle build --unproved -O3 --crate-name pipeline --output ./build/pipeline.rattle --library-crates core,os,access,heap,global,alloc,std core=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/core/core.rti os=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/os/os.rti access=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/access/access.rti heap=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/heap/heap.rti global=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/global/global.rti alloc=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/alloc/alloc.rti std=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/std/std.rti pipeline=./build/pipeline.rattle.src/main.rs,core,std"
+  ],
+  "chacha20/c_naive": [
+   "/var/lib/orb-node/work/caches/nb/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/chacha20/naive.c -o ./build/chacha20.c_naive"
+  ],
+  "chacha20/c_expert": [
+   "/var/lib/orb-node/work/caches/nb/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/chacha20/expert_x86.c -o ./build/chacha20.c_expert"
+  ],
+  "chacha20/rust": [
+   "/var/lib/orb-node/work/caches/nb/tools/rust/bin/rustc -C opt-level=3 -C target-cpu=znver5 -C codegen-units=1 -C overflow-checks=on -o ./build-checked/chacha20.rust ./programs/chacha20/naive.rs"
+  ],
+  "chacha20/zig": [
+   "/var/lib/orb-node/work/caches/nb/tools/zig-x86_64-linux-0.17.1/zig build-exe -O ReleaseFast -mcpu=znver5 -lc --dep harness -Mroot=./programs/chacha20/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/chacha20.zig"
+  ],
+  "chacha20/lean_stock": [
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean -c ./build/chacha20.lean.c ./build/chacha20.lean",
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/leanc -O3 -march=znver5 -o ./build/chacha20.lean_stock ./build/chacha20.lean.c"
+  ],
+  "chacha20/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/chacha20.lean -o ./build/chacha20.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/chacha20.receipt.json"
+  ],
+  "chacha20/rattle": [
+   "/var/lib/orb-node/work/caches/rattle/src/rattle/build/rattle build --unproved -O3 --crate-name chacha20 --output ./build/chacha20.rattle --library-crates core,os,access,heap,global,alloc,std core=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/core/core.rti os=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/os/os.rti access=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/access/access.rti heap=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/heap/heap.rti global=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/global/global.rti alloc=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/alloc/alloc.rti std=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/std/std.rti chacha20=./build/chacha20.rattle.src/main.rs,core,std"
+  ],
+  "matmul/c_naive": [
+   "/var/lib/orb-node/work/caches/nb/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/matmul/naive.c -o ./build/matmul.c_naive"
+  ],
+  "matmul/c_expert": [
+   "/var/lib/orb-node/work/caches/nb/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/matmul/expert_x86.c -o ./build/matmul.c_expert"
+  ],
+  "matmul/rust": [
+   "/var/lib/orb-node/work/caches/nb/tools/rust/bin/rustc -C opt-level=3 -C target-cpu=znver5 -C codegen-units=1 -C overflow-checks=on -o ./build-checked/matmul.rust ./programs/matmul/naive.rs"
+  ],
+  "matmul/zig": [
+   "/var/lib/orb-node/work/caches/nb/tools/zig-x86_64-linux-0.17.1/zig build-exe -O ReleaseFast -mcpu=znver5 -lc --dep harness -Mroot=./programs/matmul/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/matmul.zig"
+  ],
+  "matmul/lean_stock": [
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean -c ./build/matmul.lean.c ./build/matmul.lean",
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/leanc -O3 -march=znver5 -o ./build/matmul.lean_stock ./build/matmul.lean.c"
+  ],
+  "matmul/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/matmul.lean -o ./build/matmul.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/matmul.receipt.json"
+  ],
+  "matmul/rattle": [
+   "/var/lib/orb-node/work/caches/rattle/src/rattle/build/rattle build --unproved -O3 --crate-name matmul --output ./build/matmul.rattle --library-crates core,os,access,heap,global,alloc,std core=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/core/core.rti os=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/os/os.rti access=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/access/access.rti heap=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/heap/heap.rti global=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/global/global.rti alloc=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/alloc/alloc.rti std=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/std/std.rti matmul=./build/matmul.rattle.src/main.rs,core,std"
+  ],
+  "life/c_naive": [
+   "/var/lib/orb-node/work/caches/nb/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/life/naive.c -o ./build/life.c_naive"
+  ],
+  "life/c_expert": [
+   "/var/lib/orb-node/work/caches/nb/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/life/expert.c -o ./build/life.c_expert"
+  ],
+  "life/rust": [
+   "/var/lib/orb-node/work/caches/nb/tools/rust/bin/rustc -C opt-level=3 -C target-cpu=znver5 -C codegen-units=1 -C overflow-checks=on -o ./build-checked/life.rust ./programs/life/naive.rs"
+  ],
+  "life/zig": [
+   "/var/lib/orb-node/work/caches/nb/tools/zig-x86_64-linux-0.17.1/zig build-exe -O ReleaseFast -mcpu=znver5 -lc --dep harness -Mroot=./programs/life/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/life.zig"
+  ],
+  "life/lean_stock": [
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean -c ./build/life.lean.c ./build/life.lean",
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/leanc -O3 -march=znver5 -o ./build/life.lean_stock ./build/life.lean.c"
+  ],
+  "life/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/life.lean -o ./build/life.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/life.receipt.json"
+  ],
+  "life/rattle": [
+   "/var/lib/orb-node/work/caches/rattle/src/rattle/build/rattle build --unproved -O3 --crate-name life --output ./build/life.rattle --library-crates core,os,access,heap,global,alloc,std core=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/core/core.rti os=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/os/os.rti access=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/access/access.rti heap=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/heap/heap.rti global=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/global/global.rti alloc=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/alloc/alloc.rti std=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/std/std.rti life=./build/life.rattle.src/main.rs,core,std"
+  ],
+  "histogram/c_naive": [
+   "/var/lib/orb-node/work/caches/nb/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/histogram/naive.c -o ./build/histogram.c_naive"
+  ],
+  "histogram/c_expert": [
+   "/var/lib/orb-node/work/caches/nb/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/histogram/expert.c -o ./build/histogram.c_expert"
+  ],
+  "histogram/rust": [
+   "/var/lib/orb-node/work/caches/nb/tools/rust/bin/rustc -C opt-level=3 -C target-cpu=znver5 -C codegen-units=1 -C overflow-checks=on -o ./build-checked/histogram.rust ./programs/histogram/naive.rs"
+  ],
+  "histogram/zig": [
+   "/var/lib/orb-node/work/caches/nb/tools/zig-x86_64-linux-0.17.1/zig build-exe -O ReleaseFast -mcpu=znver5 -lc --dep harness -Mroot=./programs/histogram/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/histogram.zig"
+  ],
+  "histogram/lean_stock": [
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean -c ./build/histogram.lean.c ./build/histogram.lean",
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/leanc -O3 -march=znver5 -o ./build/histogram.lean_stock ./build/histogram.lean.c"
+  ],
+  "histogram/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/histogram.lean -o ./build/histogram.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/histogram.receipt.json"
+  ],
+  "histogram/rattle": [
+   "/var/lib/orb-node/work/caches/rattle/src/rattle/build/rattle build --unproved -O3 --crate-name histogram --output ./build/histogram.rattle --library-crates core,os,access,heap,global,alloc,std core=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/core/core.rti os=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/os/os.rti access=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/access/access.rti heap=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/heap/heap.rti global=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/global/global.rti alloc=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/alloc/alloc.rti std=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/std/std.rti histogram=./build/histogram.rattle.src/main.rs,core,std"
+  ],
+  "compaction/c_naive": [
+   "/var/lib/orb-node/work/caches/nb/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/compaction/naive.c -o ./build/compaction.c_naive"
+  ],
+  "compaction/c_expert": [
+   "/var/lib/orb-node/work/caches/nb/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/compaction/expert_x86.c -o ./build/compaction.c_expert"
+  ],
+  "compaction/rust": [
+   "/var/lib/orb-node/work/caches/nb/tools/rust/bin/rustc -C opt-level=3 -C target-cpu=znver5 -C codegen-units=1 -C overflow-checks=on -o ./build-checked/compaction.rust ./programs/compaction/naive.rs"
+  ],
+  "compaction/zig": [
+   "/var/lib/orb-node/work/caches/nb/tools/zig-x86_64-linux-0.17.1/zig build-exe -O ReleaseFast -mcpu=znver5 -lc --dep harness -Mroot=./programs/compaction/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/compaction.zig"
+  ],
+  "compaction/lean_stock": [
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean -c ./build/compaction.lean.c ./build/compaction.lean",
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/leanc -O3 -march=znver5 -o ./build/compaction.lean_stock ./build/compaction.lean.c"
+  ],
+  "compaction/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/compaction.lean -o ./build/compaction.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/compaction.receipt.json"
+  ],
+  "compaction/rattle": [
+   "/var/lib/orb-node/work/caches/rattle/src/rattle/build/rattle build --unproved -O3 --crate-name compaction --output ./build/compaction.rattle --library-crates core,os,access,heap,global,alloc,std core=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/core/core.rti os=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/os/os.rti access=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/access/access.rti heap=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/heap/heap.rti global=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/global/global.rti alloc=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/alloc/alloc.rti std=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/std/std.rti compaction=./build/compaction.rattle.src/main.rs,core,std"
+  ],
+  "lower_bound/c_naive": [
+   "/var/lib/orb-node/work/caches/nb/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/lower_bound/naive.c -o ./build/lower_bound.c_naive"
+  ],
+  "lower_bound/c_expert": [
+   "/var/lib/orb-node/work/caches/nb/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/lower_bound/expert.c -o ./build/lower_bound.c_expert"
+  ],
+  "lower_bound/rust": [
+   "/var/lib/orb-node/work/caches/nb/tools/rust/bin/rustc -C opt-level=3 -C target-cpu=znver5 -C codegen-units=1 -C overflow-checks=on -o ./build-checked/lower_bound.rust ./programs/lower_bound/naive.rs"
+  ],
+  "lower_bound/zig": [
+   "/var/lib/orb-node/work/caches/nb/tools/zig-x86_64-linux-0.17.1/zig build-exe -O ReleaseFast -mcpu=znver5 -lc --dep harness -Mroot=./programs/lower_bound/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/lower_bound.zig"
+  ],
+  "lower_bound/lean_stock": [
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean -c ./build/lower_bound.lean.c ./build/lower_bound.lean",
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/leanc -O3 -march=znver5 -o ./build/lower_bound.lean_stock ./build/lower_bound.lean.c"
+  ],
+  "lower_bound/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/lower_bound.lean -o ./build/lower_bound.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/lower_bound.receipt.json"
+  ],
+  "lower_bound/rattle": [
+   "/var/lib/orb-node/work/caches/rattle/src/rattle/build/rattle build --unproved -O3 --crate-name lower_bound --output ./build/lower_bound.rattle --library-crates core,os,access,heap,global,alloc,std core=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/core/core.rti os=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/os/os.rti access=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/access/access.rti heap=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/heap/heap.rti global=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/global/global.rti alloc=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/alloc/alloc.rti std=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/std/std.rti lower_bound=./build/lower_bound.rattle.src/main.rs,core,std"
+  ],
+  "crc32c/c_naive": [
+   "/var/lib/orb-node/work/caches/nb/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/crc32c/naive.c -o ./build/crc32c.c_naive"
+  ],
+  "crc32c/c_expert": [
+   "/var/lib/orb-node/work/caches/nb/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/crc32c/expert_x86.c -o ./build/crc32c.c_expert"
+  ],
+  "crc32c/rust": [
+   "/var/lib/orb-node/work/caches/nb/tools/rust/bin/rustc -C opt-level=3 -C target-cpu=znver5 -C codegen-units=1 -C overflow-checks=on -o ./build-checked/crc32c.rust ./programs/crc32c/naive.rs"
+  ],
+  "crc32c/zig": [
+   "/var/lib/orb-node/work/caches/nb/tools/zig-x86_64-linux-0.17.1/zig build-exe -O ReleaseFast -mcpu=znver5 -lc --dep harness -Mroot=./programs/crc32c/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/crc32c.zig"
+  ],
+  "crc32c/lean_stock": [
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean -c ./build/crc32c.lean.c ./build/crc32c.lean",
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/leanc -O3 -march=znver5 -o ./build/crc32c.lean_stock ./build/crc32c.lean.c"
+  ],
+  "crc32c/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/crc32c.lean -o ./build/crc32c.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/crc32c.receipt.json"
+  ],
+  "crc32c/rattle": [
+   "/var/lib/orb-node/work/caches/rattle/src/rattle/build/rattle build --unproved -O3 --crate-name crc32c --output ./build/crc32c.rattle --library-crates core,os,access,heap,global,alloc,std core=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/core/core.rti os=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/os/os.rti access=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/access/access.rti heap=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/heap/heap.rti global=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/global/global.rti alloc=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/alloc/alloc.rti std=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/std/std.rti crc32c=./build/crc32c.rattle.src/main.rs,core,std"
+  ],
+  "nqueens/c_naive": [
+   "/var/lib/orb-node/work/caches/nb/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/nqueens/naive.c -o ./build/nqueens.c_naive"
+  ],
+  "nqueens/c_expert": [
+   "/var/lib/orb-node/work/caches/nb/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/nqueens/expert.c -o ./build/nqueens.c_expert"
+  ],
+  "nqueens/rust": [
+   "/var/lib/orb-node/work/caches/nb/tools/rust/bin/rustc -C opt-level=3 -C target-cpu=znver5 -C codegen-units=1 -C overflow-checks=on -o ./build-checked/nqueens.rust ./programs/nqueens/naive.rs"
+  ],
+  "nqueens/zig": [
+   "/var/lib/orb-node/work/caches/nb/tools/zig-x86_64-linux-0.17.1/zig build-exe -O ReleaseFast -mcpu=znver5 -lc --dep harness -Mroot=./programs/nqueens/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/nqueens.zig"
+  ],
+  "nqueens/lean_stock": [
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean -c ./build/nqueens.lean.c ./build/nqueens.lean",
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/leanc -O3 -march=znver5 -o ./build/nqueens.lean_stock ./build/nqueens.lean.c"
+  ],
+  "nqueens/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/nqueens.lean -o ./build/nqueens.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/nqueens.receipt.json"
+  ],
+  "nqueens/rattle": [
+   "/var/lib/orb-node/work/caches/rattle/src/rattle/build/rattle build --unproved -O3 --crate-name nqueens --output ./build/nqueens.rattle --library-crates core,os,access,heap,global,alloc,std core=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/core/core.rti os=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/os/os.rti access=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/access/access.rti heap=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/heap/heap.rti global=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/global/global.rti alloc=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/alloc/alloc.rti std=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/std/std.rti nqueens=./build/nqueens.rattle.src/main.rs,core,std"
+  ],
+  "expr_trees/c_naive": [
+   "/var/lib/orb-node/work/caches/nb/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/expr_trees/naive.c -o ./build/expr_trees.c_naive"
+  ],
+  "expr_trees/c_expert": [
+   "/var/lib/orb-node/work/caches/nb/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/expr_trees/expert.c -o ./build/expr_trees.c_expert"
+  ],
+  "expr_trees/rust": [
+   "/var/lib/orb-node/work/caches/nb/tools/rust/bin/rustc -C opt-level=3 -C target-cpu=znver5 -C codegen-units=1 -C overflow-checks=on -o ./build-checked/expr_trees.rust ./programs/expr_trees/naive.rs"
+  ],
+  "expr_trees/zig": [
+   "/var/lib/orb-node/work/caches/nb/tools/zig-x86_64-linux-0.17.1/zig build-exe -O ReleaseFast -mcpu=znver5 -lc --dep harness -Mroot=./programs/expr_trees/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/expr_trees.zig"
+  ],
+  "expr_trees/lean_stock": [
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean -c ./build/expr_trees.lean.c ./build/expr_trees.lean",
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/leanc -O3 -march=znver5 -o ./build/expr_trees.lean_stock ./build/expr_trees.lean.c"
+  ],
+  "expr_trees/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/expr_trees.lean -o ./build/expr_trees.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/expr_trees.receipt.json"
+  ],
+  "expr_trees/rattle": [
+   "/var/lib/orb-node/work/caches/rattle/src/rattle/build/rattle build --unproved -O3 --crate-name expr_trees --output ./build/expr_trees.rattle --library-crates core,os,access,heap,global,alloc,std core=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/core/core.rti os=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/os/os.rti access=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/access/access.rti heap=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/heap/heap.rti global=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/global/global.rti alloc=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/alloc/alloc.rti std=/var/lib/orb-node/work/caches/rattle/src/rattle/bazel-bin/library/std/std.rti expr_trees=./build/expr_trees.rattle.src/main.rs,core,std"
+  ]
+ },
+ "cells": [
+  {
+   "program": "divisor_sum",
+   "cell": "small-1core",
+   "n": 1000000,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0028,
+   "digest": "7631827259811159426",
+   "dropped": [],
+   "load1": [
+    1.1,
+    1.1,
+    1.1,
+    1.18,
+    1.18,
+    1.18,
+    1.18,
+    1.18,
+    1.18,
+    1.18,
+    1.18
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 1100788.142857143,
+     "samples_ns": [
+      1086994.857142857,
+      1092483.7142857143,
+      1094991.4285714286,
+      1093567.2857142857,
+      1104121.4285714286,
+      1101765.4285714286,
+      1100831.0,
+      1100788.142857143,
+      1093271.0,
+      1100807.857142857,
+      1105531.2857142857
+     ]
+    },
+    "rust": {
+     "median_ns": 1100823.7142857143,
+     "samples_ns": [
+      1083926.5714285714,
+      1089272.0,
+      1088459.142857143,
+      1093796.2857142857,
+      1101121.5714285714,
+      1103073.7142857143,
+      1103315.7142857143,
+      1100823.7142857143,
+      1088204.4285714286,
+      1108731.4285714286,
+      1104510.7142857143
+     ]
+    },
+    "zig": {
+     "median_ns": 1103624.7142857143,
+     "samples_ns": [
+      1092081.7142857143,
+      1088582.142857143,
+      1088775.4285714286,
+      1110605.142857143,
+      1103624.7142857143,
+      1104947.2857142857,
+      1097451.7142857143,
+      1107421.857142857,
+      1089529.7142857143,
+      1108455.4285714286,
+      1103832.4285714286
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 1104386.2857142857,
+     "samples_ns": [
+      1093425.857142857,
+      1097328.7142857143,
+      1095824.142857143,
+      1110610.857142857,
+      1107557.857142857,
+      1110233.0,
+      1104386.2857142857,
+      1101396.5714285714,
+      1098765.7142857143,
+      1114012.7142857143,
+      1109656.0
+     ]
+    },
+    "lean_native": {
+     "median_ns": 1147550.2857142857,
+     "samples_ns": [
+      1140134.857142857,
+      1136907.142857143,
+      1137701.5714285714,
+      1144214.142857143,
+      1151920.142857143,
+      1147550.2857142857,
+      1145592.2857142857,
+      1153610.2857142857,
+      1150892.142857143,
+      1151835.4285714286,
+      1155028.5714285714
+     ]
+    },
+    "c_expert": {
+     "median_ns": 176.0,
+     "samples_ns": [
+      181.85714285714286,
+      176.0,
+      171.85714285714286,
+      180.28571428571428,
+      169.0,
+      179.0,
+      173.28571428571428,
+      171.85714285714286,
+      183.14285714285714,
+      184.57142857142858,
+      166.0
+     ]
+    },
+    "rattle": {
+     "median_ns": 1103633.4285714286,
+     "samples_ns": [
+      1091148.4285714286,
+      1098482.142857143,
+      1090530.142857143,
+      1105382.4285714286,
+      1110191.5714285714,
+      1104274.7142857143,
+      1111177.7142857143,
+      1102663.142857143,
+      1100438.857142857,
+      1108210.5714285714,
+      1103633.4285714286
+     ]
+    },
+    "python": {
+     "median_ns": 17991894.0,
+     "samples_ns": [
+      17934968.0,
+      17949435.0,
+      17888660.0,
+      17959173.0,
+      18035015.0,
+      18535706.0,
+      18205976.0,
+      17991804.0,
+      17991894.0,
+      18024195.0,
+      18789955.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "walsh_hadamard",
+   "cell": "small-1core",
+   "n": 1024,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.01,
+   "digest": "11315007010150915885",
+   "dropped": [],
+   "load1": [
+    1.18,
+    1.18,
+    1.18,
+    1.18,
+    1.18,
+    1.18,
+    1.18,
+    1.18,
+    1.18,
+    1.18,
+    1.18
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 41227.57142857143,
+     "samples_ns": [
+      41393.57142857143,
+      41227.57142857143,
+      41728.42857142857,
+      40224.28571428572,
+      41634.28571428572,
+      40373.142857142855,
+      42945.0,
+      40424.57142857143,
+      40264.28571428572,
+      40620.71428571428,
+      50595.142857142855
+     ]
+    },
+    "rust": {
+     "median_ns": 42713.28571428572,
+     "samples_ns": [
+      41410.71428571428,
+      40580.28571428572,
+      43505.0,
+      43208.28571428572,
+      43750.71428571428,
+      43517.142857142855,
+      40601.857142857145,
+      42945.0,
+      41462.42857142857,
+      40792.42857142857,
+      42713.28571428572
+     ]
+    },
+    "zig": {
+     "median_ns": 299172.4285714286,
+     "samples_ns": [
+      305461.4285714286,
+      299172.4285714286,
+      299476.0,
+      300463.14285714284,
+      300548.0,
+      298456.85714285716,
+      298378.0,
+      298123.28571428574,
+      299047.85714285716,
+      301189.28571428574,
+      298960.4285714286
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 1835171.4285714286,
+     "samples_ns": [
+      1876570.7142857143,
+      1840205.142857143,
+      1839167.5714285714,
+      1830723.142857143,
+      1838422.0,
+      1835171.4285714286,
+      1829678.4285714286,
+      1834445.7142857143,
+      1820329.2857142857,
+      1837039.5714285714,
+      1824441.4285714286
+     ]
+    },
+    "lean_native": {
+     "median_ns": 1925784.7142857143,
+     "samples_ns": [
+      1982449.7142857143,
+      1936105.5714285714,
+      1943648.2857142857,
+      1925784.7142857143,
+      1920699.4285714286,
+      1916786.5714285714,
+      1921472.5714285714,
+      1946612.4285714286,
+      1917527.7142857143,
+      1928183.7142857143,
+      1922530.0
+     ]
+    },
+    "c_expert": {
+     "median_ns": 874.4285714285714,
+     "samples_ns": [
+      896.0,
+      874.4285714285714,
+      872.8571428571429,
+      870.1428571428571,
+      863.0,
+      871.7142857142857,
+      874.5714285714286,
+      871.4285714285714,
+      874.4285714285714,
+      874.5714285714286,
+      878.8571428571429
+     ]
+    },
+    "rattle": {
+     "median_ns": 282515.14285714284,
+     "samples_ns": [
+      285293.5714285714,
+      284450.5714285714,
+      282515.14285714284,
+      283228.0,
+      291897.14285714284,
+      277723.4285714286,
+      277070.85714285716,
+      277574.5714285714,
+      280490.28571428574,
+      282967.71428571426,
+      281297.4285714286
+     ]
+    },
+    "python": {
+     "median_ns": 39997734.0,
+     "samples_ns": [
+      40166342.0,
+      39939084.0,
+      39846791.0,
+      39991272.0,
+      39885353.0,
+      40096431.0,
+      40136064.0,
+      40259005.0,
+      40114164.0,
+      39897866.0,
+      39997734.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "max_subarray",
+   "cell": "small-1core",
+   "n": 2000,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0012,
+   "digest": "2095994955082214646",
+   "dropped": [],
+   "load1": [
+    1.18,
+    1.18,
+    1.18,
+    1.18,
+    1.18,
+    1.18,
+    1.18,
+    1.18,
+    1.18,
+    1.18,
+    1.18
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 578509.0,
+     "samples_ns": [
+      578963.0,
+      580359.7142857143,
+      575802.2857142857,
+      576307.8571428572,
+      574610.2857142857,
+      573711.7142857143,
+      579521.0,
+      578509.0,
+      580115.2857142857,
+      579804.1428571428,
+      573931.8571428572
+     ]
+    },
+    "rust": {
+     "median_ns": 1107540.4285714286,
+     "samples_ns": [
+      1098588.142857143,
+      1104284.5714285714,
+      1112555.857142857,
+      1107540.4285714286,
+      1105375.142857143,
+      1103332.857142857,
+      1108207.5714285714,
+      1114920.4285714286,
+      1120000.0,
+      1123855.2857142857,
+      1100328.5714285714
+     ]
+    },
+    "zig": {
+     "median_ns": 576237.4285714285,
+     "samples_ns": [
+      572635.2857142857,
+      576251.8571428572,
+      574451.1428571428,
+      636442.2857142857,
+      569167.1428571428,
+      571815.1428571428,
+      578560.5714285715,
+      576237.4285714285,
+      579357.7142857143,
+      587404.4285714285,
+      570775.8571428572
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 1983732.0,
+     "samples_ns": [
+      1983732.0,
+      1985916.142857143,
+      1982464.142857143,
+      2402628.4285714286,
+      2185251.1428571427,
+      1963263.7142857143,
+      1979734.857142857,
+      1983065.142857143,
+      1985836.0,
+      2254713.0,
+      1965469.142857143
+     ]
+    },
+    "lean_native": {
+     "median_ns": 2045180.7142857143,
+     "samples_ns": [
+      2041025.5714285714,
+      2041748.5714285714,
+      2040505.0,
+      2329898.5714285714,
+      2106103.714285714,
+      2036732.857142857,
+      2045180.7142857143,
+      2048857.7142857143,
+      2055741.7142857143,
+      2050934.142857143,
+      2033139.2857142857
+     ]
+    },
+    "c_expert": {
+     "median_ns": 226.0,
+     "samples_ns": [
+      225.85714285714286,
+      230.57142857142858,
+      226.14285714285714,
+      224.85714285714286,
+      223.0,
+      233.0,
+      221.85714285714286,
+      224.85714285714286,
+      226.0,
+      226.14285714285714,
+      227.57142857142858
+     ]
+    },
+    "rattle": {
+     "median_ns": 1114256.2857142857,
+     "samples_ns": [
+      1111706.857142857,
+      1114256.2857142857,
+      1110812.5714285714,
+      1117108.857142857,
+      1177801.4285714286,
+      1113599.2857142857,
+      1116144.142857143,
+      1116728.0,
+      1109643.2857142857,
+      1114664.2857142857,
+      1101201.4285714286
+     ]
+    },
+    "python": {
+     "median_ns": 29738156.0,
+     "samples_ns": [
+      29740281.0,
+      29730643.0,
+      29721355.0,
+      29763194.0,
+      29945697.0,
+      29731614.0,
+      29728509.0,
+      29738156.0,
+      30015598.0,
+      30333727.0,
+      29724160.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "pipeline",
+   "cell": "small-1core",
+   "n": 100000,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0073,
+   "digest": "1544172097352096846",
+   "dropped": [],
+   "load1": [
+    1.18,
+    1.18,
+    1.18,
+    1.18,
+    1.18,
+    1.18,
+    1.18,
+    1.24,
+    1.24,
+    1.24,
+    1.24
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 167517.7142857143,
+     "samples_ns": [
+      171760.42857142858,
+      164364.85714285713,
+      171505.2857142857,
+      166709.0,
+      171871.85714285713,
+      168760.0,
+      167290.2857142857,
+      166803.42857142858,
+      167517.7142857143,
+      165483.85714285713,
+      172350.0
+     ]
+    },
+    "rust": {
+     "median_ns": 182337.0,
+     "samples_ns": [
+      182337.0,
+      179362.85714285713,
+      178458.42857142858,
+      183990.2857142857,
+      180386.2857142857,
+      183479.14285714287,
+      185820.7142857143,
+      187192.0,
+      185815.14285714287,
+      177098.7142857143,
+      175740.14285714287
+     ]
+    },
+    "zig": {
+     "median_ns": 189888.42857142858,
+     "samples_ns": [
+      189346.0,
+      187836.0,
+      189970.0,
+      187725.85714285713,
+      191069.14285714287,
+      191565.85714285713,
+      188881.0,
+      189888.42857142858,
+      190370.7142857143,
+      190663.85714285713,
+      187708.7142857143
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 560625.1428571428,
+     "samples_ns": [
+      560625.1428571428,
+      571858.0,
+      561117.7142857143,
+      559079.5714285715,
+      563369.1428571428,
+      563004.1428571428,
+      563357.7142857143,
+      560387.7142857143,
+      558096.4285714285,
+      559802.2857142857,
+      557495.4285714285
+     ]
+    },
+    "lean_native": {
+     "median_ns": 608455.2857142857,
+     "samples_ns": [
+      609895.1428571428,
+      614011.5714285715,
+      607059.8571428572,
+      608455.2857142857,
+      616972.8571428572,
+      608298.0,
+      601880.2857142857,
+      604561.0,
+      613364.5714285715,
+      611490.8571428572,
+      605927.5714285715
+     ]
+    },
+    "c_expert": {
+     "median_ns": 5036.571428571428,
+     "samples_ns": [
+      5066.714285714285,
+      5036.571428571428,
+      5092.428571428572,
+      4984.714285714285,
+      5098.0,
+      5005.0,
+      5932.571428571428,
+      5060.714285714285,
+      5010.857142857143,
+      5002.285714285715,
+      4995.571428571428
+     ]
+    },
+    "rattle": {
+     "median_ns": 183559.42857142858,
+     "samples_ns": [
+      184691.42857142858,
+      186658.14285714287,
+      191749.14285714287,
+      181781.7142857143,
+      174740.0,
+      189046.85714285713,
+      194039.0,
+      182822.2857142857,
+      183559.42857142858,
+      180090.0,
+      182534.7142857143
+     ]
+    },
+    "python": {
+     "median_ns": 9276860.0,
+     "samples_ns": [
+      9281920.0,
+      9341431.0,
+      9329569.0,
+      9312377.0,
+      9256863.0,
+      9452911.0,
+      9162795.0,
+      9149231.0,
+      9193173.0,
+      9144812.0,
+      9276860.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "chacha20",
+   "cell": "small-1core",
+   "n": 16384,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.005,
+   "digest": "11713469923036598962",
+   "dropped": [],
+   "load1": [
+    1.24,
+    1.24,
+    1.24,
+    1.24,
+    1.24,
+    1.24,
+    1.24,
+    1.24,
+    1.24,
+    1.24,
+    1.24
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 27566.0,
+     "samples_ns": [
+      29980.571428571428,
+      33762.42857142857,
+      28221.571428571428,
+      27289.714285714286,
+      27375.714285714286,
+      27259.571428571428,
+      28940.0,
+      27259.571428571428,
+      27480.14285714286,
+      27566.0,
+      27624.85714285714
+     ]
+    },
+    "rust": {
+     "median_ns": 33433.0,
+     "samples_ns": [
+      33173.71428571428,
+      34320.42857142857,
+      33199.57142857143,
+      33348.57142857143,
+      33368.28571428572,
+      35974.857142857145,
+      33433.0,
+      34226.142857142855,
+      33362.857142857145,
+      33465.71428571428,
+      33769.142857142855
+     ]
+    },
+    "zig": {
+     "median_ns": 29814.428571428572,
+     "samples_ns": [
+      28643.85714285714,
+      29738.571428571428,
+      28644.0,
+      30009.0,
+      28781.14285714286,
+      29865.0,
+      28915.85714285714,
+      31123.0,
+      29814.428571428572,
+      32864.57142857143,
+      30590.14285714286
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 261882.14285714287,
+     "samples_ns": [
+      264387.14285714284,
+      261540.14285714287,
+      261816.2857142857,
+      259716.7142857143,
+      276701.71428571426,
+      261882.14285714287,
+      261855.2857142857,
+      265660.71428571426,
+      284129.85714285716,
+      261596.14285714287,
+      263445.4285714286
+     ]
+    },
+    "lean_native": {
+     "median_ns": 245427.14285714287,
+     "samples_ns": [
+      243159.7142857143,
+      245427.14285714287,
+      244408.14285714287,
+      259631.2857142857,
+      246760.85714285713,
+      243609.2857142857,
+      242981.14285714287,
+      247206.2857142857,
+      274287.14285714284,
+      259167.14285714287,
+      244200.7142857143
+     ]
+    },
+    "c_expert": {
+     "median_ns": 1614.5714285714287,
+     "samples_ns": [
+      1572.857142857143,
+      1567.0,
+      1614.5714285714287,
+      1577.2857142857142,
+      1615.857142857143,
+      1570.142857142857,
+      1633.0,
+      1618.7142857142858,
+      1625.857142857143,
+      1584.4285714285713,
+      1628.7142857142858
+     ]
+    },
+    "rattle": {
+     "median_ns": 19267.714285714286,
+     "samples_ns": [
+      19021.571428571428,
+      19329.14285714286,
+      19005.85714285714,
+      19262.0,
+      19065.85714285714,
+      19177.428571428572,
+      19339.285714285714,
+      19383.571428571428,
+      27842.428571428572,
+      19267.714285714286,
+      21528.85714285714
+     ]
+    },
+    "python": {
+     "median_ns": 11574930.0,
+     "samples_ns": [
+      11413577.0,
+      11574930.0,
+      11569441.0,
+      11556265.0,
+      11615457.0,
+      11674378.0,
+      11634773.0,
+      11533903.0,
+      11545274.0,
+      11626697.0,
+      11650202.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "matmul",
+   "cell": "small-1core",
+   "n": 96,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0028,
+   "digest": "1895454170475595697",
+   "dropped": [],
+   "load1": [
+    1.24,
+    1.24,
+    1.24,
+    1.24,
+    1.24,
+    1.24,
+    1.24,
+    1.24,
+    1.24,
+    1.24,
+    1.24
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 167204.42857142858,
+     "samples_ns": [
+      166862.57142857142,
+      164917.2857142857,
+      169127.85714285713,
+      167029.85714285713,
+      167814.0,
+      165760.42857142858,
+      165340.85714285713,
+      167204.42857142858,
+      169573.14285714287,
+      170179.85714285713,
+      171343.57142857142
+     ]
+    },
+    "rust": {
+     "median_ns": 697017.5714285715,
+     "samples_ns": [
+      694680.1428571428,
+      701331.2857142857,
+      692669.4285714285,
+      691142.2857142857,
+      691232.8571428572,
+      696005.7142857143,
+      699058.2857142857,
+      697017.5714285715,
+      698583.4285714285,
+      703534.1428571428,
+      701151.0
+     ]
+    },
+    "zig": {
+     "median_ns": 151908.14285714287,
+     "samples_ns": [
+      152087.42857142858,
+      153282.57142857142,
+      153406.85714285713,
+      151908.14285714287,
+      149833.0,
+      153036.14285714287,
+      150704.7142857143,
+      150755.14285714287,
+      150369.7142857143,
+      152221.7142857143,
+      151011.0
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 3368494.1428571427,
+     "samples_ns": [
+      3344078.285714286,
+      3370303.285714286,
+      3349516.714285714,
+      3335205.714285714,
+      3374647.1428571427,
+      3368721.8571428573,
+      3356587.4285714286,
+      3355906.1428571427,
+      3373061.1428571427,
+      3392124.1428571427,
+      3368494.1428571427
+     ]
+    },
+    "lean_native": {
+     "median_ns": 3204349.714285714,
+     "samples_ns": [
+      3189819.714285714,
+      3204349.714285714,
+      3191994.0,
+      3204355.5714285714,
+      3206868.8571428573,
+      3200909.0,
+      3192668.0,
+      3198894.0,
+      3209055.8571428573,
+      3219658.8571428573,
+      3226829.1428571427
+     ]
+    },
+    "c_expert": {
+     "median_ns": 9430.57142857143,
+     "samples_ns": [
+      9370.42857142857,
+      9337.57142857143,
+      11111.142857142857,
+      9337.57142857143,
+      9447.857142857143,
+      9357.714285714286,
+      9530.57142857143,
+      9430.57142857143,
+      9450.857142857143,
+      9367.42857142857,
+      11785.0
+     ]
+    },
+    "rattle": {
+     "median_ns": 208045.57142857142,
+     "samples_ns": [
+      207907.85714285713,
+      211547.57142857142,
+      208356.0,
+      207880.57142857142,
+      207467.14285714287,
+      206536.7142857143,
+      205559.57142857142,
+      209805.7142857143,
+      210230.85714285713,
+      208045.57142857142,
+      210577.2857142857
+     ]
+    },
+    "python": {
+     "median_ns": 49868982.0,
+     "samples_ns": [
+      49863582.0,
+      50696588.0,
+      51220132.0,
+      49799762.0,
+      50085639.0,
+      49497834.0,
+      50486453.0,
+      49868982.0,
+      49863983.0,
+      49762823.0,
+      50039363.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "life",
+   "cell": "small-1core",
+   "n": 64,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.003,
+   "digest": "7862439381764485335",
+   "dropped": [],
+   "load1": [
+    1.24,
+    1.24,
+    1.24,
+    1.24,
+    1.24,
+    1.24,
+    1.24,
+    1.24,
+    1.24,
+    1.24,
+    1.24
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 267356.71428571426,
+     "samples_ns": [
+      269874.28571428574,
+      265565.0,
+      268436.0,
+      268989.71428571426,
+      268252.85714285716,
+      263597.14285714284,
+      266657.0,
+      266410.85714285716,
+      263953.5714285714,
+      269490.85714285716,
+      267356.71428571426
+     ]
+    },
+    "rust": {
+     "median_ns": 327707.4285714286,
+     "samples_ns": [
+      327644.4285714286,
+      329073.14285714284,
+      325026.85714285716,
+      326306.14285714284,
+      331362.85714285716,
+      327707.4285714286,
+      329887.4285714286,
+      326104.85714285716,
+      329656.71428571426,
+      326931.71428571426,
+      329340.5714285714
+     ]
+    },
+    "zig": {
+     "median_ns": 222899.0,
+     "samples_ns": [
+      223757.57142857142,
+      219924.7142857143,
+      222190.57142857142,
+      222182.0,
+      222529.85714285713,
+      224500.7142857143,
+      225057.42857142858,
+      222899.0,
+      223616.0,
+      220748.0,
+      225223.2857142857
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 1665446.7142857143,
+     "samples_ns": [
+      1665446.7142857143,
+      1671767.142857143,
+      1659754.142857143,
+      1668385.2857142857,
+      1664151.0,
+      1668462.4285714286,
+      1664192.857142857,
+      1668415.4285714286,
+      1663068.0,
+      1665395.0,
+      1668628.4285714286
+     ]
+    },
+    "lean_native": {
+     "median_ns": 1430175.7142857143,
+     "samples_ns": [
+      1435160.857142857,
+      1429451.7142857143,
+      1428121.857142857,
+      1424980.4285714286,
+      1433298.7142857143,
+      1430175.7142857143,
+      1432503.0,
+      1433801.142857143,
+      1429833.857142857,
+      1428156.142857143,
+      1434312.0
+     ]
+    },
+    "c_expert": {
+     "median_ns": 528.2857142857143,
+     "samples_ns": [
+      528.2857142857143,
+      566.8571428571429,
+      526.7142857142857,
+      531.0,
+      526.7142857142857,
+      529.5714285714286,
+      528.1428571428571,
+      1475.2857142857142,
+      526.5714285714286,
+      2360.4285714285716,
+      528.1428571428571
+     ]
+    },
+    "rattle": {
+     "median_ns": 439765.28571428574,
+     "samples_ns": [
+      436503.4285714286,
+      436227.28571428574,
+      436889.85714285716,
+      441716.4285714286,
+      439871.4285714286,
+      440075.71428571426,
+      439975.5714285714,
+      440565.28571428574,
+      439546.14285714284,
+      439765.28571428574,
+      435577.71428571426
+     ]
+    },
+    "python": {
+     "median_ns": 19223099.0,
+     "samples_ns": [
+      19192431.0,
+      19421432.0,
+      19223099.0,
+      19196980.0,
+      19229130.0,
+      19270818.0,
+      19184887.0,
+      19174828.0,
+      19164890.0,
+      19228579.0,
+      19227988.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "histogram",
+   "cell": "small-1core",
+   "n": 16384,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0092,
+   "digest": "13300844770619540959",
+   "dropped": [],
+   "load1": [
+    1.24,
+    1.24,
+    1.24,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 119733.71428571429,
+     "samples_ns": [
+      121461.14285714286,
+      119672.14285714286,
+      118190.57142857143,
+      120393.28571428571,
+      121729.0,
+      119733.71428571429,
+      119730.71428571429,
+      119139.71428571429,
+      118010.42857142857,
+      119924.14285714286,
+      122573.28571428571
+     ]
+    },
+    "rust": {
+     "median_ns": 961572.0,
+     "samples_ns": [
+      968004.0,
+      967055.0,
+      959366.4285714285,
+      962762.7142857143,
+      962628.1428571428,
+      950834.5714285715,
+      948846.7142857143,
+      955360.2857142857,
+      961572.0,
+      954896.5714285715,
+      1027780.8571428572
+     ]
+    },
+    "zig": {
+     "median_ns": 628963.8571428572,
+     "samples_ns": [
+      630229.1428571428,
+      644594.4285714285,
+      629624.7142857143,
+      627482.5714285715,
+      628829.2857142857,
+      628963.8571428572,
+      626782.8571428572,
+      628957.0,
+      627345.0,
+      630245.1428571428,
+      629717.0
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 3688651.4285714286,
+     "samples_ns": [
+      3688302.4285714286,
+      3688651.4285714286,
+      3685304.0,
+      3699500.714285714,
+      3697508.285714286,
+      3683001.0,
+      3678971.8571428573,
+      3687668.5714285714,
+      3700651.1428571427,
+      3693221.5714285714,
+      3694898.0
+     ]
+    },
+    "lean_native": {
+     "median_ns": 3533956.4285714286,
+     "samples_ns": [
+      3532164.5714285714,
+      3545794.5714285714,
+      3532793.0,
+      3536700.285714286,
+      3535332.285714286,
+      3526846.0,
+      3533137.8571428573,
+      3523535.5714285714,
+      3549524.1428571427,
+      3546687.5714285714,
+      3533956.4285714286
+     ]
+    },
+    "c_expert": {
+     "median_ns": 2666.4285714285716,
+     "samples_ns": [
+      2719.4285714285716,
+      3227.8571428571427,
+      2647.8571428571427,
+      2622.1428571428573,
+      2650.5714285714284,
+      2666.4285714285716,
+      2672.1428571428573,
+      2613.4285714285716,
+      2666.4285714285716,
+      2672.1428571428573,
+      3553.714285714286
+     ]
+    },
+    "rattle": {
+     "median_ns": 25533.714285714286,
+     "samples_ns": [
+      25210.285714285714,
+      25625.285714285714,
+      26037.428571428572,
+      25486.571428571428,
+      25131.428571428572,
+      25533.714285714286,
+      26150.571428571428,
+      25601.14285714286,
+      25317.571428571428,
+      25552.285714285714,
+      25244.714285714286
+     ]
+    },
+    "python": {
+     "median_ns": 22537610.0,
+     "samples_ns": [
+      22514176.0,
+      22537610.0,
+      22547348.0,
+      22505389.0,
+      22515088.0,
+      23151064.0,
+      22540215.0,
+      22500821.0,
+      22570912.0,
+      22574680.0,
+      22523954.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "compaction",
+   "cell": "small-1core",
+   "n": 100000,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0035,
+   "digest": "12299545696138348007",
+   "dropped": [],
+   "load1": [
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 246317.2857142857,
+     "samples_ns": [
+      250219.0,
+      243387.57142857142,
+      247677.14285714287,
+      243178.7142857143,
+      248644.42857142858,
+      244866.14285714287,
+      238830.57142857142,
+      249944.14285714287,
+      242964.0,
+      303773.71428571426,
+      246317.2857142857
+     ]
+    },
+    "rust": {
+     "median_ns": 243449.42857142858,
+     "samples_ns": [
+      246518.0,
+      243449.42857142858,
+      245711.85714285713,
+      236004.85714285713,
+      246814.0,
+      253164.57142857142,
+      240981.7142857143,
+      238004.7142857143,
+      241700.14285714287,
+      238432.57142857142,
+      249677.85714285713
+     ]
+    },
+    "zig": {
+     "median_ns": 244736.0,
+     "samples_ns": [
+      244828.85714285713,
+      242183.57142857142,
+      251717.57142857142,
+      245713.2857142857,
+      243174.42857142858,
+      246338.7142857143,
+      244736.0,
+      244097.7142857143,
+      248700.2857142857,
+      239176.85714285713,
+      238288.14285714287
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 324093.85714285716,
+     "samples_ns": [
+      322264.5714285714,
+      323919.0,
+      330282.5714285714,
+      323970.71428571426,
+      328082.4285714286,
+      323294.85714285716,
+      333460.0,
+      326825.71428571426,
+      321875.0,
+      324093.85714285716,
+      341547.71428571426
+     ]
+    },
+    "lean_native": {
+     "median_ns": 337690.28571428574,
+     "samples_ns": [
+      336645.71428571426,
+      332800.0,
+      334799.5714285714,
+      342134.4285714286,
+      344005.4285714286,
+      336999.28571428574,
+      340422.71428571426,
+      332797.0,
+      340298.5714285714,
+      337690.28571428574,
+      340979.4285714286
+     ]
+    },
+    "c_expert": {
+     "median_ns": 6808.428571428572,
+     "samples_ns": [
+      6808.428571428572,
+      6701.285714285715,
+      7311.142857142857,
+      6759.857142857143,
+      6941.285714285715,
+      6356.285714285715,
+      6580.714285714285,
+      6877.428571428572,
+      6759.714285714285,
+      8314.0,
+      6901.285714285715
+     ]
+    },
+    "rattle": {
+     "median_ns": 235688.85714285713,
+     "samples_ns": [
+      235688.85714285713,
+      238445.2857142857,
+      235307.85714285713,
+      238071.7142857143,
+      232645.7142857143,
+      238608.85714285713,
+      236156.85714285713,
+      240538.0,
+      234401.85714285713,
+      234456.2857142857,
+      229618.57142857142
+     ]
+    },
+    "python": {
+     "median_ns": 1954715.0,
+     "samples_ns": [
+      1996282.0,
+      2089799.0,
+      1961518.0,
+      1942311.0,
+      1966927.0,
+      1943303.0,
+      1948463.0,
+      1950968.0,
+      1954715.0,
+      1949215.0,
+      1955576.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "lower_bound",
+   "cell": "small-1core",
+   "n": 4096,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0048,
+   "digest": "3194147977232056737",
+   "dropped": [],
+   "load1": [
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 404881.28571428574,
+     "samples_ns": [
+      410162.5714285714,
+      409759.0,
+      413779.4285714286,
+      415272.0,
+      408486.4285714286,
+      401387.5714285714,
+      403235.0,
+      399916.14285714284,
+      404881.28571428574,
+      401831.14285714284,
+      402804.5714285714
+     ]
+    },
+    "rust": {
+     "median_ns": 435703.4285714286,
+     "samples_ns": [
+      477550.5714285714,
+      450302.14285714284,
+      410868.28571428574,
+      435703.4285714286,
+      426966.85714285716,
+      466878.0,
+      406750.4285714286,
+      454273.85714285716,
+      452174.4285714286,
+      420045.28571428574,
+      428940.5714285714
+     ]
+    },
+    "zig": {
+     "median_ns": 403298.14285714284,
+     "samples_ns": [
+      407753.71428571426,
+      408885.71428571426,
+      418142.0,
+      405735.71428571426,
+      402160.5714285714,
+      401772.4285714286,
+      404131.28571428574,
+      399551.14285714284,
+      403298.14285714284,
+      401407.71428571426,
+      400155.0
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 2112301.1428571427,
+     "samples_ns": [
+      2094064.142857143,
+      2121900.4285714286,
+      2090421.4285714286,
+      2112889.5714285714,
+      2100873.8571428573,
+      2112301.1428571427,
+      2117591.1428571427,
+      2111178.5714285714,
+      2115468.4285714286,
+      2122117.8571428573,
+      2096213.7142857143
+     ]
+    },
+    "lean_native": {
+     "median_ns": 2014853.7142857143,
+     "samples_ns": [
+      2027766.2857142857,
+      2017643.142857143,
+      2044855.7142857143,
+      2025092.857142857,
+      2014853.7142857143,
+      2008164.142857143,
+      2003160.0,
+      2017996.5714285714,
+      1998589.7142857143,
+      2004420.857142857,
+      2007028.857142857
+     ]
+    },
+    "c_expert": {
+     "median_ns": 36800.42857142857,
+     "samples_ns": [
+      38906.0,
+      37858.28571428572,
+      36342.42857142857,
+      36869.42857142857,
+      38836.0,
+      36800.42857142857,
+      36078.0,
+      36093.71428571428,
+      35900.42857142857,
+      36540.0,
+      36918.142857142855
+     ]
+    },
+    "rattle": {
+     "median_ns": 208124.14285714287,
+     "samples_ns": [
+      212529.57142857142,
+      211308.85714285713,
+      215247.7142857143,
+      209687.0,
+      209858.85714285713,
+      208124.14285714287,
+      204445.42857142858,
+      207501.42857142858,
+      206114.42857142858,
+      206794.42857142858,
+      204246.85714285713
+     ]
+    },
+    "python": {
+     "median_ns": 22460866.0,
+     "samples_ns": [
+      22632499.0,
+      22671962.0,
+      22495151.0,
+      22460866.0,
+      22423545.0,
+      22466686.0,
+      22436760.0,
+      22449234.0,
+      22403608.0,
+      22380735.0,
+      22996913.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "crc32c",
+   "cell": "small-1core",
+   "n": 16384,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0098,
+   "digest": "10112033081417591765",
+   "dropped": [],
+   "load1": [
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 23641.14285714286,
+     "samples_ns": [
+      23651.14285714286,
+      23522.714285714286,
+      25205.0,
+      25699.85714285714,
+      23641.14285714286,
+      23521.428571428572,
+      23681.285714285714,
+      23505.571428571428,
+      23673.428571428572,
+      23508.428571428572,
+      23472.571428571428
+     ]
+    },
+    "rust": {
+     "median_ns": 24594.714285714286,
+     "samples_ns": [
+      24706.14285714286,
+      26190.714285714286,
+      25220.14285714286,
+      23611.85714285714,
+      23607.571428571428,
+      24594.714285714286,
+      23614.0,
+      25908.571428571428,
+      23655.428571428572,
+      24580.571428571428,
+      24803.714285714286
+     ]
+    },
+    "zig": {
+     "median_ns": 23588.714285714286,
+     "samples_ns": [
+      23608.571428571428,
+      23515.714285714286,
+      23469.714285714286,
+      23650.14285714286,
+      27905.285714285714,
+      23527.0,
+      23605.85714285714,
+      23588.714285714286,
+      25362.0,
+      23555.714285714286,
+      23465.714285714286
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 99895.14285714286,
+     "samples_ns": [
+      104367.71428571429,
+      100506.14285714286,
+      102004.28571428571,
+      99895.14285714286,
+      99162.14285714286,
+      104661.0,
+      98451.85714285714,
+      97938.42857142857,
+      98631.28571428571,
+      105378.0,
+      97547.85714285714
+     ]
+    },
+    "lean_native": {
+     "median_ns": 99086.14285714286,
+     "samples_ns": [
+      100069.42857142857,
+      99086.14285714286,
+      101065.42857142857,
+      97414.57142857143,
+      109275.42857142857,
+      99929.14285714286,
+      106936.57142857143,
+      98161.57142857143,
+      97175.71428571429,
+      98226.0,
+      98289.0
+     ]
+    },
+    "c_expert": {
+     "median_ns": 209.28571428571428,
+     "samples_ns": [
+      208.57142857142858,
+      209.28571428571428,
+      207.57142857142858,
+      207.57142857142858,
+      234.71428571428572,
+      206.0,
+      1522.7142857142858,
+      210.42857142857142,
+      213.14285714285714,
+      208.85714285714286,
+      210.71428571428572
+     ]
+    },
+    "rattle": {
+     "median_ns": 76886.0,
+     "samples_ns": [
+      73499.42857142857,
+      77163.28571428571,
+      81809.42857142857,
+      76946.28571428571,
+      74455.57142857143,
+      77384.0,
+      79284.71428571429,
+      76886.0,
+      73465.14285714286,
+      75608.0,
+      75565.0
+     ]
+    },
+    "python": {
+     "median_ns": 5262734.0,
+     "samples_ns": [
+      5269547.0,
+      5250631.0,
+      5285858.0,
+      5232517.0,
+      5333638.0,
+      5319601.0,
+      5255771.0,
+      5206518.0,
+      5220495.0,
+      5262734.0,
+      5282000.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "nqueens",
+   "cell": "small-1core",
+   "n": 7,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0061,
+   "digest": "14984616087924791621",
+   "dropped": [],
+   "load1": [
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 4733.285714285715,
+     "samples_ns": [
+      4866.428571428572,
+      4733.285714285715,
+      4672.857142857143,
+      4736.142857142857,
+      4653.0,
+      4697.428571428572,
+      10751.714285714286,
+      4698.714285714285,
+      4597.142857142857,
+      4958.0,
+      4829.0
+     ]
+    },
+    "rust": {
+     "median_ns": 5079.571428571428,
+     "samples_ns": [
+      5523.285714285715,
+      5000.857142857143,
+      5019.428571428572,
+      5128.142857142857,
+      6402.0,
+      5046.714285714285,
+      5015.285714285715,
+      4905.0,
+      5247.0,
+      5079.571428571428,
+      5126.714285714285
+     ]
+    },
+    "zig": {
+     "median_ns": 4902.0,
+     "samples_ns": [
+      4902.142857142857,
+      4889.0,
+      4248.0,
+      7915.0,
+      5059.285714285715,
+      4416.714285714285,
+      4927.857142857143,
+      4902.0,
+      4953.571428571428,
+      4800.428571428572,
+      4361.142857142857
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 14882.285714285714,
+     "samples_ns": [
+      15105.285714285714,
+      14882.285714285714,
+      14949.42857142857,
+      14518.857142857143,
+      14315.285714285714,
+      15367.42857142857,
+      15016.857142857143,
+      14671.857142857143,
+      15064.0,
+      13987.714285714286,
+      14669.0
+     ]
+    },
+    "lean_native": {
+     "median_ns": 12540.857142857143,
+     "samples_ns": [
+      13518.42857142857,
+      16778.714285714286,
+      12112.857142857143,
+      11595.857142857143,
+      11929.42857142857,
+      12706.714285714286,
+      12540.857142857143,
+      12774.0,
+      12498.0,
+      11557.285714285714,
+      14627.714285714286
+     ]
+    },
+    "c_expert": {
+     "median_ns": 539.7142857142857,
+     "samples_ns": [
+      526.7142857142857,
+      599.7142857142857,
+      552.5714285714286,
+      579.7142857142857,
+      522.4285714285714,
+      612.5714285714286,
+      539.7142857142857,
+      512.2857142857143,
+      538.1428571428571,
+      566.5714285714286,
+      538.1428571428571
+     ]
+    },
+    "rattle": {
+     "median_ns": 6479.428571428572,
+     "samples_ns": [
+      9221.57142857143,
+      6397.714285714285,
+      9861.285714285714,
+      6540.857142857143,
+      6579.428571428572,
+      6403.428571428572,
+      6380.571428571428,
+      6479.428571428572,
+      6413.285714285715,
+      6475.142857142857,
+      8936.714285714286
+     ]
+    },
+    "python": {
+     "median_ns": 274827.0,
+     "samples_ns": [
+      333698.0,
+      274827.0,
+      264337.0,
+      265960.0,
+      282932.0,
+      263255.0,
+      321945.0,
+      276750.0,
+      261381.0,
+      325663.0,
+      257574.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "expr_trees",
+   "cell": "small-1core",
+   "n": 10,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0067,
+   "digest": "10313697321180595352",
+   "dropped": [],
+   "load1": [
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22,
+    1.22
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 178069.0,
+     "samples_ns": [
+      177387.42857142858,
+      185324.0,
+      179242.7142857143,
+      179125.14285714287,
+      178696.0,
+      177071.42857142858,
+      178069.0,
+      175315.42857142858,
+      177675.2857142857,
+      183142.85714285713,
+      175687.42857142858
+     ]
+    },
+    "rust": {
+     "median_ns": 251691.57142857142,
+     "samples_ns": [
+      252232.57142857142,
+      248710.42857142858,
+      255088.14285714287,
+      251691.57142857142,
+      250854.7142857143,
+      246484.85714285713,
+      255546.2857142857,
+      250500.85714285713,
+      250741.2857142857,
+      253827.14285714287,
+      254559.7142857143
+     ]
+    },
+    "zig": {
+     "median_ns": 199751.14285714287,
+     "samples_ns": [
+      199751.14285714287,
+      196853.0,
+      198780.85714285713,
+      197789.0,
+      204543.14285714287,
+      200263.57142857142,
+      194053.57142857142,
+      201695.14285714287,
+      203856.2857142857,
+      199180.2857142857,
+      203980.7142857143
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 27991.428571428572,
+     "samples_ns": [
+      27966.571428571428,
+      28067.285714285714,
+      28314.714285714286,
+      30167.85714285714,
+      27832.285714285714,
+      30882.428571428572,
+      27983.85714285714,
+      27848.14285714286,
+      27843.85714285714,
+      27991.428571428572,
+      31387.285714285714
+     ]
+    },
+    "lean_native": {
+     "median_ns": 27963.85714285714,
+     "samples_ns": [
+      28655.428571428572,
+      30391.714285714286,
+      32969.28571428572,
+      31469.14285714286,
+      29707.14285714286,
+      27138.14285714286,
+      27480.428571428572,
+      27042.285714285714,
+      27557.428571428572,
+      27963.85714285714,
+      27808.0
+     ]
+    },
+    "c_expert": {
+     "median_ns": 2064.0,
+     "samples_ns": [
+      2048.1428571428573,
+      2100.8571428571427,
+      2416.0,
+      2046.7142857142858,
+      2064.0,
+      2037.857142857143,
+      1886.4285714285713,
+      2082.5714285714284,
+      1944.857142857143,
+      2388.8571428571427,
+      2374.4285714285716
+     ]
+    },
+    "rattle": {
+     "median_ns": 76773.0,
+     "samples_ns": [
+      75659.42857142857,
+      78677.85714285714,
+      83905.0,
+      77255.42857142857,
+      75983.14285714286,
+      76470.71428571429,
+      78068.28571428571,
+      76685.57142857143,
+      73762.0,
+      77139.14285714286,
+      76773.0
+     ]
+    },
+    "python": {
+     "median_ns": 848034.0,
+     "samples_ns": [
+      834669.0,
+      854547.0,
+      848034.0,
+      854727.0,
+      860177.0,
+      834148.0,
+      883050.0,
+      840220.0,
+      827125.0,
+      829649.0,
+      853294.0
+     ]
+    }
+   }
+  }
+ ],
+ "note": "BUILD=build-checked: a copy of build/ where only the 13 rust binaries were rebuilt with -C overflow-checks=on; the commands of rust were corrected afterwards (bench.py copies build.json), all other versions are the same binaries as in x86.json"
+}

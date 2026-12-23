@@ -1,6 +1,18 @@
 """What is measured. Sizes: small runs in every version, large only where it is practical."""
-FAST = [5, 6, 7, 8, 9, 15, 16, 17, 18, 19]  # Cortex-X925 cores of the DGX Spark
-ONE = [5]
+import os, platform
+from pathlib import Path
+X86 = platform.machine() == "x86_64"
+def one_per_core(limit):
+    """The first hardware thread of each core, leaving core 0 to the system."""
+    seen, out = set(), []
+    for c in sorted(os.sched_getaffinity(0)):
+        t = Path(f"/sys/devices/system/cpu/cpu{c}/topology/thread_siblings_list").read_text().strip()
+        if t not in seen: seen.add(t); out.append(c)
+    return out[1:][:limit]
+# DGX Spark: its ten Cortex-X925 cores. lean.ci: up to eight cores of the virtual machine.
+FAST = one_per_core(8) if X86 else [5, 6, 7, 8, 9, 15, 16, 17, 18, 19]
+ONE = FAST[:1]
+MANY = f"large-{len(FAST)}core"
 # program: (small n, large n, True if the naive algorithm is practical at the large size)
 PROGRAMS = {
     "divisor_sum": (1_000_000, 1_000_000_000_000, False),
@@ -17,18 +29,21 @@ PROGRAMS = {
     "nqueens": (7, 14, False),
     "expr_trees": (10, 20, True),
 }
-GPU = ["chacha20", "matmul", "life", "histogram", "compaction"]
+GPU = [] if X86 else ["chacha20", "matmul", "life", "histogram", "compaction"]
 # lean-native compiles these programs at the speed of naive code, on one thread. Extend the lists as it improves.
 NATIVE_LARGE = [p for p, (_, _, naive) in PROGRAMS.items() if naive]
 NATIVE_THREADS, NATIVE_GPU = [], []
+# Rattle only makes x86-64 Linux programs. NO_RATTLE=1 skips it, for machines without a Rattle build.
+NO_RATTLE = os.environ.get("NO_RATTLE", "") not in ("", "0")
+RATTLE = [("rattle", 8)] if X86 and not NO_RATTLE else []
 
 def cells():
     """(program, cell, n, cpus, [(implementation, iterations)])"""
     for p, (small, large, naive) in PROGRAMS.items():
-        yield p, "small-1core", small, ONE, [(i, 8) for i in ("c_naive", "rust", "zig", "lean_stock", "lean_native", "c_expert")] + [("python", 2)]
-        slow = ["c_naive", "rust", "zig", "lean_stock"] if naive else []
+        yield p, "small-1core", small, ONE, [(i, 8) for i in ("c_naive", "rust", "zig", "lean_stock", "lean_native", "c_expert")] + RATTLE + [("python", 2)]
+        slow = ["c_naive", "rust", "zig", "lean_stock"] + [i for i, _ in RATTLE] if naive else []
         native = ["lean_native"] if p in NATIVE_LARGE else []
         yield p, "large-1core", large, ONE, [(i, 3) for i in slow + native + ["c_expert"]]
-        yield p, "large-10core", large, FAST, [(i, 6) for i in ["c_expert"] + (["lean_native"] if p in NATIVE_THREADS else [])]
+        yield p, MANY, large, FAST, [(i, 6) for i in ["c_expert"] + (["lean_native"] if p in NATIVE_THREADS else [])]
         if p in GPU:
             yield p, "large-gpu", large, FAST, [(i, 6) for i in ["cuda"] + (["lean_native_gpu"] if p in NATIVE_GPU else [])]
