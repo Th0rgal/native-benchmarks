@@ -37,4 +37,6 @@ export RATTLE_DIR=${RATTLE_DIR:-} NO_RATTLE=${NO_RATTLE:-0} TARGET_CPU=${TARGET_
 EOF
 . "$W/env.sh"
 (cd "$W/lean-native" && PATH=$LEAN_TOOLCHAIN/bin:$PATH SANDBOXED_ALLOW_RAW_LAKE=1 LEAN_NUM_THREADS=2 lake build lean-native) > "$W/logs/lake.log" 2>&1
-cd "$REPO"; python3 runner/build.py; tests/check_all.sh | tee "$W/logs/check.log"
+cd "$REPO"; built=0; python3 runner/build.py || built=$?   # check what was built, but do not call an incomplete build a success
+tests/check_all.sh | tee "$W/logs/check.log"
+exit $built

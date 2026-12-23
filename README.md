@@ -31,7 +31,7 @@ Results: [`RESULTS.md`](RESULTS.md). What lean-native is missing: [`GAPS.md`](GA
 - Rattle builds the Rust source at `-O3` with `--unproved`, so nothing is proved about these programs. In this mode Rattle checks every integer operation for overflow at run time; the Rust build checks array bounds but not overflow. With overflow checks on, `rustc` is 22 times slower on `histogram` and 1.9 times on `matmul`, and within 12% elsewhere ([data](results/checks/lean-ci-rust-overflow-checks.json)).
 - C, Rust, Zig and stock Lean are built for the exact CPU. lean-native and Rattle have no option for that: lean-native builds for a generic CPU of the architecture, and Rattle's ordinary code uses AVX2 at most. Rattle only runs on x86-64 Linux, so it has no DGX Spark times.
 - Each of the 11 rounds runs every version once, in rotating order, on pinned cores (the Cortex-X925 ones on the DGX Spark). One version runs twice per round to show the noise. All versions get huge pages.
-- A run disturbed by other work on the machine is discarded and repeated. On the DGX Spark that includes GPU work above 10% during large CPU cells, because the GPU shares its memory with the CPU. On the virtual machine it includes time taken by the host, and runs that start while a neighbour slows the pinned cores: a lean.ci VM has no cores of its own, so a small probe is timed before each run. The results published on 2026-12-23 were measured before that probe existed. `MAX_OTHER_CORES`, `GPU_SHARE` and `RETRIES` change the limits; discarded runs are in the result files.
+- A run disturbed by other work on the machine is discarded and repeated. On the DGX Spark that includes GPU work above 10% during large CPU cells, because the GPU shares its memory with the CPU. On the virtual machine it includes time taken by the host, and runs next to a neighbour that slows the pinned cores: a lean.ci VM has no cores of its own, so a small probe is timed before and after each run. It is compared with the fastest single CPU of the VM at any time of the run, so a neighbour that is there from the start is found too, unless it slows every CPU for the whole run; `compare.py` finds that if the repeat was quieter. The results published on 2026-12-23 were measured before that probe existed. `MAX_OTHER_CORES`, `GPU_SHARE` and `RETRIES` change the limits; discarded runs are in the result files.
 - Times on the two machines are not comparable with each other.
 
 ## Run it
@@ -49,8 +49,9 @@ python3 runner/pack.py <folder to keep> results/results.json results/checks/lean
 ```
 
 - `setup_rattle.sh` builds the pinned commit `3237c14` from source, because Rattle has no binary release. It took 1 h 40 min and 24 GB of memory on that VM. A finished stage is kept.
-- `bench.py` fails if a cell stays incomplete, if an answer is wrong, or if a binary changed since `build.py` recorded its hash.
-- `compare.py` fails if the repeat gives another answer or a median that moved by more than 5%.
+- `build.py` deletes the binaries of earlier builds. If a version does not compile it builds the others, lists the failure in `build.json` and fails.
+- `bench.py` measures nothing if a version is missing or changed since `build.py` recorded its hash. It fails if an answer is wrong or a planned cell stays incomplete. It writes to `results/results.json` only on a lean.ci VM, and to `results/spark.json` only on a DGX Spark; anywhere else, give `--out`.
+- `compare.py` fails if either run is incomplete, or if the repeat gives another answer or a median that moved by more than 5%. Files from before 2026-12-24 need `--legacy`.
 - `pack.py` keeps the measured binaries, their hashes and the logs, in parts small enough to copy off a VM. Do this before the VM goes away.
 
 On an x86-64 CPU other than Zen 5, set `TARGET_CPU=native` for both setup and runs. That tests the suite; its times do not belong next to the published ones.
