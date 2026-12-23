@@ -4,6 +4,7 @@ Writes OUT_DIR/native-benchmarks-<date>.tar.xz with the binaries, build.json, re
 split into parts of at most 19 MiB, and SHA256SUMS. Refuses if a result file was measured with other binaries.
 Restore with: cat *.tar.xz.part-* | tar xJ"""
 import hashlib, json, os, sys, tarfile
+import host
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 B = ROOT / os.environ.get("BUILD", "build"); PART = 19 << 20
@@ -24,5 +25,7 @@ def main(out, files):
     data = name.read_bytes(); name.unlink(); parts = []
     for i in range(0, len(data), PART): p = Path(f"{name}.part-{i // PART:02}"); p.write_bytes(data[i:i + PART]); parts.append(p)
     (out / "SHA256SUMS").write_text("".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in parts))
+    for f in files:
+        if f.suffix == ".json" and "cells" in (r := json.loads(f.read_text())) and (gone := host.missing(r)): print(f"NOTE {f.name} is INCOMPLETE: {', '.join(gone)}")
     print(f"{len(bins)} binaries, {len(data) >> 20} MiB in {len(parts)} part(s) in {out}")
 if __name__ == "__main__": main(sys.argv[1], sys.argv[2:])

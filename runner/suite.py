@@ -38,7 +38,7 @@ NO_RATTLE = os.environ.get("NO_RATTLE", "") not in ("", "0")
 RATTLE_COMMIT = "3237c1496bb7566637d2bacf51c67d8c984d4e56"
 RATTLE = [("rattle", 8)] if X86 and not NO_RATTLE else []
 
-RESULTS = "results/results.json" if X86 else "results/spark.json"  # each machine has its own baseline
+RESULTS = "results/results.json" if X86 else "results/spark.json"  # of the published machine of each kind
 
 def cells():
     """(program, cell, n, cpus, [(implementation, iterations)])"""

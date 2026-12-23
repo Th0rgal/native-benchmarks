@@ -2,18 +2,20 @@
 import hashlib, json, os, shutil, subprocess, sys, tempfile, unittest
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
-CPU = min(os.sched_getaffinity(0))
+CPU = min(os.sched_getaffinity(0)); CPUS = len(os.sched_getaffinity(0))
+sys.path.insert(0, str(ROOT / "runner")); sys.dont_write_bytecode = True
+import bench, host
 SUITE = f"""X86 = True
-FAST = [{CPU}]; RESULTS = "results/results.json"
+GPU = []; NO_RATTLE = True; RATTLE_COMMIT = ""; FAST = [{CPU}]; RESULTS = "results/results.json"
 PROGRAMS = {{"p": (5, 9, True)}}
 def cells():
     yield "p", "small-1core", 5, FAST, [("c_naive", 8), ("rust", 8)]
     yield "p", "large-1core", 9, FAST, [("c_naive", 3), ("rust", 3)]
 """
-class Runner(unittest.TestCase):
+class Base(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, self.d)
-        for f in ("bench.py", "compare.py", "pack.py"): (self.d / "runner").mkdir(exist_ok=True); shutil.copy(ROOT / "runner" / f, self.d / "runner")
+        for f in ("bench.py", "compare.py", "pack.py", "build.py", "host.py"): (self.d / "runner").mkdir(exist_ok=True); shutil.copy(ROOT / "runner" / f, self.d / "runner")
         (self.d / "runner/suite.py").write_text(SUITE); (self.d / "build").mkdir()
         for i in ("c_naive", "rust"): self.program(i)
         self.exe("probe", "cat $(dirname $0)/probe.ns"); (self.d / "build/probe.ns").write_text("1000")
@@ -21,12 +23,14 @@ class Runner(unittest.TestCase):
     def exe(self, name, body): f = self.d / "build" / name; f.write_text("#!/bin/sh\n" + body + "\n"); f.chmod(0o755)
     def program(self, i, digest=7, ns=1000): self.exe(f"p.{i}", f'echo "$(($1 * $2)) 0 {digest}$1$2 $((({ns} + $$ % 7) * ($2 - 1)))"')
     def record(self):
-        self.info = {"versions": {"clang": "1"}, "commands": {}, "binaries": {f"p/{i}": hashlib.sha256((self.d / f"build/p.{i}").read_bytes()).hexdigest() for i in ("c_naive", "rust")}}
+        self.info = {"versions": {"clang": "1"}, "commands": {}, "target_cpu": "default", "failed": {}, "binaries": {f"p/{i}": hashlib.sha256((self.d / f"build/p.{i}").read_bytes()).hexdigest() for i in ("c_naive", "rust")}}
         (self.d / "build/build.json").write_text(json.dumps(self.info))
     def run_(self, tool, *a, ok=True, **env):
+        if tool == "bench" and "--out" not in a: a = ("--out", "results/results.json", *a)  # the tests run on any machine
         r = subprocess.run([sys.executable, f"runner/{tool}.py", *a], cwd=self.d, capture_output=True, text=True, env={**os.environ, "MAX_OTHER_CORES": "999", "QUIET_WAIT": "0", **env}, timeout=300)
         self.assertEqual(r.returncode == 0, ok, r.stdout + r.stderr); return r.stdout + r.stderr
     def read(self, f="results/results.json"): return json.loads((self.d / f).read_text())
+class Runner(Base):
     def test_a_run_records_its_binaries_and_a_repeat_agrees(self):
         self.run_("bench", RETRIES="50"); r = self.read()
         self.assertEqual([c["complete"] for c in r["cells"]], [True, True]); self.assertEqual(r["binaries"], self.info["binaries"])
@@ -41,12 +45,86 @@ class Runner(unittest.TestCase):
     def test_a_wrong_answer_stops_the_run(self):
         self.program("rust", digest=8); self.record(); self.assertIn("WRONG ANSWER p/rust", self.run_("bench", ok=False))
     def test_a_slow_probe_discards_the_run_and_an_incomplete_cell_fails(self):
-        self.exe("probe", 'f=$(dirname $0)/n; n=$(cat $f 2>/dev/null || echo 0); echo $((n + 1)) > $f; [ $n -lt 20 ] && echo 1000 || echo 1500')
+        self.exe("probe", f'f=$(dirname $0)/n; n=$(cat $f 2>/dev/null || echo 0); echo $((n + 1)) > $f; [ $n -lt {6 * CPUS + 5} ] && echo 1000 || echo 1500')
         out = self.run_("bench", "--cell", "small-1core", ok=False, RETRIES="1"); self.assertIn("INCOMPLETE: p/small-1core", out)
         c = self.read()["cells"][0]; self.assertFalse(c["complete"]); self.assertTrue(any("the probe was 50% slow" in d for d in c["dropped"]))
+    @unittest.skipIf(CPUS < 2, "needs a second CPU to compare with")
+    def test_a_neighbour_that_is_there_from_the_start_is_not_the_baseline(self):
+        self.exe("probe", f"[ $1 = {CPU} ] && echo 1500 || echo 1000")
+        self.assertIn("INCOMPLETE: p/small-1core", self.run_("bench", "--cell", "small-1core", ok=False, RETRIES="1"))
+    def test_cells_accepted_before_the_machine_got_quiet_are_rejected(self):
+        self.exe("probe", "[ -e $(dirname $0)/../results/results.json ] && echo 1000 || echo 1500")  # quiet once the first cell is saved
+        out = self.run_("bench", ok=False, RETRIES="50"); self.assertIn("REJECTED", out); self.assertIn("INCOMPLETE: p/small-1core", out)
+        self.assertEqual([c["complete"] for c in self.read()["cells"]], [False, True])
+        self.run_("bench", "--resume", RETRIES="50"); self.assertEqual(sorted(c["complete"] for c in self.read()["cells"]), [True, True])
+    def test_several_busy_cpus_are_judged_against_a_single_one(self):
+        p = bench.Probe.__new__(bench.Probe); p.best = {1: 1000, 4: 1100}; self.assertEqual(p.slowdown(1100, 4), 1)
+        p.best[4] = 1600; self.assertGreater(p.slowdown(1600, 4), bench.PROBE_LIMIT)
+    def test_compare_refuses_a_run_that_was_slow_as_a_whole(self):
+        self.run_("bench", RETRIES="50"); r = self.read(); r["probe"]["best_ns"]["1"] = 1500; (self.d / "b.json").write_text(json.dumps(r))
+        self.assertIn("50% slower during one whole run", self.run_("compare", "results/results.json", "b.json", ok=False))
+    def test_compare_refuses_an_unfinished_run(self):
+        self.run_("bench", RETRIES="50"); r = self.read(); r["cells"].pop(); (self.d / "b.json").write_text(json.dumps(r))
+        self.assertIn("b.json is incomplete: p/large-1core", self.run_("compare", "results/results.json", "b.json", ok=False))
+        del r["planned"]; (self.d / "b.json").write_text(json.dumps(r)); self.assertIn("does not say which cells", self.run_("compare", "b.json", "b.json", ok=False))
+    def test_a_version_that_was_not_built_is_named_and_nothing_is_measured(self):
+        del self.info["binaries"]["p/rust"]; self.info["failed"] = {"p/rust": "error"}; (self.d / "build/build.json").write_text(json.dumps(self.info)); (self.d / "build/p.rust").unlink()
+        self.assertIn("not built: p/rust (did not compile)", self.run_("bench", ok=False)); self.assertFalse((self.d / "results").exists())
     def test_compare_finds_a_moved_median_and_a_different_answer(self):
         self.run_("bench", RETRIES="50"); r = self.read()
         r["cells"][0]["results"]["rust"]["median_ns"] *= 1.2; (self.d / "b.json").write_text(json.dumps(r)); self.assertIn("MOVED  20.0%  p/small-1core/rust", self.run_("compare", "results/results.json", "b.json", ok=False))
         r["cells"][1]["digest"] = "0"; (self.d / "b.json").write_text(json.dumps(r)); self.assertIn("ANSWER DIFFERS  p/large-1core", self.run_("compare", "results/results.json", "b.json", ok=False))
         r["host"]["cpu"] = "other"; (self.d / "b.json").write_text(json.dumps(r)); self.assertIn("different machines", self.run_("compare", "results/results.json", "b.json", ok=False))
+class Host(unittest.TestCase):
+    def test_only_a_lean_ci_vm_is_called_one(self):
+        self.assertEqual(host.machine("x86_64", "quiet boost.mode=custom_vm", "hypervisor", ""), host.LEAN_CI)
+        self.assertEqual(host.machine("x86_64", "quiet", "avx", ""), "other x86_64 machine")
+        self.assertEqual(host.machine("x86_64", "quiet", "avx hypervisor", ""), "other x86_64 virtual machine")
+        self.assertEqual(host.machine("aarch64", "", "", "NVIDIA GB10, 580"), host.SPARK)
+        self.assertEqual(host.machine("aarch64", "", "", ""), "other aarch64 machine")
+    def test_other_machines_and_cpu_targets_are_not_published(self):
+        ok = {"host": {"machine": host.LEAN_CI}, "target_cpu": "default"}; self.assertIsNone(host.problem(ok, host.LEAN_CI))
+        self.assertTrue(host.problem(ok, host.SPARK)); self.assertTrue(host.problem({**ok, "target_cpu": "native"}))
+        self.assertTrue(host.problem({"host": {"machine": "other x86_64 machine"}}))
+    def test_the_published_files_are_of_the_published_machines(self):
+        for f, m in (("results.json", host.LEAN_CI), ("spark.json", host.SPARK)): self.assertIsNone(host.problem(json.loads((ROOT / "results" / f).read_text()), m))
+TOOL = """#!/bin/sh
+case "$*" in *version*) echo 1; exit;; *"$BREAK"*) echo "error: unsupported"; exit 1;; esac
+while [ $# -gt 0 ]; do case $1 in -o|-c) o=$2;; -femit-bin=*) o=${1#*=};; esac; shift; done
+echo "$TAG" > "$o"
+"""
+class Build(Base):
+    """build.py with one fake program in place of all the compilers."""
+    def setUp(self):
+        super().setUp(); d = self.d; shutil.copytree(ROOT / "common", d / "common"); (d / "programs/p").mkdir(parents=True); (d / "programs/p/naive.lean").write_text("")
+        (d / "ln/.lake/build/bin").mkdir(parents=True); (d / "bin").mkdir()
+        for f in ("bin/clang", "bin/rustc", "bin/zig", "bin/lean", "bin/leanc", "ln/.lake/build/bin/lean-native"): (d / f).write_text(TOOL); (d / f).chmod(0o755)
+        git = lambda *a: subprocess.run(["git", "-C", d / "ln", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", *a], check=True, capture_output=True)
+        git("init"); git("commit", "--allow-empty", "-m", "x")
+        self.tools = {"CLANG": f"{d}/bin/clang", "RUSTC": f"{d}/bin/rustc", "ZIG": f"{d}/bin/zig", "LEAN_TOOLCHAIN": str(d), "LEAN_NATIVE_DIR": f"{d}/ln", "TARGET_CPU": "native", "TAG": "new", "BREAK": "nothing-breaks"}
+    def test_one_failure_is_recorded_and_the_rest_is_built(self):
+        out = self.run_("build", ok=False, **{**self.tools, "BREAK": "/expert.c"}); self.assertIn("NOT BUILT p/c_expert: error: unsupported", out)
+        info = self.read("build/build.json"); self.assertEqual(list(info["failed"]), ["p/c_expert"]); self.assertEqual(info["target_cpu"], "native")
+        self.assertEqual(sorted(info["binaries"]), ["p/c_naive", "p/lean_native", "p/lean_stock", "p/rust", "p/zig"])
+    def test_binaries_of_an_earlier_build_are_not_recorded(self):
+        self.exe("p.c_expert", "echo old"); self.exe("p.rattle", "echo old"); self.run_("build", ok=False, **{**self.tools, "BREAK": "/expert.c"})
+        self.assertFalse((self.d / "build/p.rattle").exists(), "not part of this build, but the checks would run it")
+        self.assertFalse((self.d / "build/p.c_expert").exists()); self.assertNotIn("p/c_expert", self.read("build/build.json")["binaries"])
+        self.run_("build", **self.tools); info = self.read("build/build.json"); self.assertEqual((len(info["binaries"]), info["failed"]), (6, {}))
+        self.assertEqual(info["binaries"]["p/rust"], hashlib.sha256(b"new\n").hexdigest())
+class CheckAll(unittest.TestCase):
+    def check(self, **expert):
+        with tempfile.TemporaryDirectory() as d:
+            for p in ("divisor_sum walsh_hadamard max_subarray pipeline chacha20 matmul life histogram compaction lower_bound crc32c nqueens expr_trees").split():
+                for i in ("c_naive", "c_expert", "rust", "zig", "lean_stock", "lean_native"):
+                    body = expert.get(p, "echo $1 0 7 1") if i == "c_expert" else "echo $1 0 7 1"
+                    if body: f = Path(d) / f"{p}.{i}"; f.write_text(f"#!/bin/sh\n{body}\n"); f.chmod(0o755)
+            r = subprocess.run(["bash", "tests/check_all.sh"], cwd=ROOT, capture_output=True, text=True, env={**os.environ, "BUILD": d, "NO_RATTLE": "1", "THREADS_MANY": "2"})
+        return r.returncode, r.stdout
+    def test_all_good(self): code, out = self.check(); self.assertEqual(code, 0, out); self.assertIn("ALL OK", out)
+    def test_a_missing_expert_fails_once_and_is_not_a_wrong_answer(self):
+        code, out = self.check(life=None); self.assertEqual(code, 1); self.assertIn("life n=64  c_expert:not-built\n", out); self.assertNotIn("MISMATCH", out)
+    def test_wrong_answers_and_crashes_are_told_apart(self):
+        code, out = self.check(life="echo $1 0 8 1", matmul="kill -ILL $$"); self.assertEqual(code, 1)
+        self.assertIn("life n=64  c_expert:MISMATCH c_expert-threads:MISMATCH\n", out); self.assertIn("matmul n=1  c_expert:CRASH(132) c_expert-threads:CRASH(132)\n", out)
 if __name__ == "__main__": unittest.main()

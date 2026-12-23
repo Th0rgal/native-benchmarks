@@ -1,4 +1,7 @@
-"""Build every program and record exactly how. Usage: runner/build.py [program ...]"""
+"""Build every program and record exactly how. Usage: runner/build.py [program ...]
+
+Starts from nothing: binaries of an earlier build are deleted, and build.json lists only what this run built.
+If a version does not compile the others are still built, build.json names it, and the exit code is 1."""
 import concurrent.futures as cf, hashlib, json, os, subprocess, sys
 from pathlib import Path
 from suite import PROGRAMS, GPU, X86, NO_RATTLE, RATTLE_COMMIT
@@ -42,6 +45,7 @@ def rattle_source(p):
     (d / "main.rs").write_text(s.replace(head, "mod harness;")); return d / "main.rs"
 def rattle_files(): return [RATTLE / "build/rattle"] + [RATTLE / f"bazel-bin/library/{c}/{c}.rti" for c in RATTLE_LIBS]
 RATTLE_LIBS = ["core", "os", "access", "heap", "global", "alloc", "std"]
+IMPLS = ("c_naive", "c_expert", "rust", "zig", "lean_stock", "lean_native", "rattle", "cuda")
 def commands(p, t):
     d = ROOT / "programs" / p
     c = [t["clang"], "-O3", *CFLAGS, "-pthread", "-lm"]
@@ -65,17 +69,26 @@ def main(only):
     if unknown := set(only) - set(PROGRAMS): raise SystemExit(f"no such program: {', '.join(sorted(unknown))}")
     env = {**os.environ, "LEAN_NATIVE_TELEMETRY": "off", "LEAN_NUM_THREADS": "1",
            "PATH": f"{Path(t['lean']).parent}:{os.environ['PATH']}", "ZIG_LOCAL_CACHE_DIR": str(B / "zig-cache"), "ZIG_GLOBAL_CACHE_DIR": str(B / "zig-cache")}
-    jobs = [(p, i, cs) for p in only or PROGRAMS for i, cs in commands(p, t)]
+    for f in [B / "build.json", B / "probe"] + [B / f"{p}.{i}{x}" for p in PROGRAMS for i in IMPLS for x in ("", ".receipt.json")]: f.unlink(missing_ok=True)
+    for p in PROGRAMS: (B / f"{p}.receipt.json").unlink(missing_ok=True)
+    jobs = [(p, i, cs) for p in only or PROGRAMS for i, cs in commands(p, t)]; failed = {}
     def job(j):
-        for c in j[2]: sh(c, env=env, cwd=LEAN_NATIVE if j[1] == "lean_native" else ROOT)
+        out = B / f"{j[0]}.{j[1]}"
+        try:
+            for c in j[2]: sh(c, env=env, cwd=LEAN_NATIVE if j[1] == "lean_native" else ROOT)
+            if not out.exists(): raise SystemExit("the compiler wrote no program")
+        except SystemExit as e: out.unlink(missing_ok=True); failed[f"{j[0]}/{j[1]}"] = str(e)[-600:]
     if X86: sh([t["clang"], "-O2", "-pthread", "-o", B / "probe", ROOT / "common/probe.c"])
     with cf.ThreadPoolExecutor(int(os.environ.get("JOBS", 4))) as ex: list(ex.map(job, jobs))
     rel = lambda c: str(c).replace(str(ROOT), ".").replace(str(LEAN_NATIVE), "$LEAN_NATIVE_DIR")
     info = {"versions": {"clang": sh([t["clang"], "--version"]).splitlines()[0], "rustc": sh([t["rustc"], "--version"]).strip(), "zig": sh([t["zig"], "version"]).strip(),
                          "lean": sh([t["lean"], "--version"]).strip(), **(({} if NO_RATTLE else {"rattle": git(RATTLE)}) if X86 else {"nvcc": sh([t["nvcc"], "--version"]).splitlines()[-1]}), "lean-native": git(LEAN_NATIVE), "python": sys.version.split()[0]},
-            "binaries": {f"{p}/{i}": sha256(f) for p in PROGRAMS for i, _ in commands(p, t) if (f := B / f"{p}.{i}").exists()},
+            "target_cpu": os.environ.get("TARGET_CPU") or "default",
+            "binaries": {f"{p}/{i}": sha256(B / f"{p}.{i}") for p, i, _ in jobs if f"{p}/{i}" not in failed}, "failed": dict(sorted(failed.items())),
             **({"rattle_files": {str(f.relative_to(RATTLE)): sha256(f) for f in rattle_files()}} if X86 and not NO_RATTLE else {}),
-            "commands": {f"{p}/{i}": [" ".join(map(rel, c)) for c in cs] for p in PROGRAMS for i, cs in commands(p, t)}}
+            "commands": {f"{p}/{i}": [" ".join(map(rel, c)) for c in cs] for p, i, cs in jobs}}
     (B / "build.json").write_text(json.dumps(info, indent=1))
-    print(f"built {len(jobs)} binaries"); print(json.dumps(info["versions"], indent=1))
-if __name__ == "__main__": main(sys.argv[1:])
+    print(f"built {len(jobs) - len(failed)} of {len(jobs)} binaries"); print(json.dumps(info["versions"], indent=1))
+    for k, why in sorted(failed.items()): print(f"NOT BUILT {k}: " + next((l for l in why.splitlines() if "error" in l), why.splitlines()[-1]).strip())
+    return bool(failed)
+if __name__ == "__main__": sys.exit(main(sys.argv[1:]))
