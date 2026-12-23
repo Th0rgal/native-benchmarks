@@ -7,6 +7,11 @@
 #include <stdatomic.h>
 #include "common.h"
 #define MAXT 64
+#ifdef __x86_64__
+#define RELAX() __builtin_ia32_pause()
+#else
+#define RELAX() __asm__ volatile("isb")
+#endif
 static int NT = 1;
 static void (*par_fn)(u64);
 static u64 par_tasks;
@@ -22,7 +27,7 @@ static void *par_worker(void *arg) {
     u64 seen = 0; par_pin((int)(intptr_t)arg); atomic_fetch_sub(&par_left, 1);
     for (;;) {
         for (int s = 0; atomic_load_explicit(&par_gen, memory_order_acquire) == seen; s++)
-            if (s > 4000) sched_yield(); else __asm__ volatile("isb");
+            if (s > 4000) sched_yield(); else RELAX();
         seen++;
         par_drain();
         atomic_fetch_sub(&par_left, 1);
@@ -35,7 +40,7 @@ static void par_for(u64 tasks, void (*fn)(u64)) {
     par_fn = fn; par_tasks = tasks; atomic_store(&par_next, 0); atomic_store(&par_left, NT - 1);
     atomic_fetch_add_explicit(&par_gen, 1, memory_order_release);
     par_drain();
-    while (atomic_load(&par_left)) __asm__ volatile("isb");
+    while (atomic_load(&par_left)) RELAX();
 }
 static void init_once(u64 n) {
     (void)n;
