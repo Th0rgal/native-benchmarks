@@ -1,6 +1,6 @@
 # What lean-native is missing
 
-Measured with lean-native `2c3b3bd` on the DGX Spark. Gap = lean-native time / expert C time for the small input on one Cortex-X925 core, 11 rounds; every sample is in [`results/spark.json`](results/spark.json). lean-native compiled all 13 programs correctly and rewrote none of them, so these are the gaps of naive code.
+Measured with lean-native `2c3b3bd` on the DGX Spark. Gap = lean-native time / expert C time for the small input on one Cortex-X925 core, 11 rounds; every sample is in [`results/spark.json`](results/spark.json). lean-native compiled all 13 programs correctly and rewrote none of them, so these are the gaps of naive code. lean-native also has no option to build for the exact CPU, which the other compilers here do; part of the gaps may come from that.
 
 | Program | Gap | Missing compiler feature |
 |:--|--:|:--|

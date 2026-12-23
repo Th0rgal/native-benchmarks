@@ -20,6 +20,7 @@ def machine(path):
 def main(paths):
     v = json.load(open(paths[0]))["versions"]
     print(f"# Results\n\nThe suite runs on two machines. Compare versions within one machine, not across them. lean-native is commit `{v['lean-native'][:7]}`" + (f" and Rattle is commit `{v['rattle'][:7]}`" if "rattle" in v else "") + ". Every answer was checked.\n")
-    if "rattle" in v: print("Rattle compiles the Rust source at `-O3` without proofs. Its Rust mode checks every integer operation for overflow at run time, which the Rust build does not. It uses AVX2 at most, while the other compilers may use the CPU's AVX-512.\n")
+    if "rattle" in v: print("Rattle compiles the Rust source at `-O3` without proofs. Its Rust mode checks every integer operation for overflow at run time, which the Rust build does not.\n")
+    print("C, Rust, Zig and stock Lean are built for the exact CPU. lean-native and Rattle have no option for that: lean-native builds for a generic CPU, and Rattle uses AVX2 at most.\n")
     for p in paths: machine(p)
 if __name__ == "__main__": main(sys.argv[1:])

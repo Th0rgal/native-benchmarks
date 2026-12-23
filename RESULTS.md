@@ -2,7 +2,9 @@
 
 The suite runs on two machines. Compare versions within one machine, not across them. lean-native is commit `2c3b3bd` and Rattle is commit `3237c14`. Every answer was checked.
 
-Rattle compiles the Rust source at `-O3` without proofs. Its Rust mode checks every integer operation for overflow at run time, which the Rust build does not. It uses AVX2 at most, while the other compilers may use the CPU's AVX-512.
+Rattle compiles the Rust source at `-O3` without proofs. Its Rust mode checks every integer operation for overflow at run time, which the Rust build does not.
+
+C, Rust, Zig and stock Lean are built for the exact CPU. lean-native and Rattle have no option for that: lean-native builds for a generic CPU, and Rattle uses AVX2 at most.
 
 ## lean.ci virtual machine
 
