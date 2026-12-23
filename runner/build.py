@@ -14,7 +14,9 @@ CFLAGS = [f"-march={CPU}"] if X86 else [f"-mcpu={CPU}+crc+aes+sha2+sha3"]
 RATTLE = Path(os.environ.get("RATTLE_DIR", ROOT.parent / "rattle/rattle")).resolve()
 def sh(cmd, **kw):
     r = subprocess.run([str(c) for c in cmd], capture_output=True, text=True, **kw)
-    if r.returncode: raise SystemExit(f"FAILED: {' '.join(map(str, cmd))}\n{(r.stdout + r.stderr)[-3000:]}")
+    if r.returncode:
+        out = r.stdout + r.stderr; first = next((l for l in out.splitlines() if "error:" in l or l.startswith("error")), "")
+        raise SystemExit(f"FAILED: {' '.join(map(str, cmd))}\n{first}\n{out[-3000:]}")
     return r.stdout + r.stderr
 def sha256(path): return hashlib.file_digest(open(path, "rb"), "sha256").hexdigest()
 def check_cpu():
@@ -77,7 +79,7 @@ def main(only):
         try:
             for c in j[2]: sh(c, env=env, cwd=LEAN_NATIVE if j[1] == "lean_native" else ROOT)
             if not out.exists(): raise SystemExit("the compiler wrote no program")
-        except SystemExit as e: out.unlink(missing_ok=True); failed[f"{j[0]}/{j[1]}"] = str(e)[-600:]
+        except SystemExit as e: out.unlink(missing_ok=True); failed[f"{j[0]}/{j[1]}"] = "\n".join(l[:300] for l in (str(e).split("\n", 1)[-1].strip() or "failed without a message").splitlines()[:8])
     if X86: sh([t["clang"], "-O2", "-pthread", "-o", B / "probe", ROOT / "common/probe.c"])
     with cf.ThreadPoolExecutor(int(os.environ.get("JOBS", 4))) as ex: list(ex.map(job, jobs))
     rel = lambda c: str(c).replace(str(ROOT), ".").replace(str(LEAN_NATIVE), "$LEAN_NATIVE_DIR")
@@ -89,6 +91,6 @@ def main(only):
             "commands": {f"{p}/{i}": [" ".join(map(rel, c)) for c in cs] for p, i, cs in jobs}}
     (B / "build.json").write_text(json.dumps(info, indent=1))
     print(f"built {len(jobs) - len(failed)} of {len(jobs)} binaries"); print(json.dumps(info["versions"], indent=1))
-    for k, why in sorted(failed.items()): print(f"NOT BUILT {k}: " + next((l for l in why.splitlines() if "error" in l), why.splitlines()[-1]).strip())
+    for k, why in sorted(failed.items()): print(f"NOT BUILT {k}: " + why.splitlines()[0].strip())
     return bool(failed)
 if __name__ == "__main__": sys.exit(main(sys.argv[1:]))
