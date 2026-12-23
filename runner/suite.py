@@ -50,7 +50,19 @@ def cells():
         impls = [(i, k) for i, k in impls if wanted(i)]
         # Where the naive algorithm is too slow, expert C gives the reference answer.
         if impls and (cell.startswith("small") or PROGRAMS[p][2] or wanted("c_expert")): yield p, cell, n, cpus, impls
+# ACCEPT=1 times lean-native against the expert in every cell, for runner/accept.py.
+ACCEPT = os.environ.get("ACCEPT", "") not in ("", "0")
+def applicable():
+    """Every case in which lean-native has to match the expert: (program, cell, expert, lean-native)."""
+    for p in PROGRAMS:
+        for cell in ("small-1core", "large-1core", MANY): yield p, cell, "c_expert", "lean_native"
+        if p in GPU: yield p, "large-gpu", "cuda", "lean_native_gpu"
+def accept_cells():
+    for p, cell, expert, native in applicable():
+        small, one = cell.startswith("small"), cell.endswith("-1core")
+        yield p, cell, PROGRAMS[p][0 if small else 1], ONE if one else FAST, [(i, 8 if small else 3 if one else 6) for i in (expert, native)]
 def all_cells():
+    if ACCEPT: yield from accept_cells(); return
     for p, (small, large, naive) in PROGRAMS.items():
         yield p, "small-1core", small, ONE, [(i, 8) for i in ("c_naive", "rust", "zig", "lean_stock", "lean_native", "c_expert")] + RATTLE + [("python", 2)]
         slow = ["c_naive", "rust", "zig", "lean_stock"] + [i for i, _ in RATTLE] if naive else []

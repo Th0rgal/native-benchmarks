@@ -1,0 +1,56 @@
+"""Tests of the acceptance gate with fake programs and made-up results; needs no compiler. Usage: python3 tests/test_accept.py"""
+import json, os, shutil, subprocess, sys, tempfile, unittest
+from pathlib import Path
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "runner"))
+import accept, bench, suite
+def cell(native, expert=1000.0, n=11, **kw):
+    f = lambda v: {"samples_ns": v if isinstance(v, list) else [v + i for i in range(n)]}
+    return {"complete": True, "results": {"c_expert": f(expert), "lean_native": f(native)}, **kw}
+v = lambda c: accept.verdict(c, "c_expert", "lean_native")[0]
+class Verdict(unittest.TestCase):
+    def test_the_bar_is_99_percent_of_throughput(self):
+        self.assertEqual(v(cell(1000.0)), "PASS"); self.assertEqual(v(cell(500.0)), "PASS")
+        self.assertEqual(v(cell(1009.0)), "PASS"); self.assertEqual(v(cell(1012.0)), "FAIL")
+    def test_noise_is_undecided_not_a_pass(self):
+        self.assertEqual(v(cell([900.0] * 7 + [1100.0] * 4, [1000.0] * 11)), "UNDECIDED")
+        self.assertEqual(v(cell([1000.0] * 3, [1000.0] * 3)), "UNDECIDED")
+    def test_one_outlier_does_not_decide(self):
+        self.assertEqual(v(cell([1000.0] * 10 + [9000.0], [1000.0] * 11)), "PASS"); self.assertEqual(v(cell([1100.0] * 10 + [10.0], [1000.0] * 11)), "FAIL")
+    def test_missing_and_failed_cells_never_pass(self):
+        self.assertEqual(v(cell(500.0) | {"complete": False}), "MISSING"); self.assertEqual(v({"complete": True, "results": {}}), "MISSING")
+        self.assertEqual(v({"complete": False, "failed": "no answer within 60 s"}), "FAIL")
+class Kind(unittest.TestCase):
+    def test_only_clean_commits_of_main_are_production(self):
+        d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d)
+        def git(*a): return subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t", *a], check=True, capture_output=True, text=True).stdout.strip()
+        git("init", "-q"); git("commit", "-q", "--allow-empty", "-m", "a"); main = git("rev-parse", "HEAD"); git("update-ref", "refs/remotes/origin/main", main)
+        git("commit", "-q", "--allow-empty", "-m", "b"); branch = git("rev-parse", "HEAD")
+        self.assertEqual([accept.kind(x, d) for x in (main, main + "-dirty", branch)], ["production", "prototype", "prototype"])
+        with self.assertRaises(SystemExit): accept.kind("0" * 40, d)
+class Judge(unittest.TestCase):
+    def judged(self, kind, change=lambda cells: None):
+        cells = [{"program": p, "cell": c, "complete": True, "results": {i: {"samples_ns": [1000.0] * 11} for i in (e, l)}} for p, c, e, l in suite.applicable()]; change(cells)
+        host = "NVIDIA DGX Spark (GB10)" if suite.RESULTS == "results/spark.json" else "lean.ci virtual machine"
+        with tempfile.NamedTemporaryFile("w", suffix=".json") as f:
+            json.dump({"versions": {"lean-native": "x"}, "host": {"machine": host}, "date": "2026-01-01", "rounds": 11, "cells": cells}, f); f.flush()
+            old, accept.kind = accept.kind, lambda *a: kind
+            try: return accept.judge(f.name, "")
+            finally: accept.kind = old
+    def test_accepted_means_every_case_and_production(self):
+        self.assertTrue(self.judged("production")); self.assertFalse(self.judged("prototype"))
+        self.assertFalse(self.judged("production", lambda c: c.pop())); self.assertFalse(self.judged("production", lambda c: c[3].update(complete=False)))
+class Probe(unittest.TestCase):
+    def setUp(self): self.d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, self.d); self.b, bench.B = bench.B, self.d
+    def tearDown(self): bench.B = self.b
+    def probe(self, body, native="lean_native"):
+        f = self.d / "matmul.lean_native"; f.write_text("#!/bin/bash\n" + body + "\n"); f.chmod(0o755)
+        return accept.probe("matmul", "large-gpu", 5, [min(os.sched_getaffinity(0))], native)
+    def test_answers_crashes_and_timeouts(self):
+        old, accept.LIMIT = accept.LIMIT, 0.5
+        try: self.assertIsNone(self.probe("echo 1")); self.assertIn("exit 3: boom", self.probe("echo boom >&2; exit 3")); self.assertIn("no answer within 0.5 s", self.probe("exec sleep 5"))
+        finally: accept.LIMIT = old
+    def test_a_gpu_version_that_runs_on_the_cpu_fails(self):
+        self.assertIn("ran on the CPU", self.probe("sleep 0.1", "lean_native_gpu"))
+        g = self.d / "nvidia-uvm"; g.touch(); self.assertIsNone(self.probe(f"exec 7< {g}; sleep 0.2", "lean_native_gpu"))
+if __name__ == "__main__": unittest.main()

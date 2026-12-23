@@ -75,7 +75,7 @@ def command(p, impl, n, it):
     return exe + [str(n), str(it)]
 def execute(p, impl, n, it, cpus):
     """-> (output fields, reason the run was disturbed or None)"""
-    env = {**ENV, "THREADS": str(len(cpus)), "LEAN_NUM_THREADS": str(len(cpus)), "LEAN_NATIVE_GPU": "on" if impl.endswith("_gpu") else "off"}
+    env = {**ENV, "THREADS": str(len(cpus)), "LEAN_NUM_THREADS": str(len(cpus)), "LEAN_NATIVE_GPU": "require" if impl.endswith("_gpu") else "off"}
     b0, r0, s0, t0 = busy(), ran(), stolen(cpus), time.monotonic()
     pr = subprocess.Popen(command(p, impl, n, it), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env, preexec_fn=lambda: os.sched_setaffinity(0, cpus))
     out, err = pr.stdout.read(), pr.stderr.read()
