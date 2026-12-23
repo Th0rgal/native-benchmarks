@@ -1,15 +1,17 @@
 #!/bin/bash
 # Compares every built version with naive C on edge-case sizes, and expert C also on several threads.
-# Run runner/build.py first, then this from the repo root. Works on any machine; missing versions are reported.
+# Run runner/build.py first, then this from the repo root, with the same ONLY if any. Works on any machine; missing versions are reported.
 export BIN=${BUILD:-build} THREADS_MANY=${THREADS_MANY:-$(python3 -c 'import sys; sys.path.insert(0, "runner"); import suite; print(len(suite.FAST))')}
 one(){ p=$1 n=$2; a=($($BIN/$p.c_naive $n 3)); bad=""
   [ ${#a[@]} = 4 ] || bad=" c_naive:no-answer"
   [ "${NO_RATTLE:-0}" = 0 ] && [ $(uname -m) = x86_64 ] && r=rattle || r=
+  only(){ [ -z "${ONLY:-}" ] || [[ ",$ONLY," = *",$1,"* ]]; }
   for i in c_expert rust zig lean_stock lean_native $r; do
+    only $i || continue
     [ -x $BIN/$p.$i ] || { bad="$bad $i:not-built"; continue; }
     r=($(LEAN_NATIVE_GPU=off LEAN_NUM_THREADS=1 timeout 120 $BIN/$p.$i $n 3)); [ "${a[*]:0:3}" = "${r[*]:0:3}" ] || bad="$bad $i:MISMATCH"
   done
-  r=($(THREADS=$THREADS_MANY $BIN/$p.c_expert $n 3)); [ "${a[*]:0:3}" = "${r[*]:0:3}" ] || bad="$bad c_expert-threads:MISMATCH"
+  only c_expert && { r=($(THREADS=$THREADS_MANY $BIN/$p.c_expert $n 3)); [ "${a[*]:0:3}" = "${r[*]:0:3}" ] || bad="$bad c_expert-threads:MISMATCH"; }
   echo "$p n=$n ${bad:-ok}"; [ -z "$bad" ]; }
 export -f one
 sizes(){ p=$1; shift; for n in "$@"; do echo "$p $n"; done; }

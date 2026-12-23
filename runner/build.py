@@ -1,7 +1,7 @@
 """Build every program and record exactly how. Usage: runner/build.py [program ...]"""
 import concurrent.futures as cf, hashlib, json, os, subprocess, sys
 from pathlib import Path
-from suite import PROGRAMS, GPU, X86, NO_RATTLE, RATTLE_COMMIT
+from suite import PROGRAMS, GPU, X86, NO_RATTLE, RATTLE_COMMIT, wanted
 ROOT = Path(__file__).resolve().parent.parent
 B = ROOT / "build"
 LEAN_NATIVE = Path(os.environ.get("LEAN_NATIVE_DIR", ROOT.parent / "lean-native")).resolve()
@@ -42,7 +42,8 @@ def rattle_source(p):
     (d / "main.rs").write_text(s.replace(head, "mod harness;")); return d / "main.rs"
 def rattle_files(): return [RATTLE / "build/rattle"] + [RATTLE / f"bazel-bin/library/{c}/{c}.rti" for c in RATTLE_LIBS]
 RATTLE_LIBS = ["core", "os", "access", "heap", "global", "alloc", "std"]
-def commands(p, t):
+def commands(p, t): return [(i, c) for i, c in all_commands(p, t) if wanted(i)]
+def all_commands(p, t):
     d = ROOT / "programs" / p
     c = [t["clang"], "-O3", *CFLAGS, "-pthread", "-lm"]
     yield "c_naive", [c + [d / "naive.c", "-o", B / f"{p}.c_naive"]]
