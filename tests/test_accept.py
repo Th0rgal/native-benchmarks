@@ -47,9 +47,12 @@ class Judge(unittest.TestCase):
         self.assertTrue(self.judged("production")); self.assertFalse(self.judged("prototype"))
         self.assertFalse(self.judged("production", lambda c: c.pop())); self.assertFalse(self.judged("production", lambda c: c[3].update(complete=False)))
     def test_incomplete_evidence_is_never_accepted(self):
-        for file in ({"target_cpu": None}, {"target_cpu": "native"}, {"suite": "abc-dirty"}, {"suite": None}, {"binaries": None}, {"rounds": 12},
-                     {"rounds": 5, "cells": [{"program": p, "cell": c, "complete": True, "digest": "7", "probe_max_ns": 1000, "results": {i: {"samples_ns": [1000.0] * 5} for i in (e, l)}} for p, c, e, l in suite.applicable()]}):
+        for file in ({"target_cpu": None}, {"target_cpu": "native"}, {"suite": "abc-dirty"}, {"suite": None}, {"binaries": None}, {"rounds": 12}):
             with self.subTest(file=list(file.items())[0]): self.assertFalse(self.judged("production", **file))
+        def ten_rounds(cells):
+            for c in cells:
+                for x in c["results"].values(): x["samples_ns"].pop()
+        self.assertFalse(self.judged("production", ten_rounds, rounds=10))
         for change in (dict(n=1), dict(threads=99)):
             with self.subTest(cell=change): self.assertFalse(self.judged("production", lambda c: c[2].update(change)))
         if suite.GPU: self.assertFalse(self.judged("production", gpu_opened=None)); self.assertFalse(self.judged("production", gpu_opened=["chacha20/large-gpu"]))
