@@ -11,5 +11,45 @@ Branch `exp/e2-r3`, commit `dcd49f2`, on the DGX Spark, 11 rounds. Only the five
 - **`expr_trees` was not rewritten:** `rewrite` in `LeanNative/Driver/Algorithm.lean` skips rules without a generated kernel, and the tree rule has none. Its times are those of ordinary lean-native code.
 - **`life` on the GPU** fails because the program ran on the CPU.
 - **Not ready to merge:** `lean-native lint` fails with 3 findings (`Algorithm.lean` contains `partial` but is not listed in `TRUSTED.md`; `Main.lean` and `BuildExe.lean` are larger than stated there), and the translation from the rules to LLVM is not proved.
+- **Fault found later by the lean-native developers:** rewriting `maxSubarray` can change an unrelated constant in the same file (a macro with side effects is run twice). I have not reproduced it; the 46 comparisons here do not cover it.
 
-Judge it again with `LEAN_NATIVE_DIR=<checkout that has the commit> python3 runner/accept.py judge results/acceptance/prototypes/spark-e2-r3-dcd49f2.json`.
+## `spark-e2-r4-6533481.json`
+
+Branch `exp/e2-r4`, commit `6533481`, all 13 programs, 11 rounds. Without `--all`, so a program's larger cases are skipped after its first failure.
+
+- **Switches, not recorded in the file:** `LEAN_NATIVE_E2=1` (also adds `-march=native`), `LEAN_NATIVE_CACHE_DISABLE=1`.
+- **Result:** 3 of 44 pass (the small inputs of `walsh_hadamard`, `life` and `nqueens`), 13 fail, 28 not measured. All answer checks agree with naive C.
+- **Rewritten, judging by the times:** `walsh_hadamard`, `life`, `nqueens`, `max_subarray`. The other nine run at the speed of `main`.
+- **Not ready to merge:** `lean-native lint` fails with 5 findings.
+
+## `spark-e7-r1-60a8816.json`
+
+Branch `exp/e7-r1`, commit `60a8816`, all 13 programs, 11 rounds, without `--all`.
+
+- **Do not count its passes.** With the rules on, `BuildExe.lean` force-includes a handwritten C header (`own.h`) in every program, which this project does not allow. The lean-native developers have also confirmed two wrong answers in its rules. It has to be measured again without the header and with those faults fixed.
+- **Switches, not recorded in the file:** `LEAN_NATIVE_RULES=1`, `LEAN_NATIVE_MARCH=native`, `LEAN_NATIVE_CACHE_DISABLE=1`. The rules also add `-DNDEBUG`.
+- **Result:** 2 of 44 pass (`divisor_sum`, one core), 13 fail, 2 undecided, 27 not measured.
+- **`chacha20` does not build:** the header's macro `lean_array_fset` rewrites the declaration of the same name in the generated C, and clang stops with "conflicting types for 'ln_array_uset'". The other 12 programs agree with naive C.
+- **Not ready to merge:** `lean-native lint` fails.
+
+## `spark-e4-r1-02312d2.json`
+
+Branch `exp/e4-r1`, commit `02312d2`, all 13 programs, 11 rounds, without `--all`.
+
+- **Switches, not recorded in the file:** `LEAN_NATIVE_DATAFLOW_WORKERS=10`, `LEAN_NATIVE_CACHE_DISABLE=1`.
+- **Result:** 0 of 44 pass, 13 fail, 31 not measured. All answer checks agree with naive C.
+- **No program was made parallel.** The build receipts say why: `threadsOk` refused six (`divisor_sum`, `walsh_hadamard`, `pipeline`, `matmul`, `histogram`, `lower_bound`), and the other seven were not recognised. These are therefore the times of ordinary sequential code, and say nothing about the speed of its threads.
+- **Not ready to merge:** `lean-native lint` fails.
+
+## `spark-e4-r2-eddcfb4.json`
+
+Branch `exp/e4-r2`, commit `eddcfb4`, all 13 programs, 11 rounds, without `--all`.
+
+- **Switches, not recorded in the file:** `LEAN_NATIVE_DATAFLOW_WORKERS=10`, `LEAN_NATIVE_CACHE_DISABLE=1`.
+- **Result:** 0 of 44 pass, 13 fail, 31 not measured. All answer checks agree with naive C.
+- **No program was made parallel:** the build receipts give `recognition` as the reason for all 13. These are the times of ordinary sequential code.
+- **Not ready to merge:** `lean-native lint` fails with 3 findings.
+
+## Judging a file again
+
+`LEAN_NATIVE_DIR=<checkout that has the commit> python3 runner/accept.py judge results/acceptance/prototypes/<file>.json`
