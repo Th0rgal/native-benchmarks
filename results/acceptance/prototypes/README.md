@@ -204,6 +204,19 @@ Branch `exp/e8-r2`, commit `7f56f0a`, all 13 programs, 11 rounds, without `--all
 - **Answers:** all agree with naive C on both machines.
 - **Not ready to merge:** `lean-native lint` fails.
 
+## `spark-int-7-f2817d0.json`, `x86-int-7-f2817d0.json`
+
+Branch `exp/int-7`, commit `f2817d0`, all 13 programs, 11 rounds, without `--all`. One compiler with the proved kernels of `int-6` and the rules of the `e7` and `e8` line. It adds no C.
+
+- **Build:** `lake build lean-native +LeanNative.Roadmap.Loop.WrapUser +LeanNative.Roadmap.Loop.WrapUserMatmul +LeanNative.Rewrite.Rules`.
+- **Switches, not recorded in the file:** `LEAN_NATIVE_E2=1`, `LEAN_NATIVE_RULES=1`, `LEAN_NATIVE_MARCH=native`, `LEAN_NATIVE_CACHE_DISABLE=1`.
+- **Result on the DGX Spark:** 9 of 44 pass (`walsh_hadamard`, `chacha20` and `histogram` small and large on one core, `life`, `lower_bound` and `nqueens` small), 13 fail, 3 undecided (`pipeline` small and large, `lower_bound` large, each on one core), 19 not measured.
+- **Result on lean.ci:** 14 of 39 pass (`divisor_sum`, `walsh_hadamard`, `life`, `histogram`, `lower_bound`, `nqueens` and `expr_trees` small and large on one core), 9 fail, 1 undecided (`max_subarray` small), 15 not measured. `divisor_sum`, `walsh_hadamard`, `histogram` and `nqueens` on 8 cores have no valid measurement and are among those.
+- **The lean.ci file was resumed once,** with `--resume` and the same binaries. The first run had 12 passes, 8 fails and 19 not measured, because the benchmark rejected four measurements and did not complete four others (load on the host). The second added the missing ones where it could. It also measured `divisor_sum` small again, because its check now rejected the first measurement (126.9%, now 129.9%, a pass both times). The other 19 cells of the first run are unchanged.
+- **Route of each program, from the compiler's messages:** proved kernels for `divisor_sum`, `walsh_hadamard`, `max_subarray`, `chacha20`, `matmul`, `life`, `histogram`, `lower_bound`, `nqueens`, and `crc32c` on x86; rules for `pipeline`, `expr_trees`, and `crc32c` on ARM; nothing for `compaction`.
+- **Answers:** all agree with naive C on both machines.
+- **Not ready to merge:** `lean-native lint` fails.
+
 ## Not measured
 
 - `exp/e1` (`d9a1896`) and `exp/e3-final` (`916a179`): they rely on handwritten C, which this project does not allow (C templates, and `runtime/lean_native_e3_rt.c`).
@@ -211,6 +224,7 @@ Branch `exp/e8-r2`, commit `7f56f0a`, all 13 programs, 11 rounds, without `--all
 - `exp/e4-r4` (`47831dc`): its recogniser, `parTerm?` in `Driver/ParRecognise.lean`, accepts only a sum of squares over a range that starts at 0. None of the 13 programs is one. The same function explains the result of `e4-r2` and `e4-r3`. This version also needs an x86-64 host.
 - `exp/e4-r5` (`8af563d`): built on x86-64, not measured. With this suite's `--lto=thin` it refuses all 13 programs (`--dataflow-workers requires --lto=off`). With `--lto=off` all 13 build, but each one sequentially, with the reason `recognition`.
 - `exp/int-6` on the DGX Spark: the run stopped after 9 cases, because this checkout got a new commit while it ran. The part is not published; `int-7` contains the branch.
+- `exp/e9-1` (`958feb8`): part of `int-7`. `exp/a1-2` (`5bdf110`): threads, no change for these programs expected.
 - `exp/int-5` (`c580a7f`): part of `int-6`. `exp/a1-1` (`112d4cb`): audit cleanups.
 - `exp/int-4` (`db7ac82`): does not build. `LeanNative/Proofs/Par/LL/Calc.lean:98:46` has an unsolved goal, so `WrapUser` is missing.
 - `exp/c1` (`4194cca`), `exp/u1-3` (`d97d96e`): proof work. `exp/e4-r6` (`d1c486e`): its recogniser still accepts only a sum of squares.
