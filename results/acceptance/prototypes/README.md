@@ -255,6 +255,18 @@ Branch `exp/int-10`, commit `21778ea`, **only `max_subarray` and `crc32c`** on l
 - **`crc32c`:** its binary is identical to the one of `int-9`.
 - **Answers:** all 13 programs agree with naive C.
 
+## `spark-int-11-05fcaf8.json`, `spark-int-11-05fcaf8-rest.json`, `x86-int-11-05fcaf8.json`, `x86-int-11-05fcaf8-all.json`
+
+Branch `exp/int-11`, commit `05fcaf8`, all 13 programs, 11 rounds. `int-10` plus a proved kernel for filters (`compaction`), sums over packed words (`pipeline`), and a check that refuses programs which install compiler passes. The compiler uses no added C. Two small C files in `experiments/e9/divisor` belong to a measurement.
+
+- **Wrong answers on the DGX Spark:** `compaction` is wrong for all tested sizes from 16 elements. The cause is a bug in LLVM's translation of `llvm.experimental.vector.compress` for ARM processors with SVE, see the comment "Wrong answers on ARM" on the pull request. All other programs agree with naive C there, and all 13 do on lean.ci.
+- **Build:** as for `int-9`, plus `+LeanNative.Roadmap.Loop.WrapCompact`.
+- **Switches, not recorded in the files:** `LEAN_NATIVE_E2=1`, `LEAN_NATIVE_RULES=1`, `LEAN_NATIVE_MARCH=native`, `LEAN_NATIVE_CACHE_DISABLE=1`.
+- **Result on the DGX Spark, in two files:** the benchmark stops at a wrong answer, so the first run ended at `compaction`. The `-rest` file has the four programs after it, from a second run. Together 12 cases pass: `walsh_hadamard`, `chacha20`, `histogram`, `lower_bound` and `expr_trees` small and large on one core, `life` and `nqueens` small. 11 fail and 21 have no result, among them all of `compaction`.
+- **Result on lean.ci:** 18 of 39 pass (`divisor_sum`, `walsh_hadamard`, `pipeline`, `life`, `histogram`, `lower_bound`, `nqueens` and `expr_trees` small and large on one core, `max_subarray` small, `compaction` large on one core), 7 fail, 1 undecided (`compaction` small), 13 not measured. Six of those are 8-core cases without a valid measurement.
+- **`x86-int-11-05fcaf8-all.json`** is a separate run of `chacha20`, `matmul` and `crc32c` with `--all`, for the large cases that the normal run skips. On one core `chacha20` (99.9%, 99.6 to 101.3) and `crc32c` (121.4%) pass, `matmul` fails (90.5%). These do not count in the 18.
+- **Not ready to merge:** `lean-native lint` fails, and the wrong answers above.
+
 ## Not measured
 
 - `exp/e1` (`d9a1896`) and `exp/e3-final` (`916a179`): they rely on handwritten C, which this project does not allow (C templates, and `runtime/lean_native_e3_rt.c`).
