@@ -246,11 +246,12 @@ Branch `exp/int-9`, commit `fe043fc`, all 13 programs, 11 rounds, without `--all
 - **Answers:** all agree with naive C on both machines.
 - **Not ready to merge:** `lean-native lint` fails.
 
-## `x86-int-10-21778ea.json`
+## `spark-int-10-21778ea.json`, `x86-int-10-21778ea.json`
 
-Branch `exp/int-10`, commit `21778ea`, **only `max_subarray` and `crc32c`**, 11 rounds, with `--all`. `int-9` plus a change of the `max_subarray` kernel. Build and switches as for `int-9`. The branch has moved to `ee0c7df` since, which changes how the driver asks for the features of the processor.
+Branch `exp/int-10`, commit `21778ea`, **only `max_subarray` and `crc32c`** on lean.ci with `--all`, **only `max_subarray`** on the DGX Spark without it, 11 rounds. `int-9` plus a change of the `max_subarray` kernel. Build and switches as for `int-9`. The branch has moved to `ee0c7df` since, which changes how the driver asks for the features of the processor.
 
 - **Result on lean.ci:** 2 cases pass (`max_subarray` small with 119.7%, `crc32c` large on one core with 125.2%), 1 fails (`max_subarray` large on one core, 77.1%), 1 is undecided (`crc32c` small, 93.5%). Both 8-core cases have no valid measurement. The script counts the other 33 cases as missing, because the other programs were left out on purpose.
+- **Result on the DGX Spark:** `max_subarray` small on one core fails with 48.6% (47.6 to 49.5), after 44.2% with `int-9`. Its larger cases were skipped.
 - **`crc32c`:** its binary is identical to the one of `int-9`.
 - **Answers:** all 13 programs agree with naive C.
 
