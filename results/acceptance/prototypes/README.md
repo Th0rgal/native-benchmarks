@@ -50,6 +50,35 @@ Branch `exp/e4-r2`, commit `eddcfb4`, all 13 programs, 11 rounds, without `--all
 - **No program was made parallel:** the build receipts give `recognition` as the reason for all 13. These are the times of ordinary sequential code.
 - **Not ready to merge:** `lean-native lint` fails with 3 findings.
 
+## `spark-e2-r6-504f8fa.json`
+
+Branch `exp/e2-r6`, commit `504f8fa`, all 13 programs, 11 rounds, without `--all`. It contains `exp/e2-r5`, which was not measured separately.
+
+- **Switches, not recorded in the file:** `LEAN_NATIVE_E2=1` (also adds `-march=native`), `LEAN_NATIVE_CACHE_DISABLE=1`.
+- **Result:** 4 of 44 pass (`walsh_hadamard` small and large on one core, `chacha20` small, `life` small), 13 fail, 2 undecided, 25 not measured. All answer checks agree with naive C.
+- **Rewritten, judging by the times:** `walsh_hadamard`, `chacha20`, `life`, `nqueens`, `max_subarray`. The other eight run at the speed of `main`.
+- **`chacha20` large on one core is undecided** because its interval is wide (55 to 102%).
+- **Not proved:** its authors say that the `life` and `max_subarray` loops are only tested.
+- **Not ready to merge:** `lean-native lint` fails with 5 findings.
+
+## `spark-e7-r2-64ceb10.json`
+
+Branch `exp/e7-r2`, commit `64ceb10`, all 13 programs, 11 rounds, without `--all`.
+
+- **The handwritten C header of `e7-r1` is gone**, and all 13 programs build. I read the changes to the compiler driver and found no other added C.
+- **Switches, not recorded in the file:** `LEAN_NATIVE_RULES=1`, `LEAN_NATIVE_MARCH=native`, `LEAN_NATIVE_CACHE_DISABLE=1`. The rules still add `-DNDEBUG` and two clang options that affect branches.
+- **Result:** 2 of 44 pass (`divisor_sum` small and large on one core), 13 fail, 29 not measured. All answer checks agree with naive C. I did not test whether the two wrong answers that the lean-native developers found in `e7-r1` are fixed.
+- **Not ready to merge:** `lean-native lint` fails.
+
+## `spark-e4-r3-004bdee.json`
+
+Branch `exp/e4-r3`, commit `004bdee`, all 13 programs, 11 rounds, without `--all`.
+
+- **Switches, not recorded in the file:** `LEAN_NATIVE_DATAFLOW_WORKERS=10`, `LEAN_NATIVE_CACHE_DISABLE=1`.
+- **Result:** 0 of 44 pass, 13 fail, 31 not measured. All answer checks agree with naive C.
+- **No program was made parallel:** the build receipts give `recognition` as the reason for all 13.
+- **Not ready to merge:** `lean-native lint` fails with 1 finding (the stated size of `Main.lean`).
+
 ## Judging a file again
 
 `LEAN_NATIVE_DIR=<checkout that has the commit> python3 runner/accept.py judge results/acceptance/prototypes/<file>.json`
