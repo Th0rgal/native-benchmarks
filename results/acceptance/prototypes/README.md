@@ -151,12 +151,36 @@ One lean.ci virtual machine (Ryzen 9 9950X3D, 16 virtual CPUs) on 24 December 20
 - **Kernel-checked theorems about the user's own function:** `walsh_hadamard` and `nqueens` in `int-1`, also `matmul` in `e3-r5` and `int-3`, none in `e2-r9`. In `e7-r2b` the kernel checks that each replaced function equals the original.
 - **Check of the files:** the verdicts were computed a second time from the raw samples with a separate script, with the same result. The expert C binaries are identical in all five files.
 
+## `spark-e8-ca876ec.json`, `x86-e8-ca876ec.json`
+
+Branch `exp/e8`, commit `ca876ec`, all 13 programs, 11 rounds, without `--all`. It continues `e7-r2b` with a rule for trees and adds no C.
+
+- **Build and switches:** `lake build lean-native +LeanNative.Rewrite.Rules`; `LEAN_NATIVE_RULES=1`, `LEAN_NATIVE_MARCH=native`, `LEAN_NATIVE_CACHE_DISABLE=1`.
+- **Result on the DGX Spark:** 2 of 44 pass (`divisor_sum` small and large on one core), 13 fail, 3 undecided (`pipeline` small and large on one core, `lower_bound` small), 26 not measured.
+- **Result on lean.ci:** 4 of 39 pass (`lower_bound` and `expr_trees` small and large on one core), 11 fail, 24 not measured. `lower_bound` and `expr_trees` on 8 cores have no complete measurement and are among those.
+- **`expr_trees` is new.** The compiler merges the eight passes and changes trees with a single owner in place, which is also what expert C does. 176% (small) and 200% (large) of expert C on lean.ci, 79% (small) on the Spark. I have not looked into why it is faster than expert C on x86.
+- **Answers:** all agree with naive C on both machines. In the build, the kernel checks that each replaced function equals the original. The in-place change happens after that and is not part of the check.
+- **Not ready to merge:** `lean-native lint` fails.
+
+## `spark-e7-r3-cf95811.json`, `x86-e7-r3-cf95811.json`
+
+Branch `exp/e7-r3`, commit `cf95811`, all 13 programs, 11 rounds, without `--all`. It continues `e7-r2b` with rules for `matmul` and `crc32c` and adds no C.
+
+- **Build and switches:** as for `e8`.
+- **Result on the DGX Spark:** 2 of 44 pass (`divisor_sum` small and large on one core), 13 fail, 3 undecided (as for `e8`), 26 not measured.
+- **Result on lean.ci:** 2 of 39 pass (`lower_bound` small and large on one core), 10 fail, 2 undecided (`pipeline` small and large on one core), 25 not measured. `max_subarray` small is among those: it was 82%, but the benchmark rejected the measurement because the machine was up to 10% slower at that time. `pipeline` and `lower_bound` on 8 cores have no complete measurement.
+- **`matmul` and `crc32c`, small:** 58% and 24% of expert C on lean.ci, 13% and 12% on the Spark. The kernels of `int-3` are faster, except `crc32c` on the Spark (0.2%), where that kernel does not run.
+- **Answers:** all agree with naive C on both machines. In the build, the kernel checks that each replaced function equals the original.
+- **Not ready to merge:** `lean-native lint` fails.
+
 ## Not measured
 
 - `exp/e1` (`d9a1896`) and `exp/e3-final` (`916a179`): they rely on handwritten C, which this project does not allow (C templates, and `runtime/lean_native_e3_rt.c`).
 - `exp/e2-r5`, `exp/e2-r7`, `exp/e2-r8`, `exp/e3-r4`, `exp/k1-r4` and `exp/k1-r5`: their compiler changes are part of a branch measured above.
 - `exp/e4-r4` (`47831dc`): its recogniser, `parTerm?` in `Driver/ParRecognise.lean`, accepts only a sum of squares over a range that starts at 0. None of the 13 programs is one. The same function explains the result of `e4-r2` and `e4-r3`. This version also needs an x86-64 host.
 - `exp/e4-r5` (`8af563d`): built on x86-64, not measured. With this suite's `--lto=thin` it refuses all 13 programs (`--dataflow-workers requires --lto=off`). With `--lto=off` all 13 build, but each one sequentially, with the reason `recognition`.
+- `exp/int-4` (`db7ac82`): does not build. `LeanNative/Proofs/Par/LL/Calc.lean:98:46` has an unsolved goal, so `WrapUser` is missing.
+- `exp/c1` (`4194cca`), `exp/u1-3` (`d97d96e`): proof work. `exp/e4-r6` (`d1c486e`): its recogniser still accepts only a sum of squares.
 - `exp/e2-r9` on the DGX Spark: its rewrites are part of `int-3`.
 
 ## Judging a file again
