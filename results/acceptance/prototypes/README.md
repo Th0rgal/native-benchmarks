@@ -232,6 +232,28 @@ Branch `exp/int-8`, commit `bdf7954`, all 13 programs, 11 rounds, without `--all
 
 **Separate test of the threads, not an acceptance result.** On lean.ci, with `--lto=off --dataflow-workers=8` in a changed copy of the suite: `max_subarray` reached 56.5% of expert C on 8 cores (42.5 to 63.8), `histogram` had no valid measurement, and `divisor_sum` had 18% in a measurement that the benchmark later rejected. All answers were correct. The file is not published here, because the acceptance script does not accept a changed suite.
 
+## `spark-int-9-fe043fc.json`, `x86-int-9-fe043fc.json`
+
+Branch `exp/int-9`, commit `fe043fc`, all 13 programs, 11 rounds, without `--all`, each file from one run. `int-8` plus a proved tree walk that checks and rewrites in one pass, a proved `crc32c` kernel for long inputs on x86, and the fix for the header of copied trees. It adds no C.
+
+- **Build:** as for `int-8`, plus `+LeanNative.Roadmap.Loop.TreeOnce`.
+- **Switches, not recorded in the file:** `LEAN_NATIVE_E2=1`, `LEAN_NATIVE_RULES=1`, `LEAN_NATIVE_MARCH=native`, `LEAN_NATIVE_CACHE_DISABLE=1`.
+- **Result on the DGX Spark:** 11 of 44 pass (`walsh_hadamard`, `chacha20`, `lower_bound` and `expr_trees` small and large on one core, `life`, `histogram` and `nqueens` small), 13 fail, 4 undecided (`pipeline` small and large, `life` and `histogram` large on one core), 16 not measured.
+- **Result on lean.ci:** 13 of 39 pass (`divisor_sum`, `walsh_hadamard`, `life`, `lower_bound`, `nqueens` and `expr_trees` small and large on one core, `histogram` large on one core), 6 fail, 4 undecided (`max_subarray` and `histogram` small, `pipeline` small and large), 16 not measured. Seven of those are 8-core cases without a valid measurement, because the check for load on the host rejected too many rounds.
+- **`crc32c` for long inputs** is not measured in the lean.ci file: the small case failed (93.2%), so the larger ones were skipped. See `int-10`.
+- **Threads are not used here,** for the same reason as in `int-8`.
+- **Known gap:** the fix for user-installed compiler passes (`exp/a1-4`) is not in this commit.
+- **Answers:** all agree with naive C on both machines.
+- **Not ready to merge:** `lean-native lint` fails.
+
+## `x86-int-10-21778ea.json`
+
+Branch `exp/int-10`, commit `21778ea`, **only `max_subarray` and `crc32c`**, 11 rounds, with `--all`. `int-9` plus a change of the `max_subarray` kernel. Build and switches as for `int-9`. The branch has moved to `ee0c7df` since, which changes how the driver asks for the features of the processor.
+
+- **Result on lean.ci:** 2 cases pass (`max_subarray` small with 119.7%, `crc32c` large on one core with 125.2%), 1 fails (`max_subarray` large on one core, 77.1%), 1 is undecided (`crc32c` small, 93.5%). Both 8-core cases have no valid measurement. The script counts the other 33 cases as missing, because the other programs were left out on purpose.
+- **`crc32c`:** its binary is identical to the one of `int-9`.
+- **Answers:** all 13 programs agree with naive C.
+
 ## Not measured
 
 - `exp/e1` (`d9a1896`) and `exp/e3-final` (`916a179`): they rely on handwritten C, which this project does not allow (C templates, and `runtime/lean_native_e3_rt.c`).

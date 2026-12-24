@@ -1,0 +1,839 @@
+{
+ "schema": "native-benchmarks.v2",
+ "date": "2026-12-24T19:06:13Z",
+ "rounds": 11,
+ "host": {
+  "machine": "lean.ci virtual machine",
+  "core": "Zen 5",
+  "cpu": "AMD Ryzen 9 9950X3D 16-Core Processor",
+  "vcpus": 16,
+  "kernel": "7.3.7"
+ },
+ "planned": [
+  "max_subarray/small-1core",
+  "max_subarray/large-1core",
+  "max_subarray/large-8core",
+  "crc32c/small-1core",
+  "crc32c/large-1core",
+  "crc32c/large-8core"
+ ],
+ "suite": "c2ebcef342f1b3129c98c69a34159249c7919337",
+ "versions": {
+  "clang": "clang version 23.1.5 (https://github.com/llvm/llvm-project 392dfff97d29b59d77e5cac6d4b6ef2585fe7117)",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "zig": "0.17.1",
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "lean-native": "21778eae3fa7a87ea1e416259139d514008e2188",
+  "python": "3.14.4"
+ },
+ "target_cpu": "default",
+ "binaries": {
+  "divisor_sum/c_naive": "6d17fe158dcd2d013d2861ed8e16a83ccaf4ecf8172dea330903e9ec6dd9ddbf",
+  "divisor_sum/c_expert": "583495089eff44c4dc946740cf2e4ea2193b68f5d7e6a7a121798b73171f9611",
+  "divisor_sum/lean_native": "0c60969a0db4853281116489df4d669339e9b938184b45409f42a591340cb71f",
+  "walsh_hadamard/c_naive": "f636b75a63901f9953428bb5d25f0d5d422e990216c855b0fdd7a16e0104132d",
+  "walsh_hadamard/c_expert": "d928142d605b4fb0dd66067e2773a07b454c199741da5d47258a470fd038f99d",
+  "walsh_hadamard/lean_native": "989bd2bd1b8754bd6e5975582c4ebf9f460d471ef719b35eb00de730e411fd10",
+  "max_subarray/c_naive": "793c918d441132bafebdc609639ab57cee62286d6f1a04d5b17a008e4b401d1d",
+  "max_subarray/c_expert": "85511048e52cf4ceb4baeb9b7b24ae9bae11e8b5dce314dcc9216ba706eb35f4",
+  "max_subarray/lean_native": "c89e6ae35cc14908e6a4237227684747804d35468c5f70080b3bbc264435835e",
+  "pipeline/c_naive": "45f66579c6c943590eb889c673d3e5ef4b36cdc3a7e77164db5f44123ed7f0a9",
+  "pipeline/c_expert": "d52c821a65eaa6f3fe34f755e46a7e62d89f7f935eb817cb659068be4f9e3ec4",
+  "pipeline/lean_native": "7c14c9f70186c858ee65b0ea38440c93833d9435a0a8c9e917d66d3a3db078de",
+  "chacha20/c_naive": "60637ff04eb6c8fab7305a3201713c0f48fb9c7518382d07958dd3fc8f50ca68",
+  "chacha20/c_expert": "e45a0c695de3c5957029f1fe81f9b3d9583f31ef39722929e9ebf8fcfc6caa37",
+  "chacha20/lean_native": "87e9ab17b22bf4248a03957656a263aa8befc0fe651a0c453df538d104ae1f7f",
+  "matmul/c_naive": "7a52239a2614caf1166461d54c333214327b5e4de8f05a2ee105c27016a08cd0",
+  "matmul/c_expert": "cae087461d513e63b988fb502f69f88ebf427b9af0af21a9ea2cf26db103bc4f",
+  "matmul/lean_native": "317aa2fd07cf8e8b22084bd252f4501fa5f237c3b977180a8d038ab4d0ec81cc",
+  "life/c_naive": "14239461baac8873e4c16fe13d2deca1a4beeaf5c94d5ff3b99573c4de699361",
+  "life/c_expert": "15ada1a404ec1df94ecb5af35c4221562ff96e209a56fb8925f565b895f608aa",
+  "life/lean_native": "d0562726a05b3708408302cd448e9b888efc8e786bb7b2496cecf4b311dfc9b6",
+  "histogram/c_naive": "151bee9516ebe1608a78efff095a3880c75194b2e26f7556ea143001c5c59fa6",
+  "histogram/c_expert": "e6667be351353e2491afa583db18161b4b56678a86b66acc81d3d7ba64ce6a10",
+  "histogram/lean_native": "eb6f59ef140345c8017ed3b6efbc2bdc7dcb05370e7d36c43b16d43fc4b3a9c1",
+  "compaction/c_naive": "cb340ad22898e9980950af83bb6bdc1722756c9126b1c17ae912afa1655325ad",
+  "compaction/c_expert": "49ab2f6c99bc4424bc99ae996184e46617f87b8863199b486990e19aee1cf9e6",
+  "compaction/lean_native": "e0c7f2fa6f3929126af48684f31172ddfc083322ed923031e35b38a1b86ce73b",
+  "lower_bound/c_naive": "9d07980059d6707a3158c0351535315c7a68c2a86f5227019b5aebe191f223b7",
+  "lower_bound/c_expert": "b66a37392379fca1d119041f05ccddf6cf0adad8cf8519835e99534d8a96c27a",
+  "lower_bound/lean_native": "021943324bc0dfe56ec336e55e83529b47e92f475bdb3566cf3a9f31d721054e",
+  "crc32c/c_naive": "87e723f7b179be0bab748fe566f8793637b6eb69b604dc7994c3c704051588bc",
+  "crc32c/c_expert": "b3044c224eff96a9101bf85493163806ab7e12733f8aad2d1fbd955a93bd17d1",
+  "crc32c/lean_native": "8e34452cb315dfcac979baebb3353bd00e8e51f37bbe5c9f1c9330ba43bec43f",
+  "nqueens/c_naive": "be42ebc562de0bb513251a0faca76a414b5123bcf111684048d4821fab68754e",
+  "nqueens/c_expert": "640b7bef0d1a1c3c3960f25d04042a5a725628d41a73a5176b10d733eaadf95f",
+  "nqueens/lean_native": "a76e70a266c8943cf8b6dcaade415a14cca82daadacdda1ca0af467c3827ea7e",
+  "expr_trees/c_naive": "37c8503cc10e3fe07896cf68b622f7f56f82678e52033d44c07d2e2a728ea64d",
+  "expr_trees/c_expert": "4dbe08318a50f0a4d51a7939e830e691ed5ef2d95b4d738b4683f5d6511290ed",
+  "expr_trees/lean_native": "cad8ea16e4fe65f3e4d5e42c751a409a43eb566726c0192ba3cb77bfe1693aa3"
+ },
+ "failed": {},
+ "rattle_files": {
+  "build/rattle": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "bazel-bin/library/core/core.rti": "92d491b809f5edd1659909b0862469c425d34cd38e239e80346180b1e60fb72f",
+  "bazel-bin/library/os/os.rti": "50ae54aba8a810ade5125b4b85cd0ac09496671e5d79880443ea09d1f66bd8df",
+  "bazel-bin/library/access/access.rti": "1584ca1c6de7de1bccef0cd4bfd41cda4051c36f8ea0ebb06565c4a0717cd6fb",
+  "bazel-bin/library/heap/heap.rti": "b76e0a3f2737b2da54e5cb2a00e4273663532aa46b627bc363b20930ab7e688e",
+  "bazel-bin/library/global/global.rti": "a5251724ccdd1a58098d25a646e088dbe7c414be1c87106e2b4edc10ae83404c",
+  "bazel-bin/library/alloc/alloc.rti": "122208a6946567c6c336074bb0f53074a051e9141d88cbbf887ab2505fb882be",
+  "bazel-bin/library/std/std.rti": "dfafd1846edf5a681edb5b5b4666ed3dd6dc5cb6e3bacf9b1bbd2df2f352d246"
+ },
+ "commands": {
+  "divisor_sum/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/divisor_sum/naive.c -o ./build/divisor_sum.c_naive"
+  ],
+  "divisor_sum/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/divisor_sum/expert_x86.c -o ./build/divisor_sum.c_expert"
+  ],
+  "divisor_sum/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/divisor_sum.lean -o ./build/divisor_sum.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/divisor_sum.receipt.json"
+  ],
+  "walsh_hadamard/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/walsh_hadamard/naive.c -o ./build/walsh_hadamard.c_naive"
+  ],
+  "walsh_hadamard/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/walsh_hadamard/expert.c -o ./build/walsh_hadamard.c_expert"
+  ],
+  "walsh_hadamard/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/walsh_hadamard.lean -o ./build/walsh_hadamard.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/walsh_hadamard.receipt.json"
+  ],
+  "max_subarray/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/max_subarray/naive.c -o ./build/max_subarray.c_naive"
+  ],
+  "max_subarray/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/max_subarray/expert_x86.c -o ./build/max_subarray.c_expert"
+  ],
+  "max_subarray/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/max_subarray.lean -o ./build/max_subarray.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/max_subarray.receipt.json"
+  ],
+  "pipeline/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/pipeline/naive.c -o ./build/pipeline.c_naive"
+  ],
+  "pipeline/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/pipeline/expert.c -o ./build/pipeline.c_expert"
+  ],
+  "pipeline/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/pipeline.lean -o ./build/pipeline.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/pipeline.receipt.json"
+  ],
+  "chacha20/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/chacha20/naive.c -o ./build/chacha20.c_naive"
+  ],
+  "chacha20/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/chacha20/expert_x86.c -o ./build/chacha20.c_expert"
+  ],
+  "chacha20/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/chacha20.lean -o ./build/chacha20.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/chacha20.receipt.json"
+  ],
+  "matmul/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/matmul/naive.c -o ./build/matmul.c_naive"
+  ],
+  "matmul/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/matmul/expert_x86.c -o ./build/matmul.c_expert"
+  ],
+  "matmul/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/matmul.lean -o ./build/matmul.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/matmul.receipt.json"
+  ],
+  "life/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/life/naive.c -o ./build/life.c_naive"
+  ],
+  "life/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/life/expert.c -o ./build/life.c_expert"
+  ],
+  "life/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/life.lean -o ./build/life.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/life.receipt.json"
+  ],
+  "histogram/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/histogram/naive.c -o ./build/histogram.c_naive"
+  ],
+  "histogram/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/histogram/expert.c -o ./build/histogram.c_expert"
+  ],
+  "histogram/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/histogram.lean -o ./build/histogram.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/histogram.receipt.json"
+  ],
+  "compaction/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/compaction/naive.c -o ./build/compaction.c_naive"
+  ],
+  "compaction/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/compaction/expert_x86.c -o ./build/compaction.c_expert"
+  ],
+  "compaction/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/compaction.lean -o ./build/compaction.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/compaction.receipt.json"
+  ],
+  "lower_bound/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/lower_bound/naive.c -o ./build/lower_bound.c_naive"
+  ],
+  "lower_bound/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/lower_bound/expert.c -o ./build/lower_bound.c_expert"
+  ],
+  "lower_bound/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/lower_bound.lean -o ./build/lower_bound.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/lower_bound.receipt.json"
+  ],
+  "crc32c/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/crc32c/naive.c -o ./build/crc32c.c_naive"
+  ],
+  "crc32c/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/crc32c/expert_x86.c -o ./build/crc32c.c_expert"
+  ],
+  "crc32c/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/crc32c.lean -o ./build/crc32c.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/crc32c.receipt.json"
+  ],
+  "nqueens/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/nqueens/naive.c -o ./build/nqueens.c_naive"
+  ],
+  "nqueens/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/nqueens/expert.c -o ./build/nqueens.c_expert"
+  ],
+  "nqueens/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/nqueens.lean -o ./build/nqueens.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/nqueens.receipt.json"
+  ],
+  "expr_trees/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/expr_trees/naive.c -o ./build/expr_trees.c_naive"
+  ],
+  "expr_trees/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/expr_trees/expert.c -o ./build/expr_trees.c_expert"
+  ],
+  "expr_trees/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/expr_trees.lean -o ./build/expr_trees.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/expr_trees.receipt.json"
+  ]
+ },
+ "cells": [
+  {
+   "program": "max_subarray",
+   "cell": "small-1core",
+   "n": 2000,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0059,
+   "digest": "2095994955082214646",
+   "dropped": [],
+   "load1": [
+    1.27,
+    1.27,
+    1.27,
+    1.27,
+    1.27,
+    1.27,
+    1.27,
+    1.27,
+    1.27,
+    1.27,
+    1.27
+   ],
+   "probe_max_ns": 213992,
+   "results": {
+    "c_expert": {
+     "median_ns": 217.71428571428572,
+     "samples_ns": [
+      217.57142857142858,
+      214.71428571428572,
+      217.42857142857142,
+      220.42857142857142,
+      217.57142857142858,
+      229.14285714285714,
+      214.71428571428572,
+      230.57142857142858,
+      224.71428571428572,
+      226.14285714285714,
+      217.71428571428572
+     ]
+    },
+    "lean_native": {
+     "median_ns": 184.28571428571428,
+     "samples_ns": [
+      183.28571428571428,
+      181.85714285714286,
+      181.71428571428572,
+      183.42857142857142,
+      180.42857142857142,
+      184.71428571428572,
+      184.85714285714286,
+      184.28571428571428,
+      200.28571428571428,
+      184.42857142857142,
+      186.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "max_subarray",
+   "cell": "large-1core",
+   "n": 16777216,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0045,
+   "digest": "3951350637593082102",
+   "dropped": [],
+   "load1": [
+    1.27,
+    1.27,
+    1.27,
+    1.27,
+    1.27,
+    1.27,
+    1.27,
+    1.27,
+    1.27,
+    1.27,
+    1.24
+   ],
+   "probe_max_ns": 217589,
+   "results": {
+    "c_expert": {
+     "median_ns": 3046617.0,
+     "samples_ns": [
+      3076724.0,
+      3040621.0,
+      3020448.0,
+      3046617.0,
+      3027401.0,
+      3077349.5,
+      3069781.0,
+      3013665.0,
+      3022867.5,
+      3070171.5,
+      3098349.5
+     ]
+    },
+    "lean_native": {
+     "median_ns": 3936228.0,
+     "samples_ns": [
+      4020897.5,
+      3902144.5,
+      3962717.5,
+      3729835.0,
+      4015066.0,
+      4033215.5,
+      3831842.0,
+      3907669.0,
+      4146748.0,
+      3936228.0,
+      3931749.5
+     ]
+    }
+   }
+  },
+  {
+   "program": "crc32c",
+   "cell": "small-1core",
+   "n": 16384,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0131,
+   "digest": "10112033081417591765",
+   "dropped": [],
+   "load1": [
+    1.77,
+    1.77,
+    1.77,
+    1.77,
+    1.77,
+    1.77,
+    1.77,
+    1.77,
+    1.77,
+    1.77,
+    1.77
+   ],
+   "probe_max_ns": 220123,
+   "results": {
+    "c_expert": {
+     "median_ns": 207.28571428571428,
+     "samples_ns": [
+      204.71428571428572,
+      208.57142857142858,
+      209.0,
+      212.14285714285714,
+      204.57142857142858,
+      207.57142857142858,
+      207.28571428571428,
+      206.14285714285714,
+      207.57142857142858,
+      206.28571428571428,
+      203.28571428571428
+     ]
+    },
+    "lean_native": {
+     "median_ns": 220.42857142857142,
+     "samples_ns": [
+      220.42857142857142,
+      219.0,
+      232.14285714285714,
+      204.42857142857142,
+      236.14285714285714,
+      217.85714285714286,
+      231.71428571428572,
+      220.57142857142858,
+      220.28571428571428,
+      233.28571428571428,
+      203.28571428571428
+     ]
+    }
+   }
+  },
+  {
+   "program": "crc32c",
+   "cell": "large-1core",
+   "n": 67108864,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0062,
+   "digest": "8276737242995721217",
+   "dropped": [],
+   "load1": [
+    1.7,
+    1.7,
+    1.7,
+    1.7,
+    1.65,
+    1.65,
+    1.65,
+    1.65,
+    1.6,
+    1.6,
+    1.6
+   ],
+   "probe_max_ns": 217278,
+   "results": {
+    "c_expert": {
+     "median_ns": 1986956.5,
+     "samples_ns": [
+      1992692.5,
+      1805566.5,
+      1986956.5,
+      1987487.5,
+      2037938.0,
+      1959560.5,
+      1971693.0,
+      1988795.0,
+      1797636.5,
+      2054449.0,
+      1986250.5
+     ]
+    },
+    "lean_native": {
+     "median_ns": 1641227.5,
+     "samples_ns": [
+      1689683.5,
+      1777598.5,
+      1650164.5,
+      1661345.0,
+      1576360.5,
+      1466584.5,
+      1446997.5,
+      1469465.0,
+      1680200.0,
+      1641227.5,
+      1451922.5
+     ]
+    }
+   }
+  },
+  {
+   "program": "crc32c",
+   "cell": "large-8core",
+   "n": 67108864,
+   "cpus": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "threads": 8,
+   "complete": false,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0708,
+   "digest": "12075135180010724997",
+   "dropped": [
+    "c_expert: the probe was 126% slow",
+    "c_expert: the probe was 116% slow",
+    "c_expert: the probe was 125% slow",
+    "c_expert: the probe was 122% slow",
+    "lean_native: the probe was 120% slow",
+    "lean_native: the probe was 121% slow",
+    "lean_native: the probe was 119% slow",
+    "lean_native: other work took 4% of the pinned cores",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 120% slow",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 120% slow",
+    "lean_native: the probe was 120% slow",
+    "c_expert: other work took 4% of the pinned cores",
+    "c_expert: the probe was 118% slow",
+    "lean_native: the probe was 121% slow",
+    "lean_native: the probe was 123% slow",
+    "lean_native: other work took 6% of the pinned cores",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 121% slow",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 116% slow",
+    "lean_native: the probe was 116% slow",
+    "lean_native: the probe was 121% slow",
+    "lean_native: the probe was 120% slow",
+    "lean_native: the probe was 121% slow",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 124% slow",
+    "lean_native: the probe was 122% slow",
+    "lean_native: the probe was 122% slow",
+    "lean_native: the probe was 122% slow",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 118% slow",
+    "lean_native: the probe was 121% slow",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 120% slow",
+    "lean_native: the probe was 116% slow",
+    "lean_native: the probe was 123% slow",
+    "lean_native: other work took 5% of the pinned cores",
+    "lean_native: other work took 5% of the pinned cores",
+    "c_expert: the probe was 127% slow",
+    "c_expert: other work took 5% of the pinned cores",
+    "c_expert: the probe was 68% slow",
+    "c_expert: the probe was 121% slow",
+    "c_expert: the probe was 72% slow",
+    "c_expert: other work took 10% of the pinned cores",
+    "lean_native: the probe was 121% slow",
+    "lean_native: the probe was 124% slow",
+    "lean_native: the probe was 120% slow",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 118% slow",
+    "lean_native: the probe was 122% slow",
+    "lean_native: the probe was 122% slow",
+    "lean_native: the probe was 126% slow",
+    "lean_native: the probe was 126% slow",
+    "c_expert: the probe was 122% slow",
+    "c_expert: the probe was 122% slow",
+    "c_expert: the probe was 37% slow",
+    "lean_native: the probe was 120% slow",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 118% slow",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 123% slow",
+    "lean_native: the probe was 120% slow",
+    "lean_native: the probe was 120% slow",
+    "c_expert: other work took 3% of the pinned cores",
+    "c_expert: the probe was 121% slow",
+    "c_expert: the probe was 121% slow",
+    "c_expert: the probe was 116% slow",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 121% slow",
+    "lean_native: the probe was 26% slow",
+    "lean_native: the probe was 123% slow",
+    "lean_native: other work took 3% of the pinned cores",
+    "lean_native: other work took 3% of the pinned cores",
+    "lean_native: other work took 2% of the pinned cores",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 119% slow",
+    "c_expert: the probe was 116% slow",
+    "lean_native: the probe was 121% slow",
+    "lean_native: the probe was 117% slow",
+    "lean_native: the probe was 122% slow",
+    "lean_native: the probe was 122% slow",
+    "lean_native: the probe was 126% slow",
+    "lean_native: the probe was 118% slow",
+    "lean_native: the probe was 127% slow",
+    "lean_native: the probe was 127% slow",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 124% slow",
+    "lean_native: the probe was 121% slow",
+    "lean_native: the probe was 123% slow",
+    "lean_native: the probe was 125% slow",
+    "lean_native: the probe was 125% slow",
+    "lean_native: the probe was 125% slow",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 119% slow",
+    "lean_native: other work took 2% of the pinned cores",
+    "lean_native: other work took 4% of the pinned cores",
+    "lean_native: the probe was 117% slow",
+    "lean_native: the probe was 123% slow",
+    "lean_native: the probe was 123% slow",
+    "lean_native: the probe was 123% slow",
+    "c_expert: other work took 9% of the pinned cores",
+    "c_expert: the probe was 117% slow",
+    "c_expert: the probe was 117% slow",
+    "c_expert: the probe was 16% slow",
+    "c_expert: the probe was 119% slow",
+    "c_expert: the probe was 117% slow",
+    "lean_native: the probe was 123% slow",
+    "lean_native: the probe was 121% slow",
+    "lean_native: the probe was 123% slow",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 118% slow",
+    "lean_native: the probe was 121% slow",
+    "lean_native: the probe was 123% slow",
+    "lean_native: the probe was 123% slow",
+    "c_expert: the probe was 122% slow",
+    "c_expert: the probe was 139% slow",
+    "c_expert: the probe was 143% slow",
+    "c_expert: the probe was 118% slow",
+    "lean_native: the probe was 122% slow",
+    "lean_native: the probe was 126% slow",
+    "lean_native: the probe was 120% slow",
+    "lean_native: the probe was 27% slow",
+    "lean_native: the probe was 17% slow",
+    "lean_native: the probe was 120% slow",
+    "lean_native: the probe was 123% slow",
+    "lean_native: other work took 5% of the pinned cores",
+    "lean_native: other work took 5% of the pinned cores",
+    "c_expert: other work took 8% of the pinned cores",
+    "lean_native: other work took 8% of the pinned cores",
+    "lean_native: the probe was 127% slow",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 123% slow",
+    "lean_native: the probe was 124% slow",
+    "lean_native: the probe was 127% slow",
+    "lean_native: the probe was 125% slow",
+    "lean_native: the probe was 128% slow",
+    "lean_native: the probe was 128% slow",
+    "lean_native: the probe was 127% slow",
+    "lean_native: the probe was 125% slow",
+    "lean_native: the probe was 125% slow",
+    "lean_native: the probe was 123% slow",
+    "lean_native: the probe was 132% slow",
+    "lean_native: the probe was 135% slow",
+    "lean_native: the probe was 134% slow",
+    "lean_native: the probe was 135% slow",
+    "lean_native: the probe was 135% slow",
+    "lean_native: the probe was 137% slow",
+    "lean_native: the probe was 139% slow",
+    "lean_native: the probe was 138% slow",
+    "lean_native: the probe was 133% slow",
+    "lean_native: the probe was 136% slow",
+    "lean_native: other work took 2% of the pinned cores",
+    "lean_native: other work took 3% of the pinned cores",
+    "lean_native: the probe was 136% slow",
+    "lean_native: the probe was 136% slow",
+    "c_expert: the probe was 135% slow",
+    "c_expert: other work took 4% of the pinned cores",
+    "c_expert: other work took 10% of the pinned cores",
+    "c_expert: the probe was 134% slow",
+    "c_expert: the probe was 11% slow",
+    "c_expert: the probe was 133% slow",
+    "c_expert: the probe was 136% slow",
+    "c_expert: the probe was 134% slow",
+    "c_expert: the probe was 134% slow",
+    "lean_native: the probe was 138% slow",
+    "lean_native: the probe was 136% slow",
+    "lean_native: the probe was 135% slow",
+    "lean_native: the probe was 134% slow",
+    "lean_native: the probe was 134% slow",
+    "lean_native: the probe was 136% slow",
+    "lean_native: the probe was 137% slow",
+    "lean_native: the probe was 134% slow",
+    "lean_native: the probe was 134% slow",
+    "c_expert: the probe was 134% slow",
+    "c_expert: the probe was 135% slow",
+    "c_expert: the probe was 137% slow",
+    "c_expert: the probe was 135% slow",
+    "c_expert: the probe was 12% slow",
+    "c_expert: the probe was 136% slow",
+    "c_expert: other work took 4% of the pinned cores",
+    "lean_native: the probe was 135% slow",
+    "lean_native: the probe was 136% slow",
+    "lean_native: the probe was 137% slow",
+    "lean_native: the probe was 61% slow",
+    "lean_native: the probe was 137% slow",
+    "lean_native: the probe was 134% slow",
+    "lean_native: the probe was 136% slow",
+    "lean_native: the probe was 135% slow",
+    "lean_native: the probe was 135% slow",
+    "c_expert: other work took 4% of the pinned cores",
+    "c_expert: the probe was 131% slow",
+    "c_expert: the probe was 16% slow",
+    "lean_native: the probe was 134% slow",
+    "lean_native: the probe was 131% slow",
+    "lean_native: other work took 9% of the pinned cores",
+    "lean_native: the probe was 14% slow",
+    "lean_native: the probe was 48% slow",
+    "lean_native: the probe was 124% slow",
+    "lean_native: the probe was 38% slow",
+    "lean_native: the probe was 136% slow",
+    "lean_native: the probe was 136% slow",
+    "lean_native: the probe was 136% slow",
+    "lean_native: the probe was 136% slow",
+    "lean_native: the probe was 137% slow",
+    "lean_native: the probe was 125% slow",
+    "lean_native: the probe was 127% slow",
+    "lean_native: the probe was 123% slow",
+    "lean_native: the probe was 123% slow",
+    "lean_native: the probe was 128% slow",
+    "lean_native: the probe was 128% slow",
+    "lean_native: the probe was 124% slow",
+    "lean_native: the probe was 123% slow",
+    "lean_native: the probe was 123% slow",
+    "lean_native: the probe was 125% slow",
+    "lean_native: the probe was 121% slow",
+    "lean_native: the probe was 122% slow",
+    "lean_native: the probe was 119% slow",
+    "lean_native: other work took 4% of the pinned cores",
+    "lean_native: other work took 4% of the pinned cores",
+    "c_expert: the probe was 126% slow",
+    "c_expert: the probe was 129% slow",
+    "c_expert: other work took 8% of the pinned cores",
+    "c_expert: the probe was 126% slow",
+    "c_expert: the probe was 122% slow",
+    "c_expert: the probe was 128% slow",
+    "c_expert: the probe was 123% slow",
+    "lean_native: the probe was 128% slow",
+    "lean_native: the probe was 124% slow",
+    "lean_native: the probe was 122% slow",
+    "lean_native: the probe was 124% slow",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 125% slow",
+    "lean_native: the probe was 122% slow",
+    "lean_native: the probe was 121% slow",
+    "lean_native: the probe was 121% slow",
+    "c_expert: the probe was 129% slow",
+    "c_expert: the probe was 126% slow",
+    "c_expert: the probe was 17% slow",
+    "lean_native: the probe was 123% slow",
+    "lean_native: the probe was 120% slow",
+    "lean_native: the probe was 124% slow",
+    "lean_native: the probe was 118% slow",
+    "lean_native: the probe was 124% slow",
+    "c_expert: the probe was 125% slow",
+    "c_expert: the probe was 120% slow",
+    "lean_native: the probe was 124% slow",
+    "lean_native: the probe was 123% slow",
+    "lean_native: the probe was 121% slow",
+    "lean_native: the probe was 122% slow",
+    "lean_native: the probe was 121% slow",
+    "lean_native: the probe was 127% slow",
+    "lean_native: other work took 6% of the pinned cores",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 119% slow",
+    "c_expert: other work took 3% of the pinned cores",
+    "lean_native: the probe was 122% slow",
+    "lean_native: the probe was 122% slow",
+    "lean_native: the probe was 122% slow",
+    "lean_native: the probe was 122% slow",
+    "lean_native: the probe was 124% slow",
+    "lean_native: the probe was 120% slow",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 122% slow",
+    "lean_native: the probe was 122% slow",
+    "lean_native: the probe was 121% slow",
+    "lean_native: the probe was 125% slow",
+    "lean_native: the probe was 126% slow",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 123% slow",
+    "lean_native: the probe was 120% slow",
+    "lean_native: the probe was 121% slow",
+    "lean_native: the probe was 213% slow",
+    "lean_native: the probe was 213% slow",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 124% slow",
+    "lean_native: the probe was 123% slow",
+    "lean_native: the probe was 125% slow",
+    "lean_native: the probe was 123% slow",
+    "lean_native: the probe was 126% slow",
+    "lean_native: the probe was 121% slow",
+    "lean_native: the probe was 122% slow",
+    "lean_native: the probe was 122% slow",
+    "c_expert: the probe was 121% slow",
+    "c_expert: the probe was 124% slow",
+    "lean_native: the probe was 122% slow",
+    "lean_native: the probe was 122% slow",
+    "lean_native: the probe was 120% slow",
+    "lean_native: the probe was 122% slow",
+    "lean_native: the probe was 121% slow",
+    "lean_native: the probe was 123% slow",
+    "lean_native: the probe was 120% slow",
+    "lean_native: the probe was 121% slow",
+    "lean_native: the probe was 121% slow",
+    "c_expert: the probe was 120% slow",
+    "c_expert: the probe was 124% slow",
+    "lean_native: the probe was 122% slow",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 121% slow",
+    "lean_native: the probe was 131% slow",
+    "lean_native: the probe was 122% slow",
+    "lean_native: the probe was 125% slow",
+    "lean_native: the probe was 122% slow",
+    "lean_native: the probe was 122% slow",
+    "lean_native: the probe was 122% slow",
+    "c_expert: the probe was 117% slow",
+    "c_expert: other work took 2% of the pinned cores",
+    "lean_native: the probe was 120% slow",
+    "lean_native: the probe was 120% slow",
+    "lean_native: the probe was 120% slow",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 120% slow",
+    "lean_native: the probe was 123% slow",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 121% slow",
+    "lean_native: the probe was 121% slow",
+    "c_expert: the probe was 129% slow",
+    "c_expert: the probe was 120% slow",
+    "lean_native: the probe was 122% slow",
+    "lean_native: the probe was 117% slow",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 121% slow",
+    "lean_native: the probe was 122% slow",
+    "lean_native: the probe was 126% slow",
+    "lean_native: the probe was 119% slow",
+    "lean_native: the probe was 123% slow",
+    "lean_native: the probe was 123% slow"
+   ],
+   "load1": [
+    1.08,
+    1.07,
+    0.99
+   ],
+   "probe_max_ns": 232537,
+   "results": {
+    "c_expert": {
+     "median_ns": 1082334.8,
+     "samples_ns": [
+      944239.2,
+      1213599.6,
+      1082334.8
+     ]
+    },
+    "lean_native": {
+     "median_ns": 1510999.8,
+     "samples_ns": [
+      1510398.8,
+      1541368.8,
+      1510999.8
+     ]
+    }
+   }
+  }
+ ],
+ "probe": {
+  "limit": 1.1,
+  "best_ns": {
+   "1": 212499,
+   "8": 213251
+  }
+ },
+ "gpu_opened": []
+}
