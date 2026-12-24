@@ -217,6 +217,21 @@ Branch `exp/int-7`, commit `f2817d0`, all 13 programs, 11 rounds, without `--all
 - **Answers:** all agree with naive C on both machines.
 - **Not ready to merge:** `lean-native lint` fails.
 
+## `spark-int-8-bdf7954.json`, `x86-int-8-bdf7954.json`
+
+Branch `exp/int-8`, commit `bdf7954`, all 13 programs, 11 rounds, without `--all`, each file from one run. `int-7` plus a proved tree walk for `expr_trees` and threads for three kernels. It adds no C.
+
+- **Build:** `lake build lean-native` with `+LeanNative.Roadmap.Loop.WrapUser`, `.WrapUserPar`, `.WrapUserMatmul`, `.TreeUser` and `+LeanNative.Rewrite.Rules`.
+- **Switches, not recorded in the file:** `LEAN_NATIVE_E2=1`, `LEAN_NATIVE_RULES=1`, `LEAN_NATIVE_MARCH=native`, `LEAN_NATIVE_CACHE_DISABLE=1`.
+- **Result on the DGX Spark:** 8 of 44 pass (`chacha20`, `histogram` and `lower_bound` small and large on one core, `walsh_hadamard` and `life` small), 13 fail, 4 undecided (`pipeline` small and large, `walsh_hadamard` large on one core, `nqueens` small), 19 not measured.
+- **Result on lean.ci:** 15 of 39 pass (`divisor_sum`, `walsh_hadamard`, `life`, `histogram`, `lower_bound`, `nqueens` and `expr_trees` small and large on one core, `crc32c` large on one core), 7 fail, 2 undecided (`max_subarray` and `crc32c` small), 15 not measured. Six of those are 8-core cases without a valid measurement, because the check for load on the host rejected too many rounds.
+- **Known bug in this commit:** the tree walk writes size 0 into the header of a copied shared tree, and runtime functions that ask for the size can crash. The commit messages of `exp/int-9` say so and fix it. The answers of this suite are not affected.
+- **Threads are not used here.** They need `--dataflow-workers` with `--lto=off` on x86-64, and this suite builds with `--lto=thin` and without that flag.
+- **Answers:** all agree with naive C on both machines.
+- **Not ready to merge:** `lean-native lint` fails.
+
+**Separate test of the threads, not an acceptance result.** On lean.ci, with `--lto=off --dataflow-workers=8` in a changed copy of the suite: `max_subarray` reached 56.5% of expert C on 8 cores (42.5 to 63.8), `histogram` had no valid measurement, and `divisor_sum` had 18% in a measurement that the benchmark later rejected. All answers were correct. The file is not published here, because the acceptance script does not accept a changed suite.
+
 ## Not measured
 
 - `exp/e1` (`d9a1896`) and `exp/e3-final` (`916a179`): they rely on handwritten C, which this project does not allow (C templates, and `runtime/lean_native_e3_rt.c`).
