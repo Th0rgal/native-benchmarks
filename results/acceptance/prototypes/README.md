@@ -90,10 +90,31 @@ Branch `exp/int-1`, commit `35bb596`, all 13 programs, 11 rounds, without `--all
 - **Theorems about the user's own function:** for `walsh_hadamard` and `nqueens` the compiler reports, in the build, that Lean's kernel accepted one, with only the three standard axioms. The LLVM printer, clang and the Lean runtime are not covered. The other three rewrites have no such check.
 - **Not ready to merge:** `lean-native lint` fails.
 
+## `spark-int-2-357dec5.json`
+
+Branch `exp/int-2`, commit `357dec5`, all 13 programs, 11 rounds, without `--all`. It contains `exp/int-1`, `exp/e2-r8` and `exp/e3-r4`.
+
+- **Build and switches:** as for `int-1`, including the extra module.
+- **Result:** 4 of 44 pass (`walsh_hadamard` small and large on one core, `life` small, `nqueens` small), 13 fail, 2 undecided, 25 not measured. All answer checks agree with naive C.
+- **`chacha20` is slower than in `int-1`:** 99.3% instead of 102.9% (small) and 100.3% instead of 104.6% (large, one core). Both cases passed there and are undecided here. The branch adds code for message tails; I have not confirmed that this is the cause.
+- **Theorems about the user's own function:** accepted by the kernel for `walsh_hadamard` and `nqueens`, as in `int-1`. The new proofs for `matmul`, `life`, `chacha20` and `histogram` are not in the table of `Driver/Wrapped.lean`, so the compiler does not use them yet.
+- **Not ready to merge:** `lean-native lint` fails.
+
+## `spark-e7-r2b-c5945a0.json`
+
+Branch `exp/e7-r2b`, commit `c5945a0`, all 13 programs, 11 rounds, without `--all`. It continues `e7-r2` and adds no C.
+
+- **Switches:** as for `e7-r2`.
+- **Result:** 2 of 44 pass (`divisor_sum` small and large on one core), 13 fail, 4 undecided (`pipeline` and `lower_bound`, small and large on one core), 25 not measured. All answer checks agree with naive C.
+- **Rewritten, from the compiler's messages:** `divisor_sum`, `pipeline`, `histogram`, `lower_bound`, `max_subarray`.
+- **`pipeline` went from 47% to 99%** because its input array now takes 4 bytes per element instead of 8, like the input of expert C. The program builds it in that form, so there is no conversion. In the whole process with `16777216 6`, the part outside the timed calls takes 0.86 s packed and 0.90 s with the original program (expert C: 0.13 s), so the change does not move work out of the timed part.
+- **Not ready to merge:** `lean-native lint` fails.
+
 ## Not measured
 
 - `exp/e1` (`d9a1896`) and `exp/e3-final` (`916a179`): they rely on handwritten C, which this project does not allow (C templates, and `runtime/lean_native_e3_rt.c`).
-- `exp/e2-r5`, `exp/e2-r7`, `exp/k1-r4` and `exp/k1-r5`: their compiler changes are part of a branch measured above.
+- `exp/e2-r5`, `exp/e2-r7`, `exp/e2-r8`, `exp/e3-r4`, `exp/k1-r4` and `exp/k1-r5`: their compiler changes are part of a branch measured above.
+- `exp/e4-r4` (`47831dc`): its recogniser, `parTerm?` in `Driver/ParRecognise.lean`, accepts only a sum of squares over a range that starts at 0. None of the 13 programs is one. The same function explains the result of `e4-r2` and `e4-r3`. This version also needs an x86-64 host.
 
 ## Judging a file again
 
