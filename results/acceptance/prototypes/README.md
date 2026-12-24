@@ -194,12 +194,15 @@ Branch `exp/int-6`, commit `13a12d5`, on lean.ci, all 13 programs, 11 rounds, wi
 - **Answers:** all agree with naive C.
 - **Not ready to merge:** `lean-native lint` fails.
 
-## `x86-e8-r2-7f56f0a.json`
+## `spark-e8-r2-7f56f0a.json`, `x86-e8-r2-7f56f0a.json`
 
-Branch `exp/e8-r2`, commit `7f56f0a`, on lean.ci, all 13 programs, 11 rounds, without `--all`. It joins `e8` and `e7-r3` and adds no C.
+Branch `exp/e8-r2`, commit `7f56f0a`, all 13 programs, 11 rounds, without `--all`. It joins `e8` and `e7-r3` and adds no C.
 
 - **Build and switches:** as for `e8`.
-- **Result:** 4 of 39 pass (`lower_bound` and `expr_trees` small and large on one core), 13 fail, 22 not measured. All answers agree with naive C.
+- **Result on lean.ci:** 4 of 39 pass (`lower_bound` and `expr_trees` small and large on one core), 13 fail, 22 not measured.
+- **Result on the DGX Spark:** 2 of 44 pass (`divisor_sum` small and large on one core), 13 fail, 3 undecided (`pipeline` small and large on one core, `lower_bound` small), 26 not measured.
+- **Answers:** all agree with naive C on both machines.
+- **Not ready to merge:** `lean-native lint` fails.
 
 ## Not measured
 
@@ -207,6 +210,7 @@ Branch `exp/e8-r2`, commit `7f56f0a`, on lean.ci, all 13 programs, 11 rounds, wi
 - `exp/e2-r5`, `exp/e2-r7`, `exp/e2-r8`, `exp/e3-r4`, `exp/k1-r4` and `exp/k1-r5`: their compiler changes are part of a branch measured above.
 - `exp/e4-r4` (`47831dc`): its recogniser, `parTerm?` in `Driver/ParRecognise.lean`, accepts only a sum of squares over a range that starts at 0. None of the 13 programs is one. The same function explains the result of `e4-r2` and `e4-r3`. This version also needs an x86-64 host.
 - `exp/e4-r5` (`8af563d`): built on x86-64, not measured. With this suite's `--lto=thin` it refuses all 13 programs (`--dataflow-workers requires --lto=off`). With `--lto=off` all 13 build, but each one sequentially, with the reason `recognition`.
+- `exp/int-6` on the DGX Spark: the run stopped after 9 cases, because this checkout got a new commit while it ran. The part is not published; `int-7` contains the branch.
 - `exp/int-5` (`c580a7f`): part of `int-6`. `exp/a1-1` (`112d4cb`): audit cleanups.
 - `exp/int-4` (`db7ac82`): does not build. `LeanNative/Proofs/Par/LL/Calc.lean:98:46` has an unsolved goal, so `WrapUser` is missing.
 - `exp/c1` (`4194cca`), `exp/u1-3` (`d97d96e`): proof work. `exp/e4-r6` (`d1c486e`): its recogniser still accepts only a sum of squares.
