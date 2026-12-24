@@ -1,0 +1,404 @@
+{
+ "versions": {
+  "clang": "clang version 23.1.5 (https://github.com/llvm/llvm-project 392dfff97d29b59d77e5cac6d4b6ef2585fe7117)",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "zig": "0.17.1",
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "lean-native": "2c3b3bdf2f7729bfc5c8c09501b14d6055a30fd3",
+  "python": "3.14.4"
+ },
+ "target_cpu": "default",
+ "binaries": {
+  "divisor_sum/c_naive": "6d17fe158dcd2d013d2861ed8e16a83ccaf4ecf8172dea330903e9ec6dd9ddbf",
+  "divisor_sum/c_expert": "583495089eff44c4dc946740cf2e4ea2193b68f5d7e6a7a121798b73171f9611",
+  "divisor_sum/rust": "639ccdb2f2d2fd01317d2fe0309cdcac026f24fec3277041b0a4ae6b00beefc9",
+  "divisor_sum/zig": "aaa5e013aae61ac01ad656c3bc5ff6443304697f00c73ec50cfe52cf3cc49721",
+  "divisor_sum/lean_stock": "9f8dee1a0e481d052eb172fae4946b24a84dc463e72194d4daa342c06475b41b",
+  "divisor_sum/lean_native": "24efe173b501e022091f42db5b7c2a0dd28d8463d566a41483d4d7efdb218c4e",
+  "divisor_sum/rattle": "c87754287949ed1ba42b63bd1055d8a899a1a5afef03cbdc44d2fb9adccac490",
+  "walsh_hadamard/c_naive": "f636b75a63901f9953428bb5d25f0d5d422e990216c855b0fdd7a16e0104132d",
+  "walsh_hadamard/c_expert": "d928142d605b4fb0dd66067e2773a07b454c199741da5d47258a470fd038f99d",
+  "walsh_hadamard/rust": "ca3a537a2eb5b8bd94593acca1bea4d62765851cd93799984214d6ca23904b4e",
+  "walsh_hadamard/zig": "64224bb14c4a9a72501b64cd8181fd575a22d30a479a2712d526d6b83f4baa3a",
+  "walsh_hadamard/lean_stock": "73388f305fce0a148b7717287f880deb1432263d415997b9c3cfd988713378e7",
+  "walsh_hadamard/lean_native": "59a9bfb14f3350b62af32e2818c3abc1663c17e006490719aa550ebb91b85ecd",
+  "walsh_hadamard/rattle": "9eb220c02e833ec7cea6d2afd1f1e02f2d351529cc3910d5a05af2f6643525d7",
+  "max_subarray/c_naive": "793c918d441132bafebdc609639ab57cee62286d6f1a04d5b17a008e4b401d1d",
+  "max_subarray/c_expert": "85511048e52cf4ceb4baeb9b7b24ae9bae11e8b5dce314dcc9216ba706eb35f4",
+  "max_subarray/rust": "cbce7b6b4b8912c92580e6f269df0a8d722a2d2573a777da76e25776a9541f57",
+  "max_subarray/zig": "c5675e69c09e70ed0592a80e8171f6fa4859a63291f2b0e98d817707a479a8f4",
+  "max_subarray/lean_stock": "6b532fe6adac646c81bbb0dccd6581634767eed5ff42731a2a22463bf292684e",
+  "max_subarray/lean_native": "e9a149c54dfb96a6ee5e1d6a8f273ee799722d5e6439866a91a9e899f3f72c93",
+  "max_subarray/rattle": "965b9a31ec0f8abcc076d37399b15562d69c15cd60dcd7250e53a9d0a329d1e4",
+  "pipeline/c_naive": "45f66579c6c943590eb889c673d3e5ef4b36cdc3a7e77164db5f44123ed7f0a9",
+  "pipeline/c_expert": "d52c821a65eaa6f3fe34f755e46a7e62d89f7f935eb817cb659068be4f9e3ec4",
+  "pipeline/rust": "35b69e69e84ab63cdb6783d3a08fce6a8580db233ab396fe42447ad939465283",
+  "pipeline/zig": "1eeb7a6a43c189f4204d8969fd816cd738c61c41808392561356cfbe7bc68fea",
+  "pipeline/lean_stock": "751bf36c22fba589897ddf9b0136df297399998deaa8a6880d44d2cff022f081",
+  "pipeline/lean_native": "72ebbe96aec9b096b946e3fa5d3c44eb545bc3fdfddbd24ccacd30e3849af164",
+  "pipeline/rattle": "3d8b5d9c3228a8c92ef62c8b30a405b8dc76d20d17ba7de775df21e8fffccf80",
+  "chacha20/c_naive": "60637ff04eb6c8fab7305a3201713c0f48fb9c7518382d07958dd3fc8f50ca68",
+  "chacha20/c_expert": "e45a0c695de3c5957029f1fe81f9b3d9583f31ef39722929e9ebf8fcfc6caa37",
+  "chacha20/rust": "a39b2e2a785e9584559f39f1e2a5f9e63c3e6079a521e87d278745c35b407c87",
+  "chacha20/zig": "fa9d576005c22e73e15bf54e88ff5cba880c35e0c5bdd46d4688262d2ec76a7a",
+  "chacha20/lean_stock": "651c149729e4c9121d45c26d24c2544d287203e6f732754f1caecae91a878081",
+  "chacha20/lean_native": "d498c59e1cb8cf3ddf1e0bd821f56d9cc0e2dc1e5dc649e22b15a7b8c2ba221f",
+  "chacha20/rattle": "6f7bc740a3cbe03dad6db3f3a0731834f3bb7907159c4942073a75e0ee2e3acd",
+  "matmul/c_naive": "7a52239a2614caf1166461d54c333214327b5e4de8f05a2ee105c27016a08cd0",
+  "matmul/c_expert": "cae087461d513e63b988fb502f69f88ebf427b9af0af21a9ea2cf26db103bc4f",
+  "matmul/rust": "bd4a9598d45c8daeaf014cc7e84b8e840b1ecb1238178697ce7c261c73d9befc",
+  "matmul/zig": "77043ec80eaaabf771e9e7afbf04ce367e5220c96b9ae5b3bb6ceb9fe620df4f",
+  "matmul/lean_stock": "b3085a826db8e69b212608e52c990431a5757fb57151b2ca18812908b20b9b68",
+  "matmul/lean_native": "c00ecc2a752c5f854be8a58ae6f70d48cdf12cf03c2d86e2e06b5ef040a2ab1c",
+  "matmul/rattle": "d1e13f4706449604616941919ba67085e84ce12cc40bc2016579854eb0b88d09",
+  "life/c_naive": "14239461baac8873e4c16fe13d2deca1a4beeaf5c94d5ff3b99573c4de699361",
+  "life/c_expert": "15ada1a404ec1df94ecb5af35c4221562ff96e209a56fb8925f565b895f608aa",
+  "life/rust": "acabfcd68e30018670987f90775443a67c4dc174b6edbc683e3592f3b5b19aed",
+  "life/zig": "eb49e008d4937067f88746384ba3b3914f6ac36c09da73496684f9083c9f1d8e",
+  "life/lean_stock": "8231995f22b114300dab3501141817d08dbab2508e00f028d1dcfbb9071acaba",
+  "life/lean_native": "8c426a691672e8a006bb591f553400b5d008bdb7b61be84dac60c3a49459c2fc",
+  "life/rattle": "c8e288af5b82f45169661ed0712f4e031f38c9baf8485fdf875248ce026250f6",
+  "histogram/c_naive": "151bee9516ebe1608a78efff095a3880c75194b2e26f7556ea143001c5c59fa6",
+  "histogram/c_expert": "e6667be351353e2491afa583db18161b4b56678a86b66acc81d3d7ba64ce6a10",
+  "histogram/rust": "a159fdcd551038fe1d6f800ca5945811057ca6092335b5e85bfb82e28676802e",
+  "histogram/zig": "cd6040d3a59a2c3c18c7920a8acd88224bb3427b846f22b6440689980d2fe976",
+  "histogram/lean_stock": "b80d83d269c4dc2860bbafa212fcc33017e8b71fed67345d943b2ca0914367dd",
+  "histogram/lean_native": "ad5d01b44d463a7b4b3a12288b7d2f89ff174477e42b30b1877048a486d3b4ad",
+  "histogram/rattle": "fa5726203fed27d6c60a83a9ad31e8d70463d5073b48819b9e2c0ca44e30ace3",
+  "compaction/c_naive": "cb340ad22898e9980950af83bb6bdc1722756c9126b1c17ae912afa1655325ad",
+  "compaction/c_expert": "49ab2f6c99bc4424bc99ae996184e46617f87b8863199b486990e19aee1cf9e6",
+  "compaction/rust": "d78c0c455025b142ede96e99210b1fc31683967fb668c5936110a22e1552a07c",
+  "compaction/zig": "216d04d2d5952c742bc7b7a6767d9341958f3138efc38a63670df03612a7c7aa",
+  "compaction/lean_stock": "c5e89c18a97049f1fbbc15c82e4310c13bbdddbdc827135df3108e5dd85196af",
+  "compaction/lean_native": "d22f7d751b4688e37739c8b1123d9e46ce9f9d698ecaa1f2620e1973c49978ab",
+  "compaction/rattle": "339c7e788d720159acca5fc40a72f36df0d72c4f9952915fef9511d0f1fa4a48",
+  "lower_bound/c_naive": "9d07980059d6707a3158c0351535315c7a68c2a86f5227019b5aebe191f223b7",
+  "lower_bound/c_expert": "b66a37392379fca1d119041f05ccddf6cf0adad8cf8519835e99534d8a96c27a",
+  "lower_bound/rust": "548aa94f263d12b1a95bbdc78022a0ec2780a7a7f6938d710403bba2a2a36c59",
+  "lower_bound/zig": "122a646daad30750ddd2ca1ca994e4b52ac8edaf50159a54d3026cb3eee0c5eb",
+  "lower_bound/lean_stock": "14c37df4cc0af062700f0d8350d37b4e6d5cfddfbaa482e56739f96a4328dfa5",
+  "lower_bound/lean_native": "1d8aa7a59a98279c94b1e91244f4c171bf115d70db87c9d3fccb33145037db65",
+  "lower_bound/rattle": "56b204e0ddc08f6331a437b7458351b62bb856f3888771e778ffd987a5cd0429",
+  "crc32c/c_naive": "87e723f7b179be0bab748fe566f8793637b6eb69b604dc7994c3c704051588bc",
+  "crc32c/c_expert": "b3044c224eff96a9101bf85493163806ab7e12733f8aad2d1fbd955a93bd17d1",
+  "crc32c/rust": "5b34afe838c1c269d42e08c7c02b9a6144b5dc2b1926824a127ef6ec9c306918",
+  "crc32c/zig": "0137a7bef9966780f6862633f7fabb1e31082c8abe56067e75924b8f83e6f95f",
+  "crc32c/lean_stock": "d0e28b41c4b7eb7ea4b08db7dd3089b83f500b72fd86f83b5e6f89e7c94134e8",
+  "crc32c/lean_native": "c3577555d1d88e62f4e6768da0a22df9d19280d7e862306878d2a36b19cec252",
+  "crc32c/rattle": "0a8dba7fb97b4c0eafecc78ab439ceb58973784e457332aa4687c38879babcf9",
+  "nqueens/c_naive": "be42ebc562de0bb513251a0faca76a414b5123bcf111684048d4821fab68754e",
+  "nqueens/c_expert": "640b7bef0d1a1c3c3960f25d04042a5a725628d41a73a5176b10d733eaadf95f",
+  "nqueens/rust": "af0595b919af251ba979f9b2802261fe65cae276e5a56681c97f4c471502dad9",
+  "nqueens/zig": "b61163f42a789422ddb58d9a565324978b3e5535427d5c272039d59e37dee938",
+  "nqueens/lean_stock": "2ffd0d23baede9fade83894daa0187aebeb3aa1fe6aa9234507df069bb917cdb",
+  "nqueens/lean_native": "f246e17aa709e91d0bb5b60a86a8cfbe9afb9bcca735b9acb269557230f3c6e2",
+  "nqueens/rattle": "d64a8bd5e156c3ccdfb21a2ccb318e29631845ce32ac96aa5d92dcd33c8558a3",
+  "expr_trees/c_naive": "37c8503cc10e3fe07896cf68b622f7f56f82678e52033d44c07d2e2a728ea64d",
+  "expr_trees/c_expert": "4dbe08318a50f0a4d51a7939e830e691ed5ef2d95b4d738b4683f5d6511290ed",
+  "expr_trees/rust": "e22cac214da20db44bff97349589c1561d9fa072a56e0f80e0cc18b73b9ec1e6",
+  "expr_trees/zig": "34a425da52e381e984e69f41c60768433a46f5840bd8a1b988681390f3ef021a",
+  "expr_trees/lean_stock": "cc7fcb1922ea3a8d87ff1090a6c39bac9de97267248f14525654ee7b6959f0f3",
+  "expr_trees/lean_native": "a9c7b6e24e65927c1181744e01314d2e8c4d2a46cd53e5d529df1172b3757b50",
+  "expr_trees/rattle": "4227db870eee81c45c3a14247c8616aa3356ba8cba3cb2e71a68c70e7be691e0"
+ },
+ "failed": {},
+ "rattle_files": {
+  "build/rattle": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "bazel-bin/library/core/core.rti": "92d491b809f5edd1659909b0862469c425d34cd38e239e80346180b1e60fb72f",
+  "bazel-bin/library/os/os.rti": "50ae54aba8a810ade5125b4b85cd0ac09496671e5d79880443ea09d1f66bd8df",
+  "bazel-bin/library/access/access.rti": "1584ca1c6de7de1bccef0cd4bfd41cda4051c36f8ea0ebb06565c4a0717cd6fb",
+  "bazel-bin/library/heap/heap.rti": "b76e0a3f2737b2da54e5cb2a00e4273663532aa46b627bc363b20930ab7e688e",
+  "bazel-bin/library/global/global.rti": "a5251724ccdd1a58098d25a646e088dbe7c414be1c87106e2b4edc10ae83404c",
+  "bazel-bin/library/alloc/alloc.rti": "122208a6946567c6c336074bb0f53074a051e9141d88cbbf887ab2505fb882be",
+  "bazel-bin/library/std/std.rti": "dfafd1846edf5a681edb5b5b4666ed3dd6dc5cb6e3bacf9b1bbd2df2f352d246"
+ },
+ "commands": {
+  "divisor_sum/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/divisor_sum/naive.c -o ./build/divisor_sum.c_naive"
+  ],
+  "divisor_sum/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/divisor_sum/expert_x86.c -o ./build/divisor_sum.c_expert"
+  ],
+  "divisor_sum/rust": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/rust/bin/rustc -C opt-level=3 -C target-cpu=znver5 -C codegen-units=1 -o ./build/divisor_sum.rust ./programs/divisor_sum/naive.rs"
+  ],
+  "divisor_sum/zig": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/zig-x86_64-linux-0.17.1/zig build-exe -O ReleaseFast -mcpu=znver5 -lc --dep harness -Mroot=./programs/divisor_sum/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/divisor_sum.zig"
+  ],
+  "divisor_sum/lean_stock": [
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean -c ./build/divisor_sum.lean.c ./build/divisor_sum.lean",
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/leanc -O3 -march=znver5 -o ./build/divisor_sum.lean_stock ./build/divisor_sum.lean.c"
+  ],
+  "divisor_sum/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/divisor_sum.lean -o ./build/divisor_sum.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/divisor_sum.receipt.json"
+  ],
+  "divisor_sum/rattle": [
+   "/var/lib/orb-node/work/caches/rr/rattle/src/rattle/build/rattle build --unproved -O3 --crate-name divisor_sum --output ./build/divisor_sum.rattle --library-crates core,os,access,heap,global,alloc,std core=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/core/core.rti os=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/os/os.rti access=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/access/access.rti heap=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/heap/heap.rti global=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/global/global.rti alloc=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/alloc/alloc.rti std=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/std/std.rti divisor_sum=./build/divisor_sum.rattle.src/main.rs,core,std"
+  ],
+  "walsh_hadamard/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/walsh_hadamard/naive.c -o ./build/walsh_hadamard.c_naive"
+  ],
+  "walsh_hadamard/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/walsh_hadamard/expert.c -o ./build/walsh_hadamard.c_expert"
+  ],
+  "walsh_hadamard/rust": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/rust/bin/rustc -C opt-level=3 -C target-cpu=znver5 -C codegen-units=1 -o ./build/walsh_hadamard.rust ./programs/walsh_hadamard/naive.rs"
+  ],
+  "walsh_hadamard/zig": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/zig-x86_64-linux-0.17.1/zig build-exe -O ReleaseFast -mcpu=znver5 -lc --dep harness -Mroot=./programs/walsh_hadamard/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/walsh_hadamard.zig"
+  ],
+  "walsh_hadamard/lean_stock": [
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean -c ./build/walsh_hadamard.lean.c ./build/walsh_hadamard.lean",
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/leanc -O3 -march=znver5 -o ./build/walsh_hadamard.lean_stock ./build/walsh_hadamard.lean.c"
+  ],
+  "walsh_hadamard/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/walsh_hadamard.lean -o ./build/walsh_hadamard.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/walsh_hadamard.receipt.json"
+  ],
+  "walsh_hadamard/rattle": [
+   "/var/lib/orb-node/work/caches/rr/rattle/src/rattle/build/rattle build --unproved -O3 --crate-name walsh_hadamard --output ./build/walsh_hadamard.rattle --library-crates core,os,access,heap,global,alloc,std core=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/core/core.rti os=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/os/os.rti access=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/access/access.rti heap=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/heap/heap.rti global=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/global/global.rti alloc=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/alloc/alloc.rti std=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/std/std.rti walsh_hadamard=./build/walsh_hadamard.rattle.src/main.rs,core,std"
+  ],
+  "max_subarray/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/max_subarray/naive.c -o ./build/max_subarray.c_naive"
+  ],
+  "max_subarray/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/max_subarray/expert_x86.c -o ./build/max_subarray.c_expert"
+  ],
+  "max_subarray/rust": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/rust/bin/rustc -C opt-level=3 -C target-cpu=znver5 -C codegen-units=1 -o ./build/max_subarray.rust ./programs/max_subarray/naive.rs"
+  ],
+  "max_subarray/zig": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/zig-x86_64-linux-0.17.1/zig build-exe -O ReleaseFast -mcpu=znver5 -lc --dep harness -Mroot=./programs/max_subarray/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/max_subarray.zig"
+  ],
+  "max_subarray/lean_stock": [
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean -c ./build/max_subarray.lean.c ./build/max_subarray.lean",
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/leanc -O3 -march=znver5 -o ./build/max_subarray.lean_stock ./build/max_subarray.lean.c"
+  ],
+  "max_subarray/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/max_subarray.lean -o ./build/max_subarray.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/max_subarray.receipt.json"
+  ],
+  "max_subarray/rattle": [
+   "/var/lib/orb-node/work/caches/rr/rattle/src/rattle/build/rattle build --unproved -O3 --crate-name max_subarray --output ./build/max_subarray.rattle --library-crates core,os,access,heap,global,alloc,std core=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/core/core.rti os=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/os/os.rti access=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/access/access.rti heap=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/heap/heap.rti global=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/global/global.rti alloc=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/alloc/alloc.rti std=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/std/std.rti max_subarray=./build/max_subarray.rattle.src/main.rs,core,std"
+  ],
+  "pipeline/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/pipeline/naive.c -o ./build/pipeline.c_naive"
+  ],
+  "pipeline/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/pipeline/expert.c -o ./build/pipeline.c_expert"
+  ],
+  "pipeline/rust": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/rust/bin/rustc -C opt-level=3 -C target-cpu=znver5 -C codegen-units=1 -o ./build/pipeline.rust ./programs/pipeline/naive.rs"
+  ],
+  "pipeline/zig": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/zig-x86_64-linux-0.17.1/zig build-exe -O ReleaseFast -mcpu=znver5 -lc --dep harness -Mroot=./programs/pipeline/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/pipeline.zig"
+  ],
+  "pipeline/lean_stock": [
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean -c ./build/pipeline.lean.c ./build/pipeline.lean",
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/leanc -O3 -march=znver5 -o ./build/pipeline.lean_stock ./build/pipeline.lean.c"
+  ],
+  "pipeline/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/pipeline.lean -o ./build/pipeline.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/pipeline.receipt.json"
+  ],
+  "pipeline/rattle": [
+   "/var/lib/orb-node/work/caches/rr/rattle/src/rattle/build/rattle build --unproved -O3 --crate-name pipeline --output ./build/pipeline.rattle --library-crates core,os,access,heap,global,alloc,std core=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/core/core.rti os=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/os/os.rti access=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/access/access.rti heap=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/heap/heap.rti global=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/global/global.rti alloc=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/alloc/alloc.rti std=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/std/std.rti pipeline=./build/pipeline.rattle.src/main.rs,core,std"
+  ],
+  "chacha20/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/chacha20/naive.c -o ./build/chacha20.c_naive"
+  ],
+  "chacha20/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/chacha20/expert_x86.c -o ./build/chacha20.c_expert"
+  ],
+  "chacha20/rust": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/rust/bin/rustc -C opt-level=3 -C target-cpu=znver5 -C codegen-units=1 -o ./build/chacha20.rust ./programs/chacha20/naive.rs"
+  ],
+  "chacha20/zig": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/zig-x86_64-linux-0.17.1/zig build-exe -O ReleaseFast -mcpu=znver5 -lc --dep harness -Mroot=./programs/chacha20/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/chacha20.zig"
+  ],
+  "chacha20/lean_stock": [
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean -c ./build/chacha20.lean.c ./build/chacha20.lean",
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/leanc -O3 -march=znver5 -o ./build/chacha20.lean_stock ./build/chacha20.lean.c"
+  ],
+  "chacha20/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/chacha20.lean -o ./build/chacha20.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/chacha20.receipt.json"
+  ],
+  "chacha20/rattle": [
+   "/var/lib/orb-node/work/caches/rr/rattle/src/rattle/build/rattle build --unproved -O3 --crate-name chacha20 --output ./build/chacha20.rattle --library-crates core,os,access,heap,global,alloc,std core=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/core/core.rti os=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/os/os.rti access=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/access/access.rti heap=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/heap/heap.rti global=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/global/global.rti alloc=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/alloc/alloc.rti std=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/std/std.rti chacha20=./build/chacha20.rattle.src/main.rs,core,std"
+  ],
+  "matmul/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/matmul/naive.c -o ./build/matmul.c_naive"
+  ],
+  "matmul/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/matmul/expert_x86.c -o ./build/matmul.c_expert"
+  ],
+  "matmul/rust": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/rust/bin/rustc -C opt-level=3 -C target-cpu=znver5 -C codegen-units=1 -o ./build/matmul.rust ./programs/matmul/naive.rs"
+  ],
+  "matmul/zig": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/zig-x86_64-linux-0.17.1/zig build-exe -O ReleaseFast -mcpu=znver5 -lc --dep harness -Mroot=./programs/matmul/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/matmul.zig"
+  ],
+  "matmul/lean_stock": [
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean -c ./build/matmul.lean.c ./build/matmul.lean",
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/leanc -O3 -march=znver5 -o ./build/matmul.lean_stock ./build/matmul.lean.c"
+  ],
+  "matmul/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/matmul.lean -o ./build/matmul.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/matmul.receipt.json"
+  ],
+  "matmul/rattle": [
+   "/var/lib/orb-node/work/caches/rr/rattle/src/rattle/build/rattle build --unproved -O3 --crate-name matmul --output ./build/matmul.rattle --library-crates core,os,access,heap,global,alloc,std core=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/core/core.rti os=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/os/os.rti access=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/access/access.rti heap=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/heap/heap.rti global=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/global/global.rti alloc=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/alloc/alloc.rti std=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/std/std.rti matmul=./build/matmul.rattle.src/main.rs,core,std"
+  ],
+  "life/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/life/naive.c -o ./build/life.c_naive"
+  ],
+  "life/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/life/expert.c -o ./build/life.c_expert"
+  ],
+  "life/rust": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/rust/bin/rustc -C opt-level=3 -C target-cpu=znver5 -C codegen-units=1 -o ./build/life.rust ./programs/life/naive.rs"
+  ],
+  "life/zig": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/zig-x86_64-linux-0.17.1/zig build-exe -O ReleaseFast -mcpu=znver5 -lc --dep harness -Mroot=./programs/life/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/life.zig"
+  ],
+  "life/lean_stock": [
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean -c ./build/life.lean.c ./build/life.lean",
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/leanc -O3 -march=znver5 -o ./build/life.lean_stock ./build/life.lean.c"
+  ],
+  "life/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/life.lean -o ./build/life.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/life.receipt.json"
+  ],
+  "life/rattle": [
+   "/var/lib/orb-node/work/caches/rr/rattle/src/rattle/build/rattle build --unproved -O3 --crate-name life --output ./build/life.rattle --library-crates core,os,access,heap,global,alloc,std core=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/core/core.rti os=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/os/os.rti access=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/access/access.rti heap=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/heap/heap.rti global=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/global/global.rti alloc=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/alloc/alloc.rti std=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/std/std.rti life=./build/life.rattle.src/main.rs,core,std"
+  ],
+  "histogram/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/histogram/naive.c -o ./build/histogram.c_naive"
+  ],
+  "histogram/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/histogram/expert.c -o ./build/histogram.c_expert"
+  ],
+  "histogram/rust": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/rust/bin/rustc -C opt-level=3 -C target-cpu=znver5 -C codegen-units=1 -o ./build/histogram.rust ./programs/histogram/naive.rs"
+  ],
+  "histogram/zig": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/zig-x86_64-linux-0.17.1/zig build-exe -O ReleaseFast -mcpu=znver5 -lc --dep harness -Mroot=./programs/histogram/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/histogram.zig"
+  ],
+  "histogram/lean_stock": [
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean -c ./build/histogram.lean.c ./build/histogram.lean",
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/leanc -O3 -march=znver5 -o ./build/histogram.lean_stock ./build/histogram.lean.c"
+  ],
+  "histogram/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/histogram.lean -o ./build/histogram.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/histogram.receipt.json"
+  ],
+  "histogram/rattle": [
+   "/var/lib/orb-node/work/caches/rr/rattle/src/rattle/build/rattle build --unproved -O3 --crate-name histogram --output ./build/histogram.rattle --library-crates core,os,access,heap,global,alloc,std core=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/core/core.rti os=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/os/os.rti access=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/access/access.rti heap=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/heap/heap.rti global=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/global/global.rti alloc=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/alloc/alloc.rti std=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/std/std.rti histogram=./build/histogram.rattle.src/main.rs,core,std"
+  ],
+  "compaction/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/compaction/naive.c -o ./build/compaction.c_naive"
+  ],
+  "compaction/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/compaction/expert_x86.c -o ./build/compaction.c_expert"
+  ],
+  "compaction/rust": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/rust/bin/rustc -C opt-level=3 -C target-cpu=znver5 -C codegen-units=1 -o ./build/compaction.rust ./programs/compaction/naive.rs"
+  ],
+  "compaction/zig": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/zig-x86_64-linux-0.17.1/zig build-exe -O ReleaseFast -mcpu=znver5 -lc --dep harness -Mroot=./programs/compaction/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/compaction.zig"
+  ],
+  "compaction/lean_stock": [
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean -c ./build/compaction.lean.c ./build/compaction.lean",
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/leanc -O3 -march=znver5 -o ./build/compaction.lean_stock ./build/compaction.lean.c"
+  ],
+  "compaction/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/compaction.lean -o ./build/compaction.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/compaction.receipt.json"
+  ],
+  "compaction/rattle": [
+   "/var/lib/orb-node/work/caches/rr/rattle/src/rattle/build/rattle build --unproved -O3 --crate-name compaction --output ./build/compaction.rattle --library-crates core,os,access,heap,global,alloc,std core=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/core/core.rti os=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/os/os.rti access=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/access/access.rti heap=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/heap/heap.rti global=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/global/global.rti alloc=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/alloc/alloc.rti std=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/std/std.rti compaction=./build/compaction.rattle.src/main.rs,core,std"
+  ],
+  "lower_bound/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/lower_bound/naive.c -o ./build/lower_bound.c_naive"
+  ],
+  "lower_bound/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/lower_bound/expert.c -o ./build/lower_bound.c_expert"
+  ],
+  "lower_bound/rust": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/rust/bin/rustc -C opt-level=3 -C target-cpu=znver5 -C codegen-units=1 -o ./build/lower_bound.rust ./programs/lower_bound/naive.rs"
+  ],
+  "lower_bound/zig": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/zig-x86_64-linux-0.17.1/zig build-exe -O ReleaseFast -mcpu=znver5 -lc --dep harness -Mroot=./programs/lower_bound/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/lower_bound.zig"
+  ],
+  "lower_bound/lean_stock": [
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean -c ./build/lower_bound.lean.c ./build/lower_bound.lean",
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/leanc -O3 -march=znver5 -o ./build/lower_bound.lean_stock ./build/lower_bound.lean.c"
+  ],
+  "lower_bound/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/lower_bound.lean -o ./build/lower_bound.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/lower_bound.receipt.json"
+  ],
+  "lower_bound/rattle": [
+   "/var/lib/orb-node/work/caches/rr/rattle/src/rattle/build/rattle build --unproved -O3 --crate-name lower_bound --output ./build/lower_bound.rattle --library-crates core,os,access,heap,global,alloc,std core=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/core/core.rti os=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/os/os.rti access=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/access/access.rti heap=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/heap/heap.rti global=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/global/global.rti alloc=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/alloc/alloc.rti std=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/std/std.rti lower_bound=./build/lower_bound.rattle.src/main.rs,core,std"
+  ],
+  "crc32c/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/crc32c/naive.c -o ./build/crc32c.c_naive"
+  ],
+  "crc32c/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/crc32c/expert_x86.c -o ./build/crc32c.c_expert"
+  ],
+  "crc32c/rust": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/rust/bin/rustc -C opt-level=3 -C target-cpu=znver5 -C codegen-units=1 -o ./build/crc32c.rust ./programs/crc32c/naive.rs"
+  ],
+  "crc32c/zig": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/zig-x86_64-linux-0.17.1/zig build-exe -O ReleaseFast -mcpu=znver5 -lc --dep harness -Mroot=./programs/crc32c/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/crc32c.zig"
+  ],
+  "crc32c/lean_stock": [
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean -c ./build/crc32c.lean.c ./build/crc32c.lean",
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/leanc -O3 -march=znver5 -o ./build/crc32c.lean_stock ./build/crc32c.lean.c"
+  ],
+  "crc32c/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/crc32c.lean -o ./build/crc32c.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/crc32c.receipt.json"
+  ],
+  "crc32c/rattle": [
+   "/var/lib/orb-node/work/caches/rr/rattle/src/rattle/build/rattle build --unproved -O3 --crate-name crc32c --output ./build/crc32c.rattle --library-crates core,os,access,heap,global,alloc,std core=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/core/core.rti os=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/os/os.rti access=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/access/access.rti heap=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/heap/heap.rti global=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/global/global.rti alloc=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/alloc/alloc.rti std=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/std/std.rti crc32c=./build/crc32c.rattle.src/main.rs,core,std"
+  ],
+  "nqueens/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/nqueens/naive.c -o ./build/nqueens.c_naive"
+  ],
+  "nqueens/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/nqueens/expert.c -o ./build/nqueens.c_expert"
+  ],
+  "nqueens/rust": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/rust/bin/rustc -C opt-level=3 -C target-cpu=znver5 -C codegen-units=1 -o ./build/nqueens.rust ./programs/nqueens/naive.rs"
+  ],
+  "nqueens/zig": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/zig-x86_64-linux-0.17.1/zig build-exe -O ReleaseFast -mcpu=znver5 -lc --dep harness -Mroot=./programs/nqueens/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/nqueens.zig"
+  ],
+  "nqueens/lean_stock": [
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean -c ./build/nqueens.lean.c ./build/nqueens.lean",
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/leanc -O3 -march=znver5 -o ./build/nqueens.lean_stock ./build/nqueens.lean.c"
+  ],
+  "nqueens/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/nqueens.lean -o ./build/nqueens.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/nqueens.receipt.json"
+  ],
+  "nqueens/rattle": [
+   "/var/lib/orb-node/work/caches/rr/rattle/src/rattle/build/rattle build --unproved -O3 --crate-name nqueens --output ./build/nqueens.rattle --library-crates core,os,access,heap,global,alloc,std core=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/core/core.rti os=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/os/os.rti access=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/access/access.rti heap=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/heap/heap.rti global=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/global/global.rti alloc=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/alloc/alloc.rti std=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/std/std.rti nqueens=./build/nqueens.rattle.src/main.rs,core,std"
+  ],
+  "expr_trees/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/expr_trees/naive.c -o ./build/expr_trees.c_naive"
+  ],
+  "expr_trees/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/expr_trees/expert.c -o ./build/expr_trees.c_expert"
+  ],
+  "expr_trees/rust": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/rust/bin/rustc -C opt-level=3 -C target-cpu=znver5 -C codegen-units=1 -o ./build/expr_trees.rust ./programs/expr_trees/naive.rs"
+  ],
+  "expr_trees/zig": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/zig-x86_64-linux-0.17.1/zig build-exe -O ReleaseFast -mcpu=znver5 -lc --dep harness -Mroot=./programs/expr_trees/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/expr_trees.zig"
+  ],
+  "expr_trees/lean_stock": [
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean -c ./build/expr_trees.lean.c ./build/expr_trees.lean",
+   "/opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/leanc -O3 -march=znver5 -o ./build/expr_trees.lean_stock ./build/expr_trees.lean.c"
+  ],
+  "expr_trees/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/expr_trees.lean -o ./build/expr_trees.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/expr_trees.receipt.json"
+  ],
+  "expr_trees/rattle": [
+   "/var/lib/orb-node/work/caches/rr/rattle/src/rattle/build/rattle build --unproved -O3 --crate-name expr_trees --output ./build/expr_trees.rattle --library-crates core,os,access,heap,global,alloc,std core=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/core/core.rti os=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/os/os.rti access=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/access/access.rti heap=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/heap/heap.rti global=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/global/global.rti alloc=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/alloc/alloc.rti std=/var/lib/orb-node/work/caches/rr/rattle/src/rattle/bazel-bin/library/std/std.rti expr_trees=./build/expr_trees.rattle.src/main.rs,core,std"
+  ]
+ }
+}
