@@ -173,12 +173,41 @@ Branch `exp/e7-r3`, commit `cf95811`, all 13 programs, 11 rounds, without `--all
 - **Answers:** all agree with naive C on both machines. In the build, the kernel checks that each replaced function equals the original.
 - **Not ready to merge:** `lean-native lint` fails.
 
+## `spark-k1-r7-5aa6d29.json`, `x86-k1-r7-5aa6d29.json`
+
+Branch `exp/k1-r7`, commit `5aa6d29`, all 13 programs, 11 rounds, without `--all`. It continues `int-3` and adds no C.
+
+- **Build and switches:** as for `e3-r5`.
+- **Result on the DGX Spark:** 10 of 44 pass (`walsh_hadamard`, `chacha20`, `histogram` and `lower_bound` small and large on one core, `life` and `nqueens` small), 13 fail, 1 undecided (`life` large on one core), 20 not measured.
+- **Result on lean.ci:** 11 of 39 pass (`divisor_sum`, `walsh_hadamard`, `histogram`, `lower_bound` and `nqueens` small and large on one core, `life` small), 10 fail, 1 undecided (`max_subarray` small), 17 not measured. `divisor_sum`, `histogram` and `lower_bound` on 8 cores have no valid measurement and are among those.
+- **Theorems about the user's own function,** accepted by the kernel in the build with only the three standard axioms, on both machines: `divisor_sum`, `walsh_hadamard`, `max_subarray`, `chacha20`, `matmul`, `life`, `histogram`, `lower_bound`, `nqueens`. The limits given under `int-1` apply. `crc32c` is rewritten on x86 without a theorem.
+- **Answers:** all agree with naive C on both machines.
+- **Not ready to merge:** `lean-native lint` fails.
+
+## `x86-int-6-13a12d5.json`
+
+Branch `exp/int-6`, commit `13a12d5`, on lean.ci, all 13 programs, 11 rounds, without `--all`. It contains `k1-r7`, `int-4` with its build repaired, the `crc32c` proof of `c1`, and new code for `life` and `chacha20`. It adds no C.
+
+- **Build and switches:** as for `e3-r5`.
+- **Result:** 12 of 39 pass (`divisor_sum`, `walsh_hadamard`, `life`, `histogram`, `lower_bound` and `nqueens` small and large on one core), 7 fail, 1 undecided (`max_subarray` small), 19 not measured. Six 8-core cases are among those: the benchmark rejected `divisor_sum`, `walsh_hadamard` and `life` (the machine was up to 10% slower than later) and did not complete `histogram`, `lower_bound` and `nqueens`.
+- **Theorems about the user's own function:** the nine of `k1-r7`, and now also `crc32c`.
+- **Answers:** all agree with naive C.
+- **Not ready to merge:** `lean-native lint` fails.
+
+## `x86-e8-r2-7f56f0a.json`
+
+Branch `exp/e8-r2`, commit `7f56f0a`, on lean.ci, all 13 programs, 11 rounds, without `--all`. It joins `e8` and `e7-r3` and adds no C.
+
+- **Build and switches:** as for `e8`.
+- **Result:** 4 of 39 pass (`lower_bound` and `expr_trees` small and large on one core), 13 fail, 22 not measured. All answers agree with naive C.
+
 ## Not measured
 
 - `exp/e1` (`d9a1896`) and `exp/e3-final` (`916a179`): they rely on handwritten C, which this project does not allow (C templates, and `runtime/lean_native_e3_rt.c`).
 - `exp/e2-r5`, `exp/e2-r7`, `exp/e2-r8`, `exp/e3-r4`, `exp/k1-r4` and `exp/k1-r5`: their compiler changes are part of a branch measured above.
 - `exp/e4-r4` (`47831dc`): its recogniser, `parTerm?` in `Driver/ParRecognise.lean`, accepts only a sum of squares over a range that starts at 0. None of the 13 programs is one. The same function explains the result of `e4-r2` and `e4-r3`. This version also needs an x86-64 host.
 - `exp/e4-r5` (`8af563d`): built on x86-64, not measured. With this suite's `--lto=thin` it refuses all 13 programs (`--dataflow-workers requires --lto=off`). With `--lto=off` all 13 build, but each one sequentially, with the reason `recognition`.
+- `exp/int-5` (`c580a7f`): part of `int-6`. `exp/a1-1` (`112d4cb`): audit cleanups.
 - `exp/int-4` (`db7ac82`): does not build. `LeanNative/Proofs/Par/LL/Calc.lean:98:46` has an unsolved goal, so `WrapUser` is missing.
 - `exp/c1` (`4194cca`), `exp/u1-3` (`d97d96e`): proof work. `exp/e4-r6` (`d1c486e`): its recogniser still accepts only a sum of squares.
 - `exp/e2-r9` on the DGX Spark: its rewrites are part of `int-3`.

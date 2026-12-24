@@ -1,0 +1,1485 @@
+{
+ "schema": "native-benchmarks.v2",
+ "date": "2026-12-24T11:42:50Z",
+ "rounds": 11,
+ "host": {
+  "machine": "lean.ci virtual machine",
+  "core": "Zen 5",
+  "cpu": "AMD Ryzen 9 9950X3D 16-Core Processor",
+  "vcpus": 16,
+  "kernel": "7.3.7"
+ },
+ "planned": [
+  "divisor_sum/small-1core",
+  "divisor_sum/large-1core",
+  "divisor_sum/large-8core",
+  "walsh_hadamard/small-1core",
+  "walsh_hadamard/large-1core",
+  "walsh_hadamard/large-8core",
+  "max_subarray/small-1core",
+  "max_subarray/large-1core",
+  "pipeline/small-1core",
+  "chacha20/small-1core",
+  "matmul/small-1core",
+  "life/small-1core",
+  "life/large-1core",
+  "life/large-8core",
+  "histogram/small-1core",
+  "histogram/large-1core",
+  "histogram/large-8core",
+  "compaction/small-1core",
+  "lower_bound/small-1core",
+  "lower_bound/large-1core",
+  "lower_bound/large-8core",
+  "crc32c/small-1core",
+  "nqueens/small-1core",
+  "nqueens/large-1core",
+  "nqueens/large-8core",
+  "expr_trees/small-1core"
+ ],
+ "suite": "c2ebcef342f1b3129c98c69a34159249c7919337",
+ "versions": {
+  "clang": "clang version 23.1.5 (https://github.com/llvm/llvm-project 392dfff97d29b59d77e5cac6d4b6ef2585fe7117)",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "zig": "0.17.1",
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "lean-native": "13a12d5e823c53fdd784bb872c460f6b93c4a50c",
+  "python": "3.14.4"
+ },
+ "target_cpu": "default",
+ "binaries": {
+  "divisor_sum/c_naive": "6d17fe158dcd2d013d2861ed8e16a83ccaf4ecf8172dea330903e9ec6dd9ddbf",
+  "divisor_sum/c_expert": "583495089eff44c4dc946740cf2e4ea2193b68f5d7e6a7a121798b73171f9611",
+  "divisor_sum/lean_native": "d021367176a169b8437726b6f0add4d992cc7fe587adf6b424f03fc933866d27",
+  "walsh_hadamard/c_naive": "f636b75a63901f9953428bb5d25f0d5d422e990216c855b0fdd7a16e0104132d",
+  "walsh_hadamard/c_expert": "d928142d605b4fb0dd66067e2773a07b454c199741da5d47258a470fd038f99d",
+  "walsh_hadamard/lean_native": "c03831c72dfbb9b89f08e7b6b1ca2af5f19b6a7eabe42bda2118bb03ed6d81b2",
+  "max_subarray/c_naive": "793c918d441132bafebdc609639ab57cee62286d6f1a04d5b17a008e4b401d1d",
+  "max_subarray/c_expert": "85511048e52cf4ceb4baeb9b7b24ae9bae11e8b5dce314dcc9216ba706eb35f4",
+  "max_subarray/lean_native": "55107a86fc29b94c16af98fda5484210a8cf849ab835f76670d3f4b858bea7cb",
+  "pipeline/c_naive": "45f66579c6c943590eb889c673d3e5ef4b36cdc3a7e77164db5f44123ed7f0a9",
+  "pipeline/c_expert": "d52c821a65eaa6f3fe34f755e46a7e62d89f7f935eb817cb659068be4f9e3ec4",
+  "pipeline/lean_native": "d1fdf7f3305f9d61dfdde447233eaf35d7d60e7093b5a5f94e577afae7ab528f",
+  "chacha20/c_naive": "60637ff04eb6c8fab7305a3201713c0f48fb9c7518382d07958dd3fc8f50ca68",
+  "chacha20/c_expert": "e45a0c695de3c5957029f1fe81f9b3d9583f31ef39722929e9ebf8fcfc6caa37",
+  "chacha20/lean_native": "3cf9a40578e6e5f5827593f517336b57bd692914fbf90d0641a78cffe9c51e1a",
+  "matmul/c_naive": "7a52239a2614caf1166461d54c333214327b5e4de8f05a2ee105c27016a08cd0",
+  "matmul/c_expert": "cae087461d513e63b988fb502f69f88ebf427b9af0af21a9ea2cf26db103bc4f",
+  "matmul/lean_native": "5339b5c570ce93975a7f6767d096c763ef8d790bfd5d288c9d6dc1cbdb244bd0",
+  "life/c_naive": "14239461baac8873e4c16fe13d2deca1a4beeaf5c94d5ff3b99573c4de699361",
+  "life/c_expert": "15ada1a404ec1df94ecb5af35c4221562ff96e209a56fb8925f565b895f608aa",
+  "life/lean_native": "52c50e225d10e8e985e2c10975f4e16ef91708c29e5edf28f885d758488fda14",
+  "histogram/c_naive": "151bee9516ebe1608a78efff095a3880c75194b2e26f7556ea143001c5c59fa6",
+  "histogram/c_expert": "e6667be351353e2491afa583db18161b4b56678a86b66acc81d3d7ba64ce6a10",
+  "histogram/lean_native": "3de3a1721dfff1d6c56153730eaa521471a84fb90f997bbf531ab8d6207ed662",
+  "compaction/c_naive": "cb340ad22898e9980950af83bb6bdc1722756c9126b1c17ae912afa1655325ad",
+  "compaction/c_expert": "49ab2f6c99bc4424bc99ae996184e46617f87b8863199b486990e19aee1cf9e6",
+  "compaction/lean_native": "f5a56171c9bc44e5a4997e1e18f6feb9e4f970b38775bde26252574c741b9907",
+  "lower_bound/c_naive": "9d07980059d6707a3158c0351535315c7a68c2a86f5227019b5aebe191f223b7",
+  "lower_bound/c_expert": "b66a37392379fca1d119041f05ccddf6cf0adad8cf8519835e99534d8a96c27a",
+  "lower_bound/lean_native": "94f6a09370f56e749a7121f9c4fa2d11c675d3becadd1546056d5016c11275ac",
+  "crc32c/c_naive": "87e723f7b179be0bab748fe566f8793637b6eb69b604dc7994c3c704051588bc",
+  "crc32c/c_expert": "b3044c224eff96a9101bf85493163806ab7e12733f8aad2d1fbd955a93bd17d1",
+  "crc32c/lean_native": "64722eadbcdc96c0d089e6e040e9759e4e3d342ebaa51e2bb4c83160d32de8ed",
+  "nqueens/c_naive": "be42ebc562de0bb513251a0faca76a414b5123bcf111684048d4821fab68754e",
+  "nqueens/c_expert": "640b7bef0d1a1c3c3960f25d04042a5a725628d41a73a5176b10d733eaadf95f",
+  "nqueens/lean_native": "b08c4d94c5b6ab06944ad135b29e21b8edfd17b044a038f5b406536d7a5dde76",
+  "expr_trees/c_naive": "37c8503cc10e3fe07896cf68b622f7f56f82678e52033d44c07d2e2a728ea64d",
+  "expr_trees/c_expert": "4dbe08318a50f0a4d51a7939e830e691ed5ef2d95b4d738b4683f5d6511290ed",
+  "expr_trees/lean_native": "93394849ef7b387b7cb09f3948fdcd7f4527fed9407b92e9bc238e1872f55ea1"
+ },
+ "failed": {},
+ "rattle_files": {
+  "build/rattle": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "bazel-bin/library/core/core.rti": "92d491b809f5edd1659909b0862469c425d34cd38e239e80346180b1e60fb72f",
+  "bazel-bin/library/os/os.rti": "50ae54aba8a810ade5125b4b85cd0ac09496671e5d79880443ea09d1f66bd8df",
+  "bazel-bin/library/access/access.rti": "1584ca1c6de7de1bccef0cd4bfd41cda4051c36f8ea0ebb06565c4a0717cd6fb",
+  "bazel-bin/library/heap/heap.rti": "b76e0a3f2737b2da54e5cb2a00e4273663532aa46b627bc363b20930ab7e688e",
+  "bazel-bin/library/global/global.rti": "a5251724ccdd1a58098d25a646e088dbe7c414be1c87106e2b4edc10ae83404c",
+  "bazel-bin/library/alloc/alloc.rti": "122208a6946567c6c336074bb0f53074a051e9141d88cbbf887ab2505fb882be",
+  "bazel-bin/library/std/std.rti": "dfafd1846edf5a681edb5b5b4666ed3dd6dc5cb6e3bacf9b1bbd2df2f352d246"
+ },
+ "commands": {
+  "divisor_sum/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/divisor_sum/naive.c -o ./build/divisor_sum.c_naive"
+  ],
+  "divisor_sum/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/divisor_sum/expert_x86.c -o ./build/divisor_sum.c_expert"
+  ],
+  "divisor_sum/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/divisor_sum.lean -o ./build/divisor_sum.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/divisor_sum.receipt.json"
+  ],
+  "walsh_hadamard/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/walsh_hadamard/naive.c -o ./build/walsh_hadamard.c_naive"
+  ],
+  "walsh_hadamard/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/walsh_hadamard/expert.c -o ./build/walsh_hadamard.c_expert"
+  ],
+  "walsh_hadamard/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/walsh_hadamard.lean -o ./build/walsh_hadamard.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/walsh_hadamard.receipt.json"
+  ],
+  "max_subarray/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/max_subarray/naive.c -o ./build/max_subarray.c_naive"
+  ],
+  "max_subarray/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/max_subarray/expert_x86.c -o ./build/max_subarray.c_expert"
+  ],
+  "max_subarray/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/max_subarray.lean -o ./build/max_subarray.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/max_subarray.receipt.json"
+  ],
+  "pipeline/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/pipeline/naive.c -o ./build/pipeline.c_naive"
+  ],
+  "pipeline/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/pipeline/expert.c -o ./build/pipeline.c_expert"
+  ],
+  "pipeline/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/pipeline.lean -o ./build/pipeline.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/pipeline.receipt.json"
+  ],
+  "chacha20/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/chacha20/naive.c -o ./build/chacha20.c_naive"
+  ],
+  "chacha20/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/chacha20/expert_x86.c -o ./build/chacha20.c_expert"
+  ],
+  "chacha20/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/chacha20.lean -o ./build/chacha20.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/chacha20.receipt.json"
+  ],
+  "matmul/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/matmul/naive.c -o ./build/matmul.c_naive"
+  ],
+  "matmul/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/matmul/expert_x86.c -o ./build/matmul.c_expert"
+  ],
+  "matmul/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/matmul.lean -o ./build/matmul.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/matmul.receipt.json"
+  ],
+  "life/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/life/naive.c -o ./build/life.c_naive"
+  ],
+  "life/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/life/expert.c -o ./build/life.c_expert"
+  ],
+  "life/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/life.lean -o ./build/life.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/life.receipt.json"
+  ],
+  "histogram/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/histogram/naive.c -o ./build/histogram.c_naive"
+  ],
+  "histogram/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/histogram/expert.c -o ./build/histogram.c_expert"
+  ],
+  "histogram/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/histogram.lean -o ./build/histogram.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/histogram.receipt.json"
+  ],
+  "compaction/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/compaction/naive.c -o ./build/compaction.c_naive"
+  ],
+  "compaction/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/compaction/expert_x86.c -o ./build/compaction.c_expert"
+  ],
+  "compaction/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/compaction.lean -o ./build/compaction.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/compaction.receipt.json"
+  ],
+  "lower_bound/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/lower_bound/naive.c -o ./build/lower_bound.c_naive"
+  ],
+  "lower_bound/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/lower_bound/expert.c -o ./build/lower_bound.c_expert"
+  ],
+  "lower_bound/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/lower_bound.lean -o ./build/lower_bound.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/lower_bound.receipt.json"
+  ],
+  "crc32c/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/crc32c/naive.c -o ./build/crc32c.c_naive"
+  ],
+  "crc32c/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/crc32c/expert_x86.c -o ./build/crc32c.c_expert"
+  ],
+  "crc32c/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/crc32c.lean -o ./build/crc32c.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/crc32c.receipt.json"
+  ],
+  "nqueens/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/nqueens/naive.c -o ./build/nqueens.c_naive"
+  ],
+  "nqueens/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/nqueens/expert.c -o ./build/nqueens.c_expert"
+  ],
+  "nqueens/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/nqueens.lean -o ./build/nqueens.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/nqueens.receipt.json"
+  ],
+  "expr_trees/c_naive": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/expr_trees/naive.c -o ./build/expr_trees.c_naive"
+  ],
+  "expr_trees/c_expert": [
+   "/var/lib/orb-node/work/caches/rr/suite/tools/LLVM-23.1.5-Linux-X64/bin/clang -O3 -march=znver5 -pthread -lm ./programs/expr_trees/expert.c -o ./build/expr_trees.c_expert"
+  ],
+  "expr_trees/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/expr_trees.lean -o ./build/expr_trees.lean_native --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/expr_trees.receipt.json"
+  ]
+ },
+ "cells": [
+  {
+   "program": "divisor_sum",
+   "cell": "small-1core",
+   "n": 1000000,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0092,
+   "digest": "7631827259811159426",
+   "dropped": [],
+   "load1": [
+    1.06,
+    1.06,
+    1.06,
+    1.06,
+    1.06,
+    1.06,
+    1.06,
+    1.06,
+    1.06,
+    1.06,
+    1.06
+   ],
+   "probe_max_ns": 225654,
+   "results": {
+    "c_expert": {
+     "median_ns": 171.71428571428572,
+     "samples_ns": [
+      184.57142857142858,
+      170.42857142857142,
+      174.71428571428572,
+      164.57142857142858,
+      170.28571428571428,
+      174.71428571428572,
+      170.14285714285714,
+      164.42857142857142,
+      174.57142857142858,
+      176.0,
+      171.71428571428572
+     ]
+    },
+    "lean_native": {
+     "median_ns": 138.71428571428572,
+     "samples_ns": [
+      138.71428571428572,
+      138.71428571428572,
+      138.71428571428572,
+      134.57142857142858,
+      171.85714285714286,
+      138.85714285714286,
+      137.28571428571428,
+      140.14285714285714,
+      138.85714285714286,
+      135.85714285714286,
+      137.57142857142858
+     ]
+    }
+   }
+  },
+  {
+   "program": "divisor_sum",
+   "cell": "large-1core",
+   "n": 1000000000000,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0314,
+   "digest": "14403208792801741938",
+   "dropped": [
+    "c_expert: the probe was 65% slow"
+   ],
+   "load1": [
+    1.06,
+    1.06,
+    1.06,
+    1.06,
+    1.06,
+    1.06,
+    1.06,
+    1.06,
+    1.06,
+    1.06,
+    1.06
+   ],
+   "probe_max_ns": 231996,
+   "results": {
+    "c_expert": {
+     "median_ns": 101676.0,
+     "samples_ns": [
+      101676.0,
+      98179.5,
+      110212.0,
+      102882.5,
+      104000.0,
+      99532.0,
+      103499.5,
+      101591.0,
+      102272.0,
+      98285.0,
+      98660.0
+     ]
+    },
+    "lean_native": {
+     "median_ns": 88476.5,
+     "samples_ns": [
+      111434.5,
+      88476.5,
+      87650.0,
+      87474.5,
+      86387.5,
+      92143.5,
+      93085.0,
+      91853.0,
+      94337.5,
+      88476.5,
+      86602.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "walsh_hadamard",
+   "cell": "small-1core",
+   "n": 1024,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0017,
+   "digest": "11315007010150915885",
+   "dropped": [],
+   "load1": [
+    0.82,
+    0.82,
+    0.82,
+    0.82,
+    0.82,
+    0.82,
+    0.82,
+    0.82,
+    0.82,
+    0.82,
+    0.82
+   ],
+   "probe_max_ns": 224201,
+   "results": {
+    "c_expert": {
+     "median_ns": 853.0,
+     "samples_ns": [
+      873.0,
+      844.5714285714286,
+      853.0,
+      853.0,
+      846.1428571428571,
+      835.8571428571429,
+      851.5714285714286,
+      856.0,
+      848.8571428571429,
+      855.7142857142857,
+      881.7142857142857
+     ]
+    },
+    "lean_native": {
+     "median_ns": 456.57142857142856,
+     "samples_ns": [
+      559.7142857142857,
+      448.0,
+      538.2857142857143,
+      545.5714285714286,
+      455.14285714285717,
+      453.7142857142857,
+      450.85714285714283,
+      460.85714285714283,
+      638.5714285714286,
+      456.57142857142856,
+      455.14285714285717
+     ]
+    }
+   }
+  },
+  {
+   "program": "walsh_hadamard",
+   "cell": "large-1core",
+   "n": 1048576,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0036,
+   "digest": "1161006002876942542",
+   "dropped": [],
+   "load1": [
+    0.82,
+    0.84,
+    0.84,
+    0.84,
+    0.84,
+    0.84,
+    0.84,
+    0.84,
+    0.84,
+    0.84,
+    0.84
+   ],
+   "probe_max_ns": 220364,
+   "results": {
+    "c_expert": {
+     "median_ns": 1166541.5,
+     "samples_ns": [
+      1206180.5,
+      1177747.0,
+      1157053.5,
+      1145576.5,
+      1141925.0,
+      1143773.0,
+      1166541.5,
+      1193682.0,
+      1163175.0,
+      1187676.0,
+      1176520.0
+     ]
+    },
+    "lean_native": {
+     "median_ns": 826742.5,
+     "samples_ns": [
+      793009.5,
+      826742.5,
+      834086.5,
+      810057.0,
+      792664.0,
+      798274.0,
+      830570.0,
+      820341.0,
+      932982.5,
+      833781.0,
+      855281.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "max_subarray",
+   "cell": "small-1core",
+   "n": 2000,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0124,
+   "digest": "2095994955082214646",
+   "dropped": [],
+   "load1": [
+    0.65,
+    0.65,
+    0.65,
+    0.65,
+    0.65,
+    0.65,
+    0.65,
+    0.65,
+    0.65,
+    0.65,
+    0.65
+   ],
+   "probe_max_ns": 220915,
+   "results": {
+    "c_expert": {
+     "median_ns": 221.85714285714286,
+     "samples_ns": [
+      223.42857142857142,
+      220.42857142857142,
+      222.0,
+      221.85714285714286,
+      219.0,
+      217.57142857142858,
+      214.57142857142858,
+      224.57142857142858,
+      223.28571428571428,
+      223.28571428571428,
+      217.57142857142858
+     ]
+    },
+    "lean_native": {
+     "median_ns": 223.71428571428572,
+     "samples_ns": [
+      224.71428571428572,
+      230.14285714285714,
+      221.57142857142858,
+      220.0,
+      222.0,
+      221.71428571428572,
+      223.71428571428572,
+      226.14285714285714,
+      226.28571428571428,
+      219.14285714285714,
+      223.71428571428572
+     ]
+    }
+   }
+  },
+  {
+   "program": "max_subarray",
+   "cell": "large-1core",
+   "n": 16777216,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0045,
+   "digest": "3951350637593082102",
+   "dropped": [],
+   "load1": [
+    0.65,
+    0.65,
+    0.65,
+    0.65,
+    0.65,
+    0.65,
+    0.65,
+    0.65,
+    0.65,
+    0.65,
+    0.65
+   ],
+   "probe_max_ns": 223039,
+   "results": {
+    "c_expert": {
+     "median_ns": 3085876.0,
+     "samples_ns": [
+      3060794.0,
+      3087148.5,
+      3065928.5,
+      3063138.0,
+      3097086.5,
+      3085876.0,
+      3092994.0,
+      3070411.0,
+      3077525.0,
+      3112060.0,
+      3086943.5
+     ]
+    },
+    "lean_native": {
+     "median_ns": 3884991.5,
+     "samples_ns": [
+      3992733.5,
+      3848793.5,
+      3826101.5,
+      3884991.5,
+      3805412.5,
+      3995244.0,
+      3948005.0,
+      4007882.5,
+      3846308.5,
+      3828555.5,
+      3889721.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "pipeline",
+   "cell": "small-1core",
+   "n": 100000,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0035,
+   "digest": "1544172097352096846",
+   "dropped": [
+    "c_expert: the probe was 65% slow",
+    "c_expert: the probe was 22% slow"
+   ],
+   "load1": [
+    0.65,
+    0.65,
+    0.65,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75
+   ],
+   "probe_max_ns": 227668,
+   "results": {
+    "c_expert": {
+     "median_ns": 5040.857142857143,
+     "samples_ns": [
+      4997.857142857143,
+      4964.0,
+      5076.571428571428,
+      5069.714285714285,
+      5003.428571428572,
+      5040.857142857143,
+      5028.0,
+      5041.0,
+      4976.571428571428,
+      5043.857142857143,
+      5050.857142857143
+     ]
+    },
+    "lean_native": {
+     "median_ns": 621501.7142857143,
+     "samples_ns": [
+      637456.0,
+      622055.2857142857,
+      614331.1428571428,
+      618729.1428571428,
+      621501.7142857143,
+      622741.1428571428,
+      620481.2857142857,
+      619496.4285714285,
+      623916.1428571428,
+      620366.4285714285,
+      626752.8571428572
+     ]
+    }
+   }
+  },
+  {
+   "program": "chacha20",
+   "cell": "small-1core",
+   "n": 16384,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0228,
+   "digest": "11713469923036598962",
+   "dropped": [],
+   "load1": [
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75
+   ],
+   "probe_max_ns": 223860,
+   "results": {
+    "c_expert": {
+     "median_ns": 1575.857142857143,
+     "samples_ns": [
+      1575.7142857142858,
+      1613.0,
+      1575.857142857143,
+      1577.142857142857,
+      1563.0,
+      1571.5714285714287,
+      1575.7142857142858,
+      1580.142857142857,
+      1583.0,
+      1574.2857142857142,
+      1580.142857142857
+     ]
+    },
+    "lean_native": {
+     "median_ns": 1706.2857142857142,
+     "samples_ns": [
+      1696.142857142857,
+      1717.5714285714287,
+      1661.7142857142858,
+      1696.0,
+      1704.857142857143,
+      1716.2857142857142,
+      1666.142857142857,
+      1706.2857142857142,
+      1723.142857142857,
+      1717.4285714285713,
+      1713.2857142857142
+     ]
+    }
+   }
+  },
+  {
+   "program": "matmul",
+   "cell": "small-1core",
+   "n": 96,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0121,
+   "digest": "1895454170475595697",
+   "dropped": [
+    "lean_native: the probe was 71% slow"
+   ],
+   "load1": [
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75
+   ],
+   "probe_max_ns": 228750,
+   "results": {
+    "c_expert": {
+     "median_ns": 9231.57142857143,
+     "samples_ns": [
+      9433.42857142857,
+      9231.57142857143,
+      9205.857142857143,
+      9227.42857142857,
+      9213.0,
+      9588.142857142857,
+      11704.714285714286,
+      9191.57142857143,
+      9097.0,
+      9286.142857142857,
+      9258.57142857143
+     ]
+    },
+    "lean_native": {
+     "median_ns": 12938.42857142857,
+     "samples_ns": [
+      14236.857142857143,
+      12548.0,
+      18347.428571428572,
+      12831.0,
+      12715.285714285714,
+      12804.142857142857,
+      13930.714285714286,
+      13154.857142857143,
+      12938.42857142857,
+      13986.42857142857,
+      12808.42857142857
+     ]
+    }
+   }
+  },
+  {
+   "program": "life",
+   "cell": "small-1core",
+   "n": 64,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.003,
+   "digest": "7862439381764485335",
+   "dropped": [
+    "c_expert: the probe was 71% slow"
+   ],
+   "load1": [
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75,
+    0.75
+   ],
+   "probe_max_ns": 224943,
+   "results": {
+    "c_expert": {
+     "median_ns": 519.5714285714286,
+     "samples_ns": [
+      513.7142857142857,
+      513.8571428571429,
+      513.8571428571429,
+      513.8571428571429,
+      529.7142857142857,
+      519.5714285714286,
+      516.8571428571429,
+      521.0,
+      734.2857142857143,
+      521.0,
+      523.8571428571429
+     ]
+    },
+    "lean_native": {
+     "median_ns": 264.7142857142857,
+     "samples_ns": [
+      336.42857142857144,
+      258.7142857142857,
+      264.7142857142857,
+      494.0,
+      267.85714285714283,
+      266.2857142857143,
+      435.14285714285717,
+      261.7142857142857,
+      262.0,
+      264.7142857142857,
+      260.2857142857143
+     ]
+    }
+   }
+  },
+  {
+   "program": "life",
+   "cell": "large-1core",
+   "n": 4096,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0013,
+   "digest": "13694471319135948216",
+   "dropped": [],
+   "load1": [
+    0.77,
+    0.77,
+    0.77,
+    0.77,
+    0.77,
+    0.77,
+    0.77,
+    0.77,
+    0.79,
+    0.79,
+    0.79
+   ],
+   "probe_max_ns": 224001,
+   "results": {
+    "c_expert": {
+     "median_ns": 1951100.0,
+     "samples_ns": [
+      2067683.5,
+      1951100.0,
+      1936898.0,
+      1993248.5,
+      1938545.5,
+      1914986.5,
+      1920602.0,
+      1963107.5,
+      1895891.5,
+      2222904.5,
+      2031726.0
+     ]
+    },
+    "lean_native": {
+     "median_ns": 1343628.0,
+     "samples_ns": [
+      1266884.0,
+      1546309.0,
+      1236863.0,
+      1402143.5,
+      1219561.0,
+      1386524.5,
+      1206997.0,
+      1579131.0,
+      1244853.0,
+      1358917.0,
+      1343628.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "histogram",
+   "cell": "small-1core",
+   "n": 16384,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0094,
+   "digest": "13300844770619540959",
+   "dropped": [],
+   "load1": [
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1
+   ],
+   "probe_max_ns": 221315,
+   "results": {
+    "c_expert": {
+     "median_ns": 2573.5714285714284,
+     "samples_ns": [
+      2526.1428571428573,
+      2550.4285714285716,
+      3681.1428571428573,
+      4024.714285714286,
+      2556.4285714285716,
+      2617.8571428571427,
+      2572.0,
+      2593.285714285714,
+      2549.1428571428573,
+      2599.285714285714,
+      2573.5714285714284
+     ]
+    },
+    "lean_native": {
+     "median_ns": 2431.5714285714284,
+     "samples_ns": [
+      2456.285714285714,
+      2571.8571428571427,
+      2357.1428571428573,
+      2490.285714285714,
+      2431.5714285714284,
+      2406.1428571428573,
+      2385.8571428571427,
+      2351.5714285714284,
+      2437.4285714285716,
+      2405.8571428571427,
+      2440.285714285714
+     ]
+    }
+   }
+  },
+  {
+   "program": "histogram",
+   "cell": "large-1core",
+   "n": 67108864,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0073,
+   "digest": "8097778140121363544",
+   "dropped": [],
+   "load1": [
+    1.1,
+    1.09,
+    1.09,
+    1.09,
+    1.17,
+    1.17,
+    1.17,
+    1.17,
+    1.15,
+    1.15,
+    1.15
+   ],
+   "probe_max_ns": 220164,
+   "results": {
+    "c_expert": {
+     "median_ns": 10654691.5,
+     "samples_ns": [
+      10567197.5,
+      10526365.5,
+      10841402.5,
+      10615853.5,
+      10779250.5,
+      10837710.5,
+      10671262.0,
+      10657812.0,
+      10486806.0,
+      10654691.5,
+      10546914.5
+     ]
+    },
+    "lean_native": {
+     "median_ns": 9511524.5,
+     "samples_ns": [
+      9468373.0,
+      9489568.5,
+      9574157.0,
+      9564002.5,
+      9594946.5,
+      9551489.5,
+      9506094.5,
+      9512937.5,
+      9509505.5,
+      9511524.5,
+      9498235.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "compaction",
+   "cell": "small-1core",
+   "n": 100000,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0392,
+   "digest": "12299545696138348007",
+   "dropped": [],
+   "load1": [
+    1.71,
+    1.71,
+    1.71,
+    1.71,
+    1.71,
+    1.71,
+    1.71,
+    1.71,
+    1.71,
+    1.71,
+    1.71
+   ],
+   "probe_max_ns": 230112,
+   "results": {
+    "c_expert": {
+     "median_ns": 6825.714285714285,
+     "samples_ns": [
+      6998.857142857143,
+      7051.714285714285,
+      6606.714285714285,
+      8158.0,
+      8238.57142857143,
+      6723.857142857143,
+      6810.142857142857,
+      6879.857142857143,
+      6726.857142857143,
+      6738.428571428572,
+      6825.714285714285
+     ]
+    },
+    "lean_native": {
+     "median_ns": 336749.5714285714,
+     "samples_ns": [
+      332163.71428571426,
+      332436.14285714284,
+      337064.71428571426,
+      339181.14285714284,
+      337312.28571428574,
+      334662.71428571426,
+      336749.5714285714,
+      341481.4285714286,
+      330769.71428571426,
+      339308.85714285716,
+      329729.28571428574
+     ]
+    }
+   }
+  },
+  {
+   "program": "lower_bound",
+   "cell": "small-1core",
+   "n": 4096,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0108,
+   "digest": "3194147977232056737",
+   "dropped": [],
+   "load1": [
+    1.71,
+    1.71,
+    1.71,
+    1.71,
+    1.71,
+    1.71,
+    1.71,
+    1.71,
+    1.71,
+    1.71,
+    1.71
+   ],
+   "probe_max_ns": 228099,
+   "results": {
+    "c_expert": {
+     "median_ns": 36671.57142857143,
+     "samples_ns": [
+      36671.57142857143,
+      37540.57142857143,
+      35908.857142857145,
+      36039.28571428572,
+      37437.71428571428,
+      36003.28571428572,
+      37665.0,
+      35857.42857142857,
+      37056.57142857143,
+      37275.71428571428,
+      36577.57142857143
+     ]
+    },
+    "lean_native": {
+     "median_ns": 4145.142857142857,
+     "samples_ns": [
+      4145.142857142857,
+      4182.142857142857,
+      4120.714285714285,
+      4095.0,
+      4144.857142857143,
+      4166.285714285715,
+      4183.571428571428,
+      4157.571428571428,
+      4048.8571428571427,
+      4250.714285714285,
+      4086.5714285714284
+     ]
+    }
+   }
+  },
+  {
+   "program": "lower_bound",
+   "cell": "large-1core",
+   "n": 4194304,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0034,
+   "digest": "6013062805839180784",
+   "dropped": [
+    "c_expert: the probe was 69% slow"
+   ],
+   "load1": [
+    1.71,
+    1.73,
+    1.73,
+    1.73,
+    1.73,
+    1.73,
+    1.67,
+    1.67,
+    1.67,
+    1.67,
+    1.67
+   ],
+   "probe_max_ns": 225754,
+   "results": {
+    "c_expert": {
+     "median_ns": 103194483.0,
+     "samples_ns": [
+      106135372.0,
+      102893813.5,
+      102860461.0,
+      103194483.0,
+      104067788.5,
+      101101412.0,
+      102943712.0,
+      102367119.5,
+      121386120.5,
+      103416059.5,
+      103278025.5
+     ]
+    },
+    "lean_native": {
+     "median_ns": 44519591.5,
+     "samples_ns": [
+      46217971.0,
+      46698588.0,
+      44519591.5,
+      44308500.0,
+      43791939.5,
+      43270380.0,
+      44236935.5,
+      44683774.0,
+      44286929.0,
+      45394188.0,
+      45067901.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "crc32c",
+   "cell": "small-1core",
+   "n": 16384,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0139,
+   "digest": "10112033081417591765",
+   "dropped": [],
+   "load1": [
+    1.78,
+    1.78,
+    1.78,
+    1.78,
+    1.78,
+    1.78,
+    1.78,
+    1.78,
+    1.78,
+    1.78,
+    1.78
+   ],
+   "probe_max_ns": 219172,
+   "results": {
+    "c_expert": {
+     "median_ns": 206.14285714285714,
+     "samples_ns": [
+      205.0,
+      204.57142857142858,
+      207.71428571428572,
+      210.28571428571428,
+      206.14285714285714,
+      208.71428571428572,
+      206.14285714285714,
+      209.28571428571428,
+      204.71428571428572,
+      207.28571428571428,
+      206.0
+     ]
+    },
+    "lean_native": {
+     "median_ns": 233.0,
+     "samples_ns": [
+      233.0,
+      234.57142857142858,
+      236.0,
+      217.57142857142858,
+      237.42857142857142,
+      234.42857142857142,
+      231.85714285714286,
+      219.28571428571428,
+      236.14285714285714,
+      230.42857142857142,
+      219.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "nqueens",
+   "cell": "small-1core",
+   "n": 7,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.01,
+   "digest": "14984616087924791621",
+   "dropped": [],
+   "load1": [
+    1.78,
+    1.78,
+    1.78,
+    1.78,
+    1.78,
+    1.78,
+    1.78,
+    1.78,
+    1.78,
+    1.78,
+    1.78
+   ],
+   "probe_max_ns": 218931,
+   "results": {
+    "c_expert": {
+     "median_ns": 565.2857142857143,
+     "samples_ns": [
+      575.2857142857143,
+      592.5714285714286,
+      565.2857142857143,
+      592.5714285714286,
+      568.1428571428571,
+      543.8571428571429,
+      542.4285714285714,
+      529.5714285714286,
+      566.8571428571429,
+      553.5714285714286,
+      548.1428571428571
+     ]
+    },
+    "lean_native": {
+     "median_ns": 336.42857142857144,
+     "samples_ns": [
+      337.7142857142857,
+      340.7142857142857,
+      339.14285714285717,
+      344.85714285714283,
+      336.2857142857143,
+      332.0,
+      336.42857142857144,
+      326.42857142857144,
+      336.2857142857143,
+      336.2857142857143,
+      346.2857142857143
+     ]
+    }
+   }
+  },
+  {
+   "program": "nqueens",
+   "cell": "large-1core",
+   "n": 14,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0026,
+   "digest": "2519453308355511259",
+   "dropped": [],
+   "load1": [
+    1.72,
+    1.72,
+    1.72,
+    1.72,
+    1.72,
+    1.72,
+    1.72,
+    1.72,
+    1.72,
+    1.66,
+    1.66
+   ],
+   "probe_max_ns": 215715,
+   "results": {
+    "c_expert": {
+     "median_ns": 58312461.5,
+     "samples_ns": [
+      58018970.0,
+      58298465.5,
+      58390488.0,
+      58334237.0,
+      58165986.5,
+      58471064.0,
+      58310512.5,
+      58312461.5,
+      58361568.5,
+      58162570.0,
+      58378110.0
+     ]
+    },
+    "lean_native": {
+     "median_ns": 50526748.5,
+     "samples_ns": [
+      49484356.5,
+      49471917.5,
+      49606801.0,
+      49576503.5,
+      50575400.0,
+      50526748.5,
+      50536356.5,
+      50546325.5,
+      50561764.0,
+      50651252.5,
+      49594297.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "expr_trees",
+   "cell": "small-1core",
+   "n": 10,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0999,
+   "digest": "10313697321180595352",
+   "dropped": [
+    "lean_native: the probe was 33% slow"
+   ],
+   "load1": [
+    1.64,
+    1.64,
+    1.64,
+    1.64,
+    1.64,
+    1.64,
+    1.64,
+    1.64,
+    1.64,
+    1.64,
+    1.64
+   ],
+   "probe_max_ns": 220284,
+   "results": {
+    "c_expert": {
+     "median_ns": 2108.0,
+     "samples_ns": [
+      2103.714285714286,
+      2484.8571428571427,
+      2378.8571428571427,
+      2064.285714285714,
+      3656.714285714286,
+      2079.714285714286,
+      2297.1428571428573,
+      2312.8571428571427,
+      2077.0,
+      2001.2857142857142,
+      2108.0
+     ]
+    },
+    "lean_native": {
+     "median_ns": 27297.14285714286,
+     "samples_ns": [
+      29160.285714285714,
+      28186.0,
+      27081.0,
+      36336.857142857145,
+      27297.14285714286,
+      27229.85714285714,
+      36322.57142857143,
+      27463.0,
+      26896.428571428572,
+      26947.714285714286,
+      27069.428571428572
+     ]
+    }
+   }
+  }
+ ],
+ "probe": {
+  "limit": 1.1,
+  "best_ns": {
+   "1": 212459,
+   "8": 213150
+  }
+ },
+ "gpu_opened": []
+}
