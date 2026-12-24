@@ -110,12 +110,57 @@ Branch `exp/e7-r2b`, commit `c5945a0`, all 13 programs, 11 rounds, without `--al
 - **`pipeline` went from 47% to 99%** because its input array now takes 4 bytes per element instead of 8, like the input of expert C. The program builds it in that form, so there is no conversion. In the whole process with `16777216 6`, the part outside the timed calls takes 0.86 s packed and 0.90 s with the original program (expert C: 0.13 s), so the change does not move work out of the timed part.
 - **Not ready to merge:** `lean-native lint` fails.
 
+## `spark-e3-r5-ca6f590.json`
+
+Branch `exp/e3-r5`, commit `ca6f590`, all 13 programs, 11 rounds, without `--all`.
+
+- **Build two more modules:** `lake build lean-native +LeanNative.Roadmap.Loop.WrapUser +LeanNative.Roadmap.Loop.WrapUserMatmul`, for the reason given under `int-1`.
+- **Switches, not recorded in the file:** `LEAN_NATIVE_E2=1` (also adds `-march=native`), `LEAN_NATIVE_CACHE_DISABLE=1`.
+- **Result:** 6 of 44 pass (`walsh_hadamard` and `chacha20` small and large on one core, `life` and `nqueens` small), 13 fail, 25 not measured. All answer checks agree with naive C.
+- **Rewritten, from the compiler's messages:** `walsh_hadamard`, `chacha20`, `matmul`, `life`, `nqueens`, `max_subarray`.
+- **Theorems about the user's own function:** accepted by the kernel for `walsh_hadamard`, `matmul` and `nqueens`, with only the three standard axioms. The limits given under `int-1` apply.
+- **The `matmul` rule** recognises one way of writing the product. This result says nothing about other ways.
+- **Not ready to merge:** `lean-native lint` fails.
+
+## `spark-int-3-a8a4033.json`
+
+Branch `exp/int-3`, commit `a8a4033`, all 13 programs, 11 rounds, without `--all`. It continues `e3-r5` and adds the `crc32c` rewrite of `e2-r9`.
+
+- **Build and switches:** as for `e3-r5`.
+- **Result:** 5 of 44 pass (`walsh_hadamard`, `life` and `nqueens` small, `chacha20` small and large on one core), 13 fail, 1 undecided (`walsh_hadamard` large on one core, 98.2 to 112.3%; it passed in `e3-r5` with 100.1 to 111.2%), 25 not measured. All answer checks agree with naive C.
+- **`crc32c` is not faster here (0.21%), although the compiler prints `[E2] carryless-fold crc32c`.** `BuildExe.lean` drops the rewrite unless the CPU is x86-64 with `avx512f` and `vpclmulqdq`, so on this ARM machine the message is wrong.
+- **Theorems about the user's own function:** as in `e3-r5`. There is none for `crc32c`.
+- **Not ready to merge:** `lean-native lint` fails.
+
+## `x86-*.json`: five branches on lean.ci
+
+One lean.ci virtual machine (Ryzen 9 9950X3D, 16 virtual CPUs) on 24 December 2026, suite `c2ebcef`, 13 programs, 11 rounds, without `--all`, one branch after the other. lean.ci has 39 cases: no GPU, and 8 cores instead of 10.
+
+| File | Pass | Fail | Not measured | Passing cases |
+|:--|--:|--:|--:|:--|
+| `x86-e2-r9-42d5183.json` | 5 | 11 | 23 | `walsh_hadamard` and `nqueens` small and large on one core, `life` small |
+| `x86-e3-r5-ca6f590.json` | 5 | 12 | 22 | the same five |
+| `x86-int-1-35bb596.json` | 5 | 12 | 22 | the same five |
+| `x86-int-3-a8a4033.json` | 5 | 11 | 23 | the same five |
+| `x86-e7-r2b-c5945a0.json` | 2 | 12 | 25 | `lower_bound` small and large on one core |
+
+- **Answers:** all 61 checks agree with naive C for every branch.
+- **Modules and switches:** as on the Spark. `e2-r9` needs only `lake build lean-native` and `LEAN_NATIVE_E2=1`.
+- **Seven 8-core cases have no complete measurement,** because the check for load on the neighbouring cores rejected too many rounds. They are not in the files and count as not measured: `walsh_hadamard` (`e2-r9`, `int-1`, `int-3`), `nqueens` (`e2-r9`, `e3-r5`, `int-3`) and `lower_bound` (`e7-r2b`).
+- **`crc32c`** is rewritten in `e2-r9` and `int-3` (the CPU has both instructions). The build has no theorem for it.
+- **Kernel-checked theorems about the user's own function:** `walsh_hadamard` and `nqueens` in `int-1`, also `matmul` in `e3-r5` and `int-3`, none in `e2-r9`. In `e7-r2b` the kernel checks that each replaced function equals the original.
+- **Check of the files:** the verdicts were computed a second time from the raw samples with a separate script, with the same result. The expert C binaries are identical in all five files.
+
 ## Not measured
 
 - `exp/e1` (`d9a1896`) and `exp/e3-final` (`916a179`): they rely on handwritten C, which this project does not allow (C templates, and `runtime/lean_native_e3_rt.c`).
 - `exp/e2-r5`, `exp/e2-r7`, `exp/e2-r8`, `exp/e3-r4`, `exp/k1-r4` and `exp/k1-r5`: their compiler changes are part of a branch measured above.
 - `exp/e4-r4` (`47831dc`): its recogniser, `parTerm?` in `Driver/ParRecognise.lean`, accepts only a sum of squares over a range that starts at 0. None of the 13 programs is one. The same function explains the result of `e4-r2` and `e4-r3`. This version also needs an x86-64 host.
+- `exp/e4-r5` (`8af563d`): built on x86-64, not measured. With this suite's `--lto=thin` it refuses all 13 programs (`--dataflow-workers requires --lto=off`). With `--lto=off` all 13 build, but each one sequentially, with the reason `recognition`.
+- `exp/e2-r9` on the DGX Spark: its rewrites are part of `int-3`.
 
 ## Judging a file again
 
 `LEAN_NATIVE_DIR=<checkout that has the commit> python3 runner/accept.py judge results/acceptance/prototypes/<file>.json`
+
+Judge the `x86-*.json` files on an x86-64 machine. On the Spark the tool counts them against its own 44 cases and calls them not usable.
