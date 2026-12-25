@@ -67,8 +67,12 @@ class Probe:
 def stolen(cpus):
     """Seconds that the hypervisor gave to others while these CPUs wanted to run."""
     return sum(int(f[8]) for f in (l.split() for l in Path("/proc/stat").read_text().splitlines()) if f[0][3:].isdigit() and f[0].startswith("cpu") and int(f[0][3:]) in cpus) / TICK
-def ran():
-    """Per CPU, from the scheduler: nanoseconds that tasks ran, and that they waited for it."""
+def ran(cpus):
+    """Per CPU, from the scheduler: nanoseconds that tasks ran, and that they waited for it. The kernel counts the time
+    of a task only when it leaves the CPU, so step on each of these CPUs first: that interrupts whatever runs there."""
+    mine = os.sched_getaffinity(0)
+    for c in cpus: os.sched_setaffinity(0, {c})
+    os.sched_setaffinity(0, mine)
     return {int(f[0][3:]): (int(f[7]), int(f[8])) for f in (l.split() for l in Path("/proc/schedstat").read_text().splitlines()) if f[0].startswith("cpu")}
 def gpu_others():
     """Busiest foreign GPU process, percent, sampled over about one second."""
@@ -92,35 +96,37 @@ class GpuWatch:
             since = self.mark(); time.sleep(2.1)
             if self.busiest(since) <= GPU_SHARE: return
     def stop(self): self.p.terminate(); self.p.wait()
-def wait_quiet(cpus, limit=float(os.environ.get("QUIET_WAIT", 180))):
-    """Wait until other work leaves the pinned cores idle and uses at most MAX_OTHER cores in total."""
+def on_gpu(impl): return impl == "cuda" or impl.endswith("_gpu")
+def wait_quiet(cpus, gpu=False, limit=float(os.environ.get("QUIET_WAIT", 180))):
+    """Wait until other work leaves the pinned cores idle (each of them, or for GPU runs their average) and uses at most MAX_OTHER cores in total."""
     end = time.monotonic() + limit
     while time.monotonic() < end:
-        b0, r0, t0 = busy(), ran(), time.monotonic(); time.sleep(0.15); w = time.monotonic() - t0; b1, r1 = busy(), ran()
-        if sum(r1[c][0] - r0[c][0] for c in cpus) / 1e9 <= 0.02 * w * len(cpus) and sum(b1[c] - b0[c] for c in b1) / TICK <= MAX_OTHER * w: return
+        b0, r0, t0 = busy(), ran(cpus), time.monotonic(); time.sleep(0.15); w = time.monotonic() - t0; b1, r1 = busy(), ran(cpus)
+        used = [(r1[c][0] - r0[c][0]) / 1e9 for c in cpus]
+        if (sum(used) / len(cpus) if gpu else max(used)) <= 0.02 * w and sum(b1[c] - b0[c] for c in b1) / TICK <= MAX_OTHER * w: return
 def command(p, impl, n, it):
     exe = [sys.executable, "-I", str(ROOT / f"programs/{p}/naive.py")] if impl == "python" else [str(B / f"{p}.{impl.removesuffix('_gpu')}")]  # one lean-native binary for both
     return exe + [str(n), str(it)]
 def execute(p, impl, n, it, cpus):
     """-> (output fields, reason the run was disturbed or None)"""
     env = {**ENV, "THREADS": str(len(cpus)), "LEAN_NUM_THREADS": str(len(cpus)), "LEAN_NATIVE_GPU": "require" if impl.endswith("_gpu") else "off"}
-    b0, r0, s0, t0 = busy(), ran(), stolen(cpus), time.monotonic()
+    b0, r0, s0, t0 = busy(), ran(cpus), stolen(cpus), time.monotonic()
     pr = subprocess.Popen(command(p, impl, n, it), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env, preexec_fn=lambda: os.sched_setaffinity(0, cpus))
     out, err = pr.stdout.read(), pr.stderr.read()
     _, status, ru = os.wait4(pr.pid, 0); pr.returncode = os.waitstatus_to_exitcode(status)
-    wall, b1, r1 = time.monotonic() - t0, busy(), ran()
+    wall, b1, r1 = time.monotonic() - t0, busy(), ran(cpus)
     if pr.returncode: raise SystemExit(f"{p}/{impl} n={n}: exit {pr.returncode} {err[-500:]}")
     mine = ru.ru_utime + ru.ru_stime
     pinned = sum(r1[c][0] - r0[c][0] for c in cpus) / 1e9 - mine
     # On several cores one late thread delays all the others, so what counts is the core that suffered most. No thread
     # lost more than was waited for on one core, nor more than the other work on all of them.
     # A GPU run is judged by the average: its CPU threads mostly wait, and the driver's own kernel threads run on these cores.
-    gpu = impl == "cuda" or impl.endswith("_gpu"); share = len(cpus) if gpu else 1
+    gpu = on_gpu(impl); share = len(cpus) if gpu else 1
     if len(cpus) > 1 and not gpu: pinned = min(pinned, max(r1[c][1] - r0[c][1] for c in cpus) / 1e9)
     total = sum(b1[c] - b0[c] for c in b1) / TICK - mine
     why = None
     # On one core, a program that was never forced off it lost nothing: the other work ran before or after it.
-    if pinned > 0.02 * wall * share + 0.001 and (len(cpus) > 1 or ru.ru_nivcsw): why = f"other work took {100 * pinned / wall / share:.0f}% of {'the pinned cores' if gpu else 'a pinned core'}"
+    if pinned > 0.02 * wall * share + 0.001 and (len(cpus) > 1 or gpu or ru.ru_nivcsw): why = f"other work took {100 * pinned / wall / share:.0f}% of {'the pinned cores' if gpu else 'a pinned core'}"
     elif (s := stolen(cpus) - s0) > 0.02 * wall * len(cpus) + 0.01: why = f"the hypervisor took {100 * s / wall / len(cpus):.0f}% of the pinned cores"
     elif total > MAX_OTHER * wall + 0.1: why = f"other work used {total / wall:.1f} cores"
     return out.split(), why
@@ -200,7 +206,7 @@ def main():
                         time.sleep(1.1)  # let the last second be recorded
                         if (g := watch.busiest(since)) > GPU_SHARE: w = f"GPU work at {g}% shares the memory"; dropped.append(f"{impl}: {w}"); watch.wait_idle(); continue
                     if not w: probes.append(ns); break
-                    dropped.append(f"{impl}: {w}"); wait_quiet(cpus)
+                    dropped.append(f"{impl}: {w}"); wait_quiet(cpus, on_gpu(impl))
                 if w: why = f"{impl}: {w}"; break
                 got[names[j]] = [int(x) / (it - 1) for x in f[3:]]
             if gpu and not why and (g := gpu_others()) > 3: why = f"another GPU process at {g}%"
