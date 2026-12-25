@@ -48,11 +48,13 @@ python3 runner/compare.py results/results.json results/checks/lean-ci-repeat.jso
 python3 runner/pack.py <folder to keep> results/results.json results/checks/lean-ci-repeat.json <work folder>/logs/check.log
 ```
 
-- `setup_rattle.sh` builds the pinned commit `3237c14` from source, because Rattle has no binary release. It took 1 h 40 min and 24 GB of memory on that VM. A finished stage is kept.
+- `setup_rattle.sh` builds the pinned commit `3237c14` from source, because Rattle has no binary release. It took 1 h 40 min and 24 GB of memory on that VM. A finished stage is kept. A second build from scratch on another lean.ci VM gave the same compiler; [its record](results/checks/rattle-rebuild/README.md) also has two measured runs, which do not fully agree.
 - `build.py` deletes the binaries of earlier builds. If a version does not compile it builds the others, lists the failure in `build.json` and fails.
 - `bench.py` measures nothing if a version is missing or changed since `build.py` recorded its hash. It fails if an answer is wrong or a planned cell stays incomplete. It writes to `results/results.json` only on a lean.ci VM, and to `results/spark.json` only on a DGX Spark; anywhere else, give `--out`.
 - `compare.py` fails if either run is incomplete, or if the repeat gives another answer or a median that moved by more than 5%, or if a cell ran next to a neighbour judged by the quieter of the two runs. Files from before 2026-12-24 need `--legacy`.
 - `pack.py` keeps the measured binaries, their hashes and the logs, in parts small enough to copy off a VM. Do this before the VM goes away.
+
+lean.ci VMs do not all have the same CPU: the published results come from a Ryzen 9 9950X, and another VM had a 9950X3D. Compare times only between runs on the same CPU; `compare.py` refuses the others.
 
 On an x86-64 CPU other than Zen 5, set `TARGET_CPU=native` for both setup and runs. That tests the suite; its times do not belong next to the published ones.
 Without AVX-512 the expert C does not compile: also set `ONLY=c_naive,rust,rattle` (any list with `c_naive`) for setup, checks and runs.
@@ -74,5 +76,18 @@ python3 runner/export_site.py <site data directory>
 ```
 
 `--no-gpu` skips the GPU cells and `--resume` keeps finished ones, for machines that are shared. Compiler versions, exact commands, threads, machine load, discarded rounds and every sample are in the result files.
+
+## Acceptance
+
+lean-native is accepted when a commit on its `main` reaches 99% of the expert's throughput in every applicable case: expert C on one core at both sizes and on all pinned cores, and CUDA C on the GPU. That is 44 cases on the DGX Spark and 39 on lean.ci.
+
+```bash
+ONLY=c_naive,c_expert,lean_native,cuda python3 runner/build.py     # LEAN_NATIVE_DIR=<checkout with a built lean-native>
+python3 runner/accept.py run --out results/acceptance/<name>.json  # [--rounds 31] [--all] [program ...]
+python3 runner/accept.py judge results/acceptance/<name>.json      # judge again without measuring
+python3 tests/test_accept.py
+```
+
+A case passes only if the whole confidence interval is at 99% or above. Commits that are not on `main` are reported as prototypes and are never accepted. A GPU version that runs on the CPU fails, and a file that lacks evidence (hashes, input size, threads, use of the GPU, a quiet probe) counts as not measured. `build.py` refuses a lean-native that is not built from the files checked out, and records its hash and any `LEAN_NATIVE_*` switches; a build with switches is a prototype. Looser limits for noise are not accepted. The benchmark programs stay naive, and speed says nothing about proofs: lean-native's own lint and trust checks have to pass as well.
 
 Each program lives in `programs/<name>/`: `io.h` builds the input and hashes the answer for C, `naive.*` and `expert.*` are the versions. `legacy/` holds the earlier races and their site assets.

@@ -67,11 +67,19 @@ def all_commands(p, t):
                           *[f"{c}={RATTLE}/bazel-bin/library/{c}/{c}.rti" for c in libs], f"{p}={rattle_source(p)},core,std"]]
     if p in GPU:
         yield "cuda", [[t["nvcc"], "-O3", "-std=c++17", "--extended-lambda", "-arch=sm_121", "-Xcompiler", "-Wno-unused-function", "-o", B / f"{p}.cuda", d / "expert.cu"]]
+def switches():
+    """Settings that change what lean-native generates. A build with any of them is not the default one."""
+    return {k: v for k, v in sorted(os.environ.items()) if k.startswith("LEAN_NATIVE_") and k not in ("LEAN_NATIVE_DIR", "LEAN_NATIVE_TELEMETRY", "LEAN_NATIVE_CACHE_DISABLE")}
+def check_fresh(t):
+    """The compiler has to come from the commit that is recorded, not from what was checked out before."""
+    r = subprocess.run([str(Path(t["lean"]).parent / "lake"), "build", "--no-build", "lean-native"], cwd=LEAN_NATIVE, capture_output=True, text=True, env={**os.environ, "PATH": f"{Path(t['lean']).parent}:{os.environ['PATH']}"})
+    if r.returncode: raise SystemExit(f"lean-native in {LEAN_NATIVE} is not built from the files checked out there: run `lake build lean-native`\n{(r.stdout + r.stderr)[-600:]}")
 def main(only):
     B.mkdir(exist_ok=True); (ROOT / "results").mkdir(exist_ok=True)
     check_cpu(); t = tools(); git = lambda d: sh(["git", "-C", d, "describe", "--always", "--dirty", "--abbrev=40"]).strip()
     if USE_RATTLE and (have := git(RATTLE)) != RATTLE_COMMIT: raise SystemExit(f"Rattle is at {have}, the suite pins {RATTLE_COMMIT}")
     if unknown := set(only) - set(PROGRAMS): raise SystemExit(f"no such program: {', '.join(sorted(unknown))}")
+    if wanted("lean_native"): check_fresh(t)
     env = {**os.environ, "LEAN_NATIVE_TELEMETRY": "off", "LEAN_NUM_THREADS": "1",
            "PATH": f"{Path(t['lean']).parent}:{os.environ['PATH']}", "ZIG_LOCAL_CACHE_DIR": str(B / "zig-cache"), "ZIG_GLOBAL_CACHE_DIR": str(B / "zig-cache")}
     for f in [B / "build.json", B / "probe"] + [B / f"{p}.{i}{x}" for p in PROGRAMS for i in IMPLS for x in ("", ".receipt.json")]: f.unlink(missing_ok=True)
@@ -91,6 +99,7 @@ def main(only):
     used = {x for i, xs in TOOLS.items() if wanted(i) and (i != "rattle" or USE_RATTLE) and (i != "cuda" or GPU) for x in xs}
     info = {"versions": {**{k: v() for k, v in version.items() if k in used}, "python": sys.version.split()[0]},
             "target_cpu": os.environ.get("TARGET_CPU") or "default",
+            **({"lean_native": {"sha256": sha256(t["lean_native"]), "switches": switches()}} if wanted("lean_native") else {}),
             "binaries": {f"{p}/{i}": sha256(B / f"{p}.{i}") for p, i, _ in jobs if f"{p}/{i}" not in failed}, "failed": dict(sorted(failed.items())),
             **({"rattle_files": {str(f.relative_to(RATTLE)): sha256(f) for f in rattle_files()}} if USE_RATTLE else {}),
             "commands": {f"{p}/{i}": [" ".join(map(rel, c)) for c in cs] for p, i, cs in jobs}}

@@ -95,7 +95,7 @@ def command(p, impl, n, it):
     return exe + [str(n), str(it)]
 def execute(p, impl, n, it, cpus):
     """-> (output fields, reason the run was disturbed or None)"""
-    env = {**ENV, "THREADS": str(len(cpus)), "LEAN_NUM_THREADS": str(len(cpus)), "LEAN_NATIVE_GPU": "on" if impl.endswith("_gpu") else "off"}
+    env = {**ENV, "THREADS": str(len(cpus)), "LEAN_NUM_THREADS": str(len(cpus)), "LEAN_NATIVE_GPU": "require" if impl.endswith("_gpu") else "off"}
     b0, r0, s0, t0 = busy(), ran(), stolen(cpus), time.monotonic()
     pr = subprocess.Popen(command(p, impl, n, it), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env, preexec_fn=lambda: os.sched_setaffinity(0, cpus))
     out, err = pr.stdout.read(), pr.stderr.read()
@@ -115,11 +115,15 @@ def check_binaries(info, plan):
     if "failed" not in info: raise SystemExit("build.json is from an older build.py: run runner/build.py again")
     need = {f"{p}/{i.removesuffix('_gpu')}" for p, cell, _, _, impls in plan for i in [i for i, _ in impls] + [reference(p, cell)] if i != "python"}
     if gone := sorted(need - set(info["binaries"])): raise SystemExit("not built: " + ", ".join(k + (" (did not compile)" if k in info["failed"] else "") for k in gone) + ". Nothing was measured.")
-    bad = [k for k, h in info["binaries"].items() if hashlib.file_digest(open(B / k.replace("/", "."), "rb"), "sha256").hexdigest() != h]
+    unchanged(info)
+def unchanged(info):
+    bad = [k for k, h in info["binaries"].items() if hashlib.sha256((B / k.replace("/", ".")).read_bytes()).hexdigest() != h]
     if bad: raise SystemExit(f"changed since runner/build.py: {', '.join(bad)}")
 def reference(p, cell): return "c_naive" if cell.startswith("small") or PROGRAMS[p][2] else "c_expert"
 def save(path, res):
     path.parent.mkdir(exist_ok=True); tmp = path.with_suffix(".tmp"); tmp.write_text(json.dumps(res, indent=1) + "\n"); tmp.replace(path)
+def suite_commit(): return subprocess.run(["git", "-C", ROOT, "describe", "--always", "--dirty", "--abbrev=40"], capture_output=True, text=True).stdout.strip()
+SAME = ("versions", "rounds", "binaries", "target_cpu", "host", "suite", "lean_native")  # what a file needs to have in common with the run that resumes it
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--rounds", type=int, default=11); ap.add_argument("--out", help=f"default on the published machine: {RESULTS}")
     ap.add_argument("--cell"); ap.add_argument("--no-gpu", action="store_true"); ap.add_argument("--resume", action="store_true", help="keep the complete cells already in --out"); ap.add_argument("programs", nargs="*"); a = ap.parse_args()
@@ -135,11 +139,11 @@ def main():
     check_binaries(info, plan)
     res = {"schema": "native-benchmarks.v2", "date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "rounds": a.rounds,
            "host": here, "planned": [f"{p}/{cell}" for p, cell, *_ in plan],
-           "suite": subprocess.run(["git", "-C", ROOT, "describe", "--always", "--dirty", "--abbrev=40"], capture_output=True, text=True).stdout.strip(), **info, "cells": []}
+           "suite": suite_commit(), **info, "cells": []}
     o = ROOT / a.out; known = None
     if a.resume and o.exists():
         old = json.loads(o.read_text())
-        if diff := [k for k in ("versions", "rounds", "binaries", "target_cpu", "host", "suite") if old.get(k) != res[k]]: raise SystemExit(f"--resume: {', '.join(diff)} differ from the finished cells")
+        if diff := [k for k in SAME if old.get(k) != res.get(k)]: raise SystemExit(f"--resume: {', '.join(diff)} differ from the finished cells")
         # Unfinished cells are measured again if they are planned now. The others stay, with what was discarded.
         res = {**{k: v for k, v in old.items() if k not in res}, **res, "cells": old["cells"]}; known = old.get("probe", {}).get("best_ns")
         res["planned"] = list(dict.fromkeys(old["planned"] + res["planned"]))
