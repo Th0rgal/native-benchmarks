@@ -148,12 +148,16 @@ def main():
         res = {**{k: v for k, v in old.items() if k not in res}, **res, "cells": old["cells"]}; known = old.get("probe", {}).get("best_ns")
         res["planned"] = list(dict.fromkeys(old["planned"] + res["planned"]))
     probe = Probe(known) if X86 else None
-    if probe: probe.recheck(res)
+    if probe:
+        probe.recheck(res)
+        if res["cells"]: save(o, res)  # a rejection counts even if nothing is measured after it
     again = {(p, cell) for p, cell, *_ in plan}; res["cells"] = [c for c in res["cells"] if c["complete"] or (c["program"], c["cell"]) not in again]
     have = {(c["program"], c["cell"]) for c in res["cells"]}
     for p, cell, n, cpus, impls in plan:
         if (p, cell) in have: continue
-        if probe: probe.calibrate()
+        if probe:
+            probe.calibrate(); probe.recheck(res)
+            if res["cells"]: save(o, res)
         gpu = cell.endswith("gpu"); want = {}
         for it in {i for _, i in impls}:
             want[it] = execute(p, reference(p, cell), n, it, cpus)[0][:3]
