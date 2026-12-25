@@ -51,7 +51,7 @@ python3 runner/pack.py <folder to keep> results/results.json results/checks/lean
 - `setup_rattle.sh` builds the pinned commit `3237c14` from source, because Rattle has no binary release. It took 1 h 40 min and 24 GB of memory on that VM. A finished stage is kept. A second build from scratch on another lean.ci VM gave the same compiler; [its record](results/checks/rattle-rebuild/README.md) also has two measured runs, which do not fully agree.
 - `build.py` deletes the binaries of earlier builds. If a version does not compile it builds the others, lists the failure in `build.json` and fails.
 - `bench.py` measures nothing if a version is missing or changed since `build.py` recorded its hash. It fails if an answer is wrong or a planned cell stays incomplete. It writes to `results/results.json` only on a lean.ci VM, and to `results/spark.json` only on a DGX Spark; anywhere else, give `--out`.
-- `compare.py` fails if either run is incomplete, or if the repeat gives another answer or a median that moved by more than 5%. Files from before 2026-12-24 need `--legacy`.
+- `compare.py` fails if either run is incomplete, or if the repeat gives another answer or a median that moved by more than 5%, or if a cell ran next to a neighbour judged by the quieter of the two runs. Files from before 2026-12-24 need `--legacy`.
 - `pack.py` keeps the measured binaries, their hashes and the logs, in parts small enough to copy off a VM. Do this before the VM goes away.
 
 lean.ci VMs do not all have the same CPU: the published results come from a Ryzen 9 9950X, and another VM had a 9950X3D. Compare times only between runs on the same CPU; `compare.py` refuses the others.

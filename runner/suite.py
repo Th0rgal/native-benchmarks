@@ -37,8 +37,10 @@ NATIVE_THREADS, NATIVE_GPU = [], []
 NO_RATTLE = os.environ.get("NO_RATTLE", "") not in ("", "0")
 # ONLY=c_naive,rust,rattle builds, checks and times just these versions, for example on a CPU without AVX-512.
 ONLY = set(filter(None, os.environ.get("ONLY", "").split(",")))
+VERSIONS = {"c_naive", "c_expert", "rust", "zig", "lean_stock", "lean_native", "rattle", "cuda", "python"}
+if unknown := ONLY - VERSIONS: raise SystemExit(f"ONLY: no such version: {', '.join(sorted(unknown))}")
 if ONLY and "c_naive" not in ONLY: raise SystemExit("ONLY needs c_naive: the answers are compared with it")
-def wanted(impl): return not ONLY or impl in ONLY
+def wanted(impl): return not ONLY or impl.removesuffix("_gpu") in ONLY
 RATTLE_COMMIT = "3237c1496bb7566637d2bacf51c67d8c984d4e56"
 RATTLE = [("rattle", 8)] if X86 and not NO_RATTLE else []
 

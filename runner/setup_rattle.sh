@@ -22,7 +22,7 @@ cd "$W/src/rattle"
 if [ ! -x build/rattle ]; then
   get https://static.rust-lang.org/rustup/archive/1.29.1/x86_64-unknown-linux-gnu/rustup-init rustup-init $RUSTUP
   chmod +x "$W/dl/rustup-init"; "$W/dl/rustup-init" -y -q --no-modify-path --default-toolchain none --profile minimal
-  (cd ../antt && rustup toolchain install && rustup target add x86_64-unknown-linux-musl)   # antt/rust-toolchain.toml chooses the version
+  (cd ../antt && rustup toolchain install --no-self-update && rustup target add x86_64-unknown-linux-musl)   # antt/rust-toolchain.toml chooses the version
   # The steps of rattle/bootstrap.sh, except that a finished stage is not thrown away.
   source bootstrap/steps.sh
   export ANTT_CACHE_DIR=$PWD/build/stage1/antt-cache; mkdir -p build/done

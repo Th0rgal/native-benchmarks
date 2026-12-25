@@ -7,11 +7,12 @@ from pathlib import Path
 from suite import PROGRAMS, GPU, X86, NO_RATTLE, RATTLE_COMMIT, wanted
 ROOT = Path(__file__).resolve().parent.parent
 B = ROOT / "build"
-LEAN_NATIVE = Path(os.environ.get("LEAN_NATIVE_DIR", ROOT.parent / "lean-native")).resolve()
+LEAN_NATIVE = Path(os.environ.get("LEAN_NATIVE_DIR") or ROOT.parent / "lean-native").resolve()
 NIXPKGS = "a349d4b3ce421fa2a68b233bf13609665ebf0884"  # clang 23.1.5
 CPU = os.environ.get("TARGET_CPU") or ("znver5" if X86 else "cortex-x925")
 CFLAGS = [f"-march={CPU}"] if X86 else [f"-mcpu={CPU}+crc+aes+sha2+sha3"]
-RATTLE = Path(os.environ.get("RATTLE_DIR", ROOT.parent / "rattle/rattle")).resolve()
+USE_RATTLE = X86 and not NO_RATTLE and wanted("rattle")
+RATTLE = Path(os.environ.get("RATTLE_DIR") or ROOT.parent / "rattle/rattle").resolve()
 def sh(cmd, **kw):
     r = subprocess.run([str(c) for c in cmd], capture_output=True, text=True, **kw)
     if r.returncode:
@@ -31,7 +32,7 @@ def nix_clang():
     return next(f"{o}/bin/clang" for o in out if os.path.exists(f"{o}/bin/clang"))
 def tools():
     clang = os.environ.get("CLANG") or nix_clang()
-    lean = Path(os.environ.get("LEAN_TOOLCHAIN") or Path(os.environ["ELAN_HOME"]) / "toolchains/leanprover--lean4---v4.36.0") / "bin"
+    lean = Path(os.environ.get("LEAN_TOOLCHAIN") or Path(os.environ.get("ELAN_HOME") or Path.home() / ".elan") / "toolchains/leanprover--lean4---v4.36.0") / "bin"
     return {"clang": clang, "rustc": os.environ.get("RUSTC", "rustc"), "zig": os.environ.get("ZIG", "zig"), "nvcc": "nvcc",
             "lean": str(lean / "lean"), "leanc": str(lean / "leanc"), "lean_native": str(LEAN_NATIVE / ".lake/build/bin/lean-native")}
 def lean_source(p):
@@ -47,6 +48,7 @@ def rattle_source(p):
     (d / "main.rs").write_text(s.replace(head, "mod harness;")); return d / "main.rs"
 def rattle_files(): return [RATTLE / "build/rattle"] + [RATTLE / f"bazel-bin/library/{c}/{c}.rti" for c in RATTLE_LIBS]
 RATTLE_LIBS = ["core", "os", "access", "heap", "global", "alloc", "std"]
+TOOLS = {"c_naive": ["clang"], "c_expert": ["clang"], "rust": ["rustc"], "zig": ["zig"], "lean_stock": ["lean"], "lean_native": ["lean", "lean-native"], "rattle": ["rattle"], "cuda": ["nvcc"]}
 IMPLS = ("c_naive", "c_expert", "rust", "zig", "lean_stock", "lean_native", "rattle", "cuda")
 def commands(p, t): return [(i, c) for i, c in all_commands(p, t) if wanted(i)]
 def all_commands(p, t):
@@ -59,7 +61,7 @@ def all_commands(p, t):
     src = lean_source(p)
     yield "lean_stock", [[t["lean"], "-c", f"{src}.c", src], [t["leanc"], "-O3", f"-march={CPU}" if X86 else f"-mcpu={CPU}", "-o", B / f"{p}.lean_stock", f"{src}.c"]]
     yield "lean_native", [[t["lean_native"], "build-exe", src, "-o", B / f"{p}.lean_native", "--backend=hybrid", "--lto=thin", "--enable-dataflow", "--backend-receipt", B / f"{p}.receipt.json"]]
-    if X86 and not NO_RATTLE:
+    if USE_RATTLE:
         libs = RATTLE_LIBS
         yield "rattle", [[RATTLE / "build/rattle", "build", "--unproved", "-O3", "--crate-name", p, "--output", B / f"{p}.rattle", "--library-crates", ",".join(libs),
                           *[f"{c}={RATTLE}/bazel-bin/library/{c}/{c}.rti" for c in libs], f"{p}={rattle_source(p)},core,std"]]
@@ -68,7 +70,7 @@ def all_commands(p, t):
 def main(only):
     B.mkdir(exist_ok=True); (ROOT / "results").mkdir(exist_ok=True)
     check_cpu(); t = tools(); git = lambda d: sh(["git", "-C", d, "describe", "--always", "--dirty", "--abbrev=40"]).strip()
-    if X86 and not NO_RATTLE and (have := git(RATTLE)) != RATTLE_COMMIT: raise SystemExit(f"Rattle is at {have}, the suite pins {RATTLE_COMMIT}")
+    if USE_RATTLE and (have := git(RATTLE)) != RATTLE_COMMIT: raise SystemExit(f"Rattle is at {have}, the suite pins {RATTLE_COMMIT}")
     if unknown := set(only) - set(PROGRAMS): raise SystemExit(f"no such program: {', '.join(sorted(unknown))}")
     env = {**os.environ, "LEAN_NATIVE_TELEMETRY": "off", "LEAN_NUM_THREADS": "1",
            "PATH": f"{Path(t['lean']).parent}:{os.environ['PATH']}", "ZIG_LOCAL_CACHE_DIR": str(B / "zig-cache"), "ZIG_GLOBAL_CACHE_DIR": str(B / "zig-cache")}
@@ -84,11 +86,13 @@ def main(only):
     if X86: sh([t["clang"], "-O2", "-pthread", "-o", B / "probe", ROOT / "common/probe.c"])
     with cf.ThreadPoolExecutor(int(os.environ.get("JOBS", 4))) as ex: list(ex.map(job, jobs))
     rel = lambda c: str(c).replace(str(ROOT), ".").replace(str(LEAN_NATIVE), "$LEAN_NATIVE_DIR")
-    info = {"versions": {"clang": sh([t["clang"], "--version"]).splitlines()[0], "rustc": sh([t["rustc"], "--version"]).strip(), "zig": sh([t["zig"], "version"]).strip(),
-                         "lean": sh([t["lean"], "--version"]).strip(), **(({} if NO_RATTLE else {"rattle": git(RATTLE)}) if X86 else {"nvcc": sh([t["nvcc"], "--version"]).splitlines()[-1]}), "lean-native": git(LEAN_NATIVE), "python": sys.version.split()[0]},
+    version = {"clang": lambda: sh([t["clang"], "--version"]).splitlines()[0], "rustc": lambda: sh([t["rustc"], "--version"]).strip(), "zig": lambda: sh([t["zig"], "version"]).strip(),
+               "lean": lambda: sh([t["lean"], "--version"]).strip(), "rattle": lambda: git(RATTLE), "nvcc": lambda: sh([t["nvcc"], "--version"]).splitlines()[-1], "lean-native": lambda: git(LEAN_NATIVE)}
+    used = {x for i, xs in TOOLS.items() if wanted(i) and (i != "rattle" or USE_RATTLE) and (i != "cuda" or GPU) for x in xs}
+    info = {"versions": {**{k: v() for k, v in version.items() if k in used}, "python": sys.version.split()[0]},
             "target_cpu": os.environ.get("TARGET_CPU") or "default",
             "binaries": {f"{p}/{i}": sha256(B / f"{p}.{i}") for p, i, _ in jobs if f"{p}/{i}" not in failed}, "failed": dict(sorted(failed.items())),
-            **({"rattle_files": {str(f.relative_to(RATTLE)): sha256(f) for f in rattle_files()}} if X86 and not NO_RATTLE else {}),
+            **({"rattle_files": {str(f.relative_to(RATTLE)): sha256(f) for f in rattle_files()}} if USE_RATTLE else {}),
             "commands": {f"{p}/{i}": [" ".join(map(rel, c)) for c in cs] for p, i, cs in jobs}}
     (B / "build.json").write_text(json.dumps(info, indent=1))
     print(f"built {len(jobs) - len(failed)} of {len(jobs)} binaries"); print(json.dumps(info["versions"], indent=1))
