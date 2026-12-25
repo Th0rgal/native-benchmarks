@@ -63,6 +63,14 @@ class Runner(Base):
     def test_compare_refuses_a_run_that_was_slow_as_a_whole(self):
         self.run_("bench", RETRIES="50"); r = self.read(); r["probe"]["best_ns"]["1"] = 1500; (self.d / "b.json").write_text(json.dumps(r))
         self.assertIn("50% slower during one whole run", self.run_("compare", "results/results.json", "b.json", ok=False))
+    def test_compare_judges_every_cell_against_the_quieter_run(self):
+        self.run_("bench", RETRIES="50"); r = self.read(); r["probe"]["best_ns"]["1"] = 1080; r["cells"][0]["probe_max_ns"] = 1180; (self.d / "b.json").write_text(json.dumps(r))
+        self.assertRegex(self.run_("compare", "results/results.json", "b.json", ok=False), r"NEIGHBOUR 1\d\.\d%  p/small-1core in b.json")
+    def test_resume_keeps_what_it_does_not_measure_again(self):
+        self.run_("bench", RETRIES="50"); r = self.read(); r["cells"][0].update(complete=False, dropped=["rust: noise"]); r["cells"].append({"program": "p", "cell": "large-gpu", "n": 9, "complete": False, "failed": "no answer"}); r["extra"] = [1]
+        (self.d / "results/results.json").write_text(json.dumps(r)); self.run_("bench", "--resume", "--cell", "large-1core", ok=False); new = self.read()
+        self.assertEqual({c["cell"]: c["complete"] for c in new["cells"]}, {"small-1core": False, "large-1core": True, "large-gpu": False}); self.assertEqual((new["cells"][0]["dropped"], new["extra"]), (["rust: noise"], [1]))
+        self.run_("bench", "--resume", "--cell", "small-1core", ok=False, RETRIES="50"); self.assertEqual({c["cell"]: c["complete"] for c in self.read()["cells"]}, {"small-1core": True, "large-1core": True, "large-gpu": False})
     def test_compare_refuses_an_unfinished_run(self):
         self.run_("bench", RETRIES="50"); r = self.read(); r["cells"].pop(); (self.d / "b.json").write_text(json.dumps(r))
         self.assertIn("b.json is incomplete: p/large-1core", self.run_("compare", "results/results.json", "b.json", ok=False))

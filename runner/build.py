@@ -7,11 +7,11 @@ from pathlib import Path
 from suite import PROGRAMS, GPU, X86, NO_RATTLE, RATTLE_COMMIT
 ROOT = Path(__file__).resolve().parent.parent
 B = ROOT / "build"
-LEAN_NATIVE = Path(os.environ.get("LEAN_NATIVE_DIR", ROOT.parent / "lean-native")).resolve()
+LEAN_NATIVE = Path(os.environ.get("LEAN_NATIVE_DIR") or ROOT.parent / "lean-native").resolve()
 NIXPKGS = "a349d4b3ce421fa2a68b233bf13609665ebf0884"  # clang 23.1.5
 CPU = os.environ.get("TARGET_CPU") or ("znver5" if X86 else "cortex-x925")
 CFLAGS = [f"-march={CPU}"] if X86 else [f"-mcpu={CPU}+crc+aes+sha2+sha3"]
-RATTLE = Path(os.environ.get("RATTLE_DIR", ROOT.parent / "rattle/rattle")).resolve()
+RATTLE = Path(os.environ.get("RATTLE_DIR") or ROOT.parent / "rattle/rattle").resolve()
 def sh(cmd, **kw):
     r = subprocess.run([str(c) for c in cmd], capture_output=True, text=True, **kw)
     if r.returncode:
