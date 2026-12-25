@@ -35,7 +35,10 @@ NATIVE_LARGE = [p for p, (_, _, naive) in PROGRAMS.items() if naive]
 NATIVE_THREADS, NATIVE_GPU = [], []
 # Rattle only makes x86-64 Linux programs. NO_RATTLE=1 skips it, for machines without a Rattle build.
 NO_RATTLE = os.environ.get("NO_RATTLE", "") not in ("", "0")
+RATTLE_COMMIT = "3237c1496bb7566637d2bacf51c67d8c984d4e56"
 RATTLE = [("rattle", 8)] if X86 and not NO_RATTLE else []
+
+RESULTS = "results/results.json" if X86 else "results/spark.json"  # of the published machine of each kind
 
 def cells():
     """(program, cell, n, cpus, [(implementation, iterations)])"""

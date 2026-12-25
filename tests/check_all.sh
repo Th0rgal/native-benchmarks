@@ -5,11 +5,14 @@ export BIN=${BUILD:-build} THREADS_MANY=${THREADS_MANY:-$(python3 -c 'import sys
 one(){ p=$1 n=$2; a=($($BIN/$p.c_naive $n 3)); bad=""
   [ ${#a[@]} = 4 ] || bad=" c_naive:no-answer"
   [ "${NO_RATTLE:-0}" = 0 ] && [ $(uname -m) = x86_64 ] && r=rattle || r=
+  # run <expected> <label> <command...>: tells a wrong answer from a crash or a timeout
+  run(){ want=$1 label=$2; shift 2; r=($(timeout 120 "$@" 2>/dev/null; echo "exit=$?")); s=${r[-1]#exit=}
+    if [ "$s" != 0 ]; then bad="$bad $label:$([ $s = 124 ] && echo TIMEOUT || echo "CRASH($s)")"; elif [ "$want" != "${r[*]:0:3}" ]; then bad="$bad $label:MISMATCH"; fi; }
   for i in c_expert rust zig lean_stock lean_native $r; do
     [ -x $BIN/$p.$i ] || { bad="$bad $i:not-built"; continue; }
-    r=($(LEAN_NATIVE_GPU=off LEAN_NUM_THREADS=1 timeout 120 $BIN/$p.$i $n 3)); [ "${a[*]:0:3}" = "${r[*]:0:3}" ] || bad="$bad $i:MISMATCH"
+    LEAN_NATIVE_GPU=off LEAN_NUM_THREADS=1 run "${a[*]:0:3}" $i $BIN/$p.$i $n 3
   done
-  r=($(THREADS=$THREADS_MANY $BIN/$p.c_expert $n 3)); [ "${a[*]:0:3}" = "${r[*]:0:3}" ] || bad="$bad c_expert-threads:MISMATCH"
+  [ ! -x $BIN/$p.c_expert ] || THREADS=$THREADS_MANY run "${a[*]:0:3}" c_expert-threads $BIN/$p.c_expert $n 3
   echo "$p n=$n ${bad:-ok}"; [ -z "$bad" ]; }
 export -f one
 sizes(){ p=$1; shift; for n in "$@"; do echo "$p $n"; done; }
