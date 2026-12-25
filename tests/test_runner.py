@@ -64,6 +64,11 @@ class Runner(Base):
     def test_compare_refuses_a_run_that_was_slow_as_a_whole(self):
         self.run_("bench", RETRIES="50"); r = self.read(); r["probe"]["best_ns"]["1"] = 1500; (self.d / "b.json").write_text(json.dumps(r))
         self.assertIn("50% slower during one whole run", self.run_("compare", "results/results.json", "b.json", ok=False))
+        r["probe"]["limit"] = 2.0; (self.d / "b.json").write_text(json.dumps(r))
+        for order in (("results/results.json", "b.json"), ("b.json", "results/results.json")): self.assertIn("50% slower", self.run_("compare", *order, ok=False))
+    def test_a_rejection_is_saved_even_if_nothing_is_measured_after_it(self):
+        self.run_("bench", RETRIES="50"); r = self.read(); r["probe"]["best_ns"]["1"] = 1050; r["cells"][0]["probe_max_ns"] = 1140; (self.d / "results/results.json").write_text(json.dumps(r))
+        self.assertIn("REJECTED", self.run_("bench", "--resume", "--cell", "large-1core", ok=False)); r = self.read(); self.assertEqual(([c["complete"] for c in r["cells"]], r["probe"]["best_ns"]["1"]), ([False, True], 1000))
     def test_compare_judges_every_cell_against_the_quieter_run(self):
         self.run_("bench", RETRIES="50"); r = self.read(); r["probe"]["best_ns"]["1"] = 1080; r["cells"][0]["probe_max_ns"] = 1180; (self.d / "b.json").write_text(json.dumps(r))
         self.assertRegex(self.run_("compare", "results/results.json", "b.json", ok=False), r"NEIGHBOUR 1\d\.\d%  p/small-1core in b.json")
