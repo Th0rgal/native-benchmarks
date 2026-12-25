@@ -13,11 +13,18 @@ run, so a neighbour that is there from the start does not become the normal case
 before a faster probe was seen are rejected afterwards.
 
 Exits with 1 unless every planned cell is complete. The file lists what was planned."""
-import argparse, hashlib, json, os, statistics as st, subprocess, sys, tempfile, time
+import argparse, hashlib, json, os, resource, statistics as st, subprocess, sys, tempfile, time
 from pathlib import Path
 import host
 from suite import PROGRAMS, RESULTS, cells, FAST, X86
-SLOW = set(range(os.cpu_count())) - set(FAST)
+ALL = os.sched_getaffinity(0)
+def away():
+    """CPUs for the runner itself: not the pinned ones, nor the other hardware threads of their cores if there is a choice."""
+    def shared(c):
+        try: t = Path(f"/sys/devices/system/cpu/cpu{c}/topology/thread_siblings_list").read_text().strip()
+        except OSError: return False
+        return any(int(a) <= f <= int(b or a) for a, _, b in (r.partition("-") for r in t.split(",")) for f in FAST)
+    rest = ALL - set(FAST); return {c for c in rest if not shared(c)} or rest or ALL
 ROOT = Path(__file__).resolve().parent.parent
 B = ROOT / os.environ.get("BUILD", "build")
 MAX_OTHER = float(os.environ.get("MAX_OTHER_CORES", 4))  # raise only for inputs that fit in the private cache
@@ -47,7 +54,7 @@ class Probe:
     def calibrate(self):
         """Every CPU alone: one of them without a neighbour is enough to know what quiet looks like."""
         for _ in range(3):
-            for c in sorted(os.sched_getaffinity(0)): self([c])
+            for c in sorted(ALL): self([c])
     def slowdown(self, ns, cpus): return slowdown(self.best, ns, cpus)
     def recheck(self, res):
         """Reject cells that were accepted against a baseline that turned out to be slow."""
@@ -59,9 +66,18 @@ class Probe:
 def stolen(cpus):
     """Seconds that the hypervisor gave to others while these CPUs wanted to run."""
     return sum(int(f[8]) for f in (l.split() for l in Path("/proc/stat").read_text().splitlines()) if f[0][3:].isdigit() and f[0].startswith("cpu") and int(f[0][3:]) in cpus) / TICK
-def ran():
-    """Nanoseconds of task time per CPU, from the scheduler."""
-    return {int(f[0][3:]): int(f[7]) for f in (l.split() for l in Path("/proc/schedstat").read_text().splitlines()) if f[0].startswith("cpu")}
+def ran(cpus):
+    """Per CPU, from the scheduler: nanoseconds that tasks ran, and that they waited for it. The kernel counts the time
+    of a task only when it leaves the CPU, so step on each of these CPUs first: that interrupts whatever runs there."""
+    mine = os.sched_getaffinity(0)
+    try:
+        for c in cpus: os.sched_setaffinity(0, {c})
+    finally: os.sched_setaffinity(0, mine)
+    return {int(f[0][3:]): (int(f[7]), int(f[8])) for f in (l.split() for l in Path("/proc/schedstat").read_text().splitlines()) if f[0].startswith("cpu")}
+def own(cpus):
+    """CPU seconds of the runner itself, if it has no CPU but the pinned ones: that is not other work."""
+    if not os.sched_getaffinity(0) <= set(cpus): return 0
+    u = resource.getrusage(resource.RUSAGE_SELF); return u.ru_utime + u.ru_stime
 def gpu_others():
     """Busiest foreign GPU process, percent, sampled over about one second."""
     o = subprocess.run(["nvidia-smi", "pmon", "-c", "1", "-s", "u"], capture_output=True, text=True).stdout
@@ -71,7 +87,7 @@ class GpuWatch:
     """Records GPU use every second while CPU cells run: the GPU shares its memory with the CPU, so foreign GPU work can slow single runs up to 3.5x; medians did not move below 40% use."""
     def __init__(self):
         self.f = tempfile.TemporaryFile("w+")
-        self.p = subprocess.Popen(["nvidia-smi", "pmon", "-s", "u", "-d", "1"], stdout=self.f, stderr=subprocess.DEVNULL, preexec_fn=lambda: os.sched_setaffinity(0, SLOW))
+        self.p = subprocess.Popen(["nvidia-smi", "pmon", "-s", "u", "-d", "1"], stdout=self.f, stderr=subprocess.DEVNULL)  # on the CPUs of the runner
     def mark(self): return os.fstat(self.f.fileno()).st_size
     def busiest(self, since):
         if self.p.poll() is not None: raise SystemExit("nvidia-smi pmon stopped")
@@ -84,30 +100,37 @@ class GpuWatch:
             since = self.mark(); time.sleep(2.1)
             if self.busiest(since) <= GPU_SHARE: return
     def stop(self): self.p.terminate(); self.p.wait()
-def wait_quiet(cpus, limit=float(os.environ.get("QUIET_WAIT", 180))):
-    """Wait until other work leaves the pinned cores idle and uses at most MAX_OTHER cores in total."""
+def on_gpu(impl): return impl == "cuda" or impl.endswith("_gpu")
+def wait_quiet(cpus, gpu=False, limit=float(os.environ.get("QUIET_WAIT", 180))):
+    """Wait until other work leaves the pinned cores idle (each of them, or for GPU runs their average) and uses at most MAX_OTHER cores in total."""
     end = time.monotonic() + limit
     while time.monotonic() < end:
-        b0, r0, t0 = busy(), ran(), time.monotonic(); time.sleep(0.15); w = time.monotonic() - t0; b1, r1 = busy(), ran()
-        if sum(r1[c] - r0[c] for c in cpus) / 1e9 <= 0.02 * w * len(cpus) and sum(b1[c] - b0[c] for c in b1) / TICK <= MAX_OTHER * w: return
+        b0, r0, t0 = busy(), ran(cpus), time.monotonic(); time.sleep(0.15); w = time.monotonic() - t0; b1, r1 = busy(), ran(cpus)
+        used = [(r1[c][0] - r0[c][0]) / 1e9 for c in cpus]
+        if (sum(used) / len(cpus) if gpu else max(used)) <= 0.02 * w and sum(b1[c] - b0[c] for c in b1) / TICK <= MAX_OTHER * w: return
 def command(p, impl, n, it):
     exe = [sys.executable, "-I", str(ROOT / f"programs/{p}/naive.py")] if impl == "python" else [str(B / f"{p}.{impl.removesuffix('_gpu')}")]  # one lean-native binary for both
     return exe + [str(n), str(it)]
 def execute(p, impl, n, it, cpus):
     """-> (output fields, reason the run was disturbed or None)"""
     env = {**ENV, "THREADS": str(len(cpus)), "LEAN_NUM_THREADS": str(len(cpus)), "LEAN_NATIVE_GPU": "require" if impl.endswith("_gpu") else "off"}
-    b0, r0, s0, t0 = busy(), ran(), stolen(cpus), time.monotonic()
+    b0, r0, o0, s0, t0 = busy(), ran(cpus), own(cpus), stolen(cpus), time.monotonic()
     pr = subprocess.Popen(command(p, impl, n, it), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env, preexec_fn=lambda: os.sched_setaffinity(0, cpus))
     out, err = pr.stdout.read(), pr.stderr.read()
     _, status, ru = os.wait4(pr.pid, 0); pr.returncode = os.waitstatus_to_exitcode(status)
-    wall, b1, r1 = time.monotonic() - t0, busy(), ran()
+    wall, b1, r1, o1 = time.monotonic() - t0, busy(), ran(cpus), own(cpus)
     if pr.returncode: raise SystemExit(f"{p}/{impl} n={n}: exit {pr.returncode} {err[-500:]}")
-    mine = ru.ru_utime + ru.ru_stime
-    pinned = sum(r1[c] - r0[c] for c in cpus) / 1e9 - mine
+    mine = ru.ru_utime + ru.ru_stime + o1 - o0
+    pinned = sum(r1[c][0] - r0[c][0] for c in cpus) / 1e9 - mine
+    # On several cores one late thread delays all the others, so what counts is the core that suffered most. No thread
+    # lost more than was waited for on one core, nor more than the other work on all of them.
+    # A GPU run is judged by the average: its CPU threads mostly wait, and the driver's own kernel threads run on these cores.
+    gpu = on_gpu(impl); share = len(cpus) if gpu else 1
+    if len(cpus) > 1 and not gpu: pinned = min(pinned, max(r1[c][1] - r0[c][1] for c in cpus) / 1e9)
     total = sum(b1[c] - b0[c] for c in b1) / TICK - mine
     why = None
     # On one core, a program that was never forced off it lost nothing: the other work ran before or after it.
-    if pinned > 0.02 * wall * len(cpus) + 0.001 and (len(cpus) > 1 or ru.ru_nivcsw): why = f"other work took {100 * pinned / wall / len(cpus):.0f}% of the pinned cores"
+    if pinned > 0.02 * wall * share + 0.001 and (len(cpus) > 1 or gpu or ru.ru_nivcsw): why = f"other work took {100 * pinned / wall / share:.0f}% of {'the pinned cores' if gpu else 'a pinned core'}"
     elif (s := stolen(cpus) - s0) > 0.02 * wall * len(cpus) + 0.01: why = f"the hypervisor took {100 * s / wall / len(cpus):.0f}% of the pinned cores"
     elif total > MAX_OTHER * wall + 0.1: why = f"other work used {total / wall:.1f} cores"
     return out.split(), why
@@ -133,11 +156,12 @@ def main():
     info = json.loads((B / "build.json").read_text()); here = host.describe()
     plan = [c for c in cells() if not (a.no_gpu and c[1].endswith("gpu")) and (not a.programs or c[0] in a.programs) and (not a.cell or c[1] == a.cell)]
     if not plan: ap.error("no such cell")
+    if not FAST: ap.error("no core to measure on: suite.py leaves the first one to the system, and on the DGX Spark uses the Cortex-X925 ones")
     if not a.out:
         if why := host.problem({"host": here, "target_cpu": info.get("target_cpu")}): ap.error(f"give --out: {RESULTS} is for the published machine, and this is {why}")
-        if X86 and len(FAST) != 8: ap.error(f"give --out: {RESULTS} is measured on 8 cores, and this machine has {len(FAST)} for it")
+        if len(FAST) != (many := 8 if X86 else 10): ap.error(f"give --out: {RESULTS} is measured on {many} cores, and this machine has {len(FAST)} for it")
         a.out = RESULTS
-    check_binaries(info, plan)
+    check_binaries(info, plan); os.sched_setaffinity(0, away())
     res = {"schema": "native-benchmarks.v2", "date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "rounds": a.rounds,
            "host": here, "planned": [f"{p}/{cell}" for p, cell, *_ in plan],
            "suite": suite_commit(), **info, "cells": []}
@@ -187,7 +211,7 @@ def main():
                         time.sleep(1.1)  # let the last second be recorded
                         if (g := watch.busiest(since)) > GPU_SHARE: w = f"GPU work at {g}% shares the memory"; dropped.append(f"{impl}: {w}"); watch.wait_idle(); continue
                     if not w: probes.append(ns); break
-                    dropped.append(f"{impl}: {w}"); wait_quiet(cpus)
+                    dropped.append(f"{impl}: {w}"); wait_quiet(cpus, on_gpu(impl))
                 if w: why = f"{impl}: {w}"; break
                 got[names[j]] = [int(x) / (it - 1) for x in f[3:]]
             if gpu and not why and (g := gpu_others()) > 3: why = f"another GPU process at {g}%"
