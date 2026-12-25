@@ -90,13 +90,13 @@ class Only(unittest.TestCase):
     """The real suite.py, restricted with ONLY."""
     def cells(self, only):
         code = "import platform; platform.machine = lambda: 'x86_64'; import suite; suite.FAST or suite.FAST.append(0); print([(p, c, [i for i, _ in v]) for p, c, _, _, v in suite.cells()])"
-        r = subprocess.run([sys.executable, "-c", code], cwd=ROOT / "runner", capture_output=True, text=True, env={**os.environ, "ONLY": only, "NO_RATTLE": "0", "PYTHONDONTWRITEBYTECODE": "1"})
+        r = subprocess.run([sys.executable, "-c", code], cwd=ROOT / "runner", capture_output=True, text=True, env={**os.environ, "ONLY": only, "NO_RATTLE": "0", "ACCEPT": "0", "PYTHONDONTWRITEBYTECODE": "1"})
         return eval(r.stdout) if r.returncode == 0 else r.stderr
     def test_only_keeps_these_versions_where_a_reference_answer_exists(self):
         full, some = self.cells(""), self.cells("c_naive,rust,rattle"); self.assertEqual(len(full), 39)
         small = [c for c in some if c[1] == "small-1core"]; self.assertEqual(len(small), 13); self.assertEqual({tuple(c[2]) for c in some}, {("c_naive", "rust", "rattle")})
         self.assertEqual({c[0] for c in some if c[1] == "large-1core"}, {"pipeline", "chacha20", "life", "compaction", "crc32c", "expr_trees"})
-        self.assertIn("ONLY needs c_naive", self.cells("rust"))
+        self.assertIn("ONLY needs c_naive", self.cells("rust")); self.assertIn("no such version: lean-native", self.cells("c_naive,lean-native"))
     def test_check_all_checks_only_these_versions_and_finds_a_wrong_answer(self):
         d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, d); (d / "tests").mkdir(); shutil.copy(ROOT / "tests/check_all.sh", d / "tests"); (d / "build").mkdir()
         programs = "divisor_sum walsh_hadamard max_subarray pipeline chacha20 matmul life histogram compaction lower_bound crc32c nqueens expr_trees".split()
@@ -105,6 +105,7 @@ class Only(unittest.TestCase):
         def check(**env): return subprocess.run(["bash", "tests/check_all.sh"], cwd=d, capture_output=True, text=True, env={**os.environ, "THREADS_MANY": "1", "NO_RATTLE": "1", **env})
         r = check(ONLY="c_naive,rust"); self.assertEqual((r.returncode, r.stdout.count(" ok\n")), (0, 61), r.stdout + r.stderr)
         self.assertIn("c_expert:not-built", check(ONLY="").stdout)
+        for only, why in (("rust", "ONLY needs c_naive"), ("c_naive,lean-native", "no such version: lean-native")): r = check(ONLY=only); self.assertEqual((r.returncode, r.stdout), (1, "")); self.assertIn(why, r.stderr)
         exe("crc32c.rust", "echo $1 0 1 9"); r = check(ONLY="c_naive,rust"); self.assertEqual(r.returncode, 1); self.assertIn("crc32c n=255  rust:MISMATCH", r.stdout)
 class Host(unittest.TestCase):
     def test_only_a_lean_ci_vm_is_called_one(self):
@@ -143,6 +144,9 @@ class Build(Base):
         self.assertFalse((self.d / "build/p.c_expert").exists()); self.assertNotIn("p/c_expert", self.read("build/build.json")["binaries"])
         self.run_("build", **self.tools); info = self.read("build/build.json"); self.assertEqual((len(info["binaries"]), info["failed"]), (6, {}))
         self.assertEqual(info["binaries"]["p/rust"], hashlib.sha256(b"new\n").hexdigest())
+    def test_only_needs_the_tools_of_these_versions(self):
+        (self.d / "runner/suite.py").write_text(SUITE.replace("NO_RATTLE = True", "NO_RATTLE = False").replace("return True", "return i in ('c_naive', 'rust')")); (self.d / "bin/zig").unlink(); shutil.rmtree(self.d / "ln")
+        self.run_("build", **self.tools); info = self.read("build/build.json"); self.assertEqual((sorted(info["binaries"]), sorted(info["versions"])), (["p/c_naive", "p/rust"], ["clang", "python", "rustc"]))
 class CheckAll(unittest.TestCase):
     def check(self, **expert):
         with tempfile.TemporaryDirectory() as d:

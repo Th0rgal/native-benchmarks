@@ -1,6 +1,8 @@
 #!/bin/bash
 # Compares every built version with naive C on edge-case sizes, and expert C also on several threads.
 # Run runner/build.py first, then this from the repo root, with the same ONLY if any. Works on any machine; missing versions are reported.
+for i in ${ONLY//,/ }; do case $i in c_naive|c_expert|rust|zig|lean_stock|lean_native|rattle|cuda|python) ;; *) echo "ONLY: no such version: $i" >&2; exit 1;; esac; done
+[ -z "${ONLY:-}" ] || [[ ",$ONLY," = *,c_naive,* ]] || { echo "ONLY needs c_naive: the answers are compared with it" >&2; exit 1; }
 export BIN=${BUILD:-build} THREADS_MANY=${THREADS_MANY:-$(python3 -c 'import sys; sys.path.insert(0, "runner"); import suite; print(len(suite.FAST))')}
 one(){ p=$1 n=$2; a=($($BIN/$p.c_naive $n 3)); bad=""
   [ ${#a[@]} = 4 ] || bad=" c_naive:no-answer"
