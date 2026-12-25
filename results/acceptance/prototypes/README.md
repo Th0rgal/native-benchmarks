@@ -2,7 +2,7 @@
 
 Measurements of lean-native commits that are **not** on its `main`. They never count as accepted; production results are in the folder above.
 
-Except for the `int-15` and `int-16` files, all files here and above were measured before 2026-12-25, with an older `accept.py`. They do not record the lean-native binary or its switches, so the judge now also calls them not usable; the verdicts of the cases are unchanged. Cells that were tried but never finished, mostly on 8 cores of a lean.ci VM, are missing from many of the `x86-*` files, together with their discarded runs: a later step of the same run dropped them. They count as not measured, as before.
+Except for the `main-d918b01`, `int-15` and `int-16` files, all files here and above were measured with an older `accept.py` (before `c37da12` on 2026-12-25). They do not record the lean-native binary or its switches, so the judge now also calls them not usable; the verdicts of the cases are unchanged. Cells that were tried but never finished, mostly on 8 cores of a lean.ci VM, are missing from many of the `x86-*` files, together with their discarded runs: a later step of the same run dropped them. They count as not measured, as before.
 
 ## `spark-e2-r3-dcd49f2.json`
 
@@ -303,7 +303,7 @@ Branch `exp/int-15`, commit `dee6e96`, 11 rounds, **`walsh_hadamard` and `compac
 - **`walsh_hadamard` on the DGX Spark:** small passes (133.9%). Large on one core is undecided with 11 rounds (100.7%, 82.9 to 103.9). `-31.json` repeats it with 31 rounds, and there it passes (103.1%, 101.8 to 103.5). Large on 10 cores fails in both (39.8% and 46.7%).
 - **`compaction` on the DGX Spark:** fails in all four cases: small 11.2%, large 13.1% on one core and 2.5% on 10 cores, and on the GPU the program ran on the CPU.
 - **Result on lean.ci:** `walsh_hadamard` passes small (189%, 160.2 to 191) and large on one core (211.1%, 203.4 to 230.1; `int-12` had 145.8%). `compaction` passes large on one core (113.8%) and is undecided small (95.3%, 91.5 to 114.6). Neither has a valid result on 8 cores, because of other load.
-- **Together with the unchanged binaries:** 13 of 44 pass on the DGX Spark, counting the 31-round run. On lean.ci it is 17 of 39; the large one-core case of `divisor_sum` passed with `int-12`, but has no valid result for the present binary.
+- **Together with the unchanged binaries:** 13 of 44 pass on the DGX Spark, counting the 31-round run. On lean.ci it is 17 of 39, not counting `chacha20` large on one core, which passed only in the separate `-all` run of `int-12`; the large one-core case of `divisor_sum` passed with `int-12`, but has no valid result for the present binary.
 - **Not ready to merge:** `lean-native lint` fails.
 
 ## `spark-int-16-6c4d90d.json`, `spark-int-16-6c4d90d-31.json`, `x86-int-16-6c4d90d.json`
