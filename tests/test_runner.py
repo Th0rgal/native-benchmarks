@@ -130,6 +130,7 @@ class Build(Base):
     def setUp(self):
         super().setUp(); d = self.d; shutil.copytree(ROOT / "common", d / "common"); (d / "programs/p").mkdir(parents=True); (d / "programs/p/naive.lean").write_text("")
         (d / "ln/.lake/build/bin").mkdir(parents=True); (d / "bin").mkdir()
+        (d / "bin/lake").write_text("#!/bin/sh\n"); (d / "bin/lake").chmod(0o755)
         for f in ("bin/clang", "bin/rustc", "bin/zig", "bin/lean", "bin/leanc", "ln/.lake/build/bin/lean-native"): (d / f).write_text(TOOL); (d / f).chmod(0o755)
         git = lambda *a: subprocess.run(["git", "-C", d / "ln", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", *a], check=True, capture_output=True)
         git("init"); git("commit", "--allow-empty", "-m", "x")
@@ -144,6 +145,9 @@ class Build(Base):
         self.assertFalse((self.d / "build/p.c_expert").exists()); self.assertNotIn("p/c_expert", self.read("build/build.json")["binaries"])
         self.run_("build", **self.tools); info = self.read("build/build.json"); self.assertEqual((len(info["binaries"]), info["failed"]), (6, {}))
         self.assertEqual(info["binaries"]["p/rust"], hashlib.sha256(b"new\n").hexdigest())
+    def test_a_stale_lean_native_is_refused_and_switches_are_recorded(self):
+        self.run_("build", **self.tools, LEAN_NATIVE_E2="1"); r = self.read("build/build.json")["lean_native"]; self.assertEqual((r["switches"], len(r["sha256"])), ({"LEAN_NATIVE_E2": "1"}, 64))
+        (self.d / "bin/lake").write_text("#!/bin/sh\n[ \"$*\" = 'build --no-build lean-native' ] && echo 'needs a rebuild'; exit 3\n"); self.assertIn("needs a rebuild", self.run_("build", ok=False, **self.tools))
     def test_only_needs_the_tools_of_these_versions(self):
         (self.d / "runner/suite.py").write_text(SUITE.replace("NO_RATTLE = True", "NO_RATTLE = False").replace("return True", "return i in ('c_naive', 'rust')")); (self.d / "bin/zig").unlink(); shutil.rmtree(self.d / "ln")
         self.run_("build", **self.tools); info = self.read("build/build.json"); self.assertEqual((sorted(info["binaries"]), sorted(info["versions"])), (["p/c_naive", "p/rust"], ["clang", "python", "rustc"]))

@@ -22,6 +22,8 @@ Made on a fresh lean.ci virtual machine on 2026-12-23 and 24, with the scripts o
 
 Both cases switch between a fast and a slow state within one run. They were not measured again to get agreement.
 
+Since 2026-12-25 `compare.py` also checks the probe of each cell against the quieter of the two runs. It names two cells of the second run, `crc32c` and `expr_trees` on 8 cores: their probe was 10.1% and 10.0% slower, just above the 10% that is allowed.
+
 The first run needed two `--resume` passes, because the check for other load on the machine rejected some 8-core cases: it was 10 to 11% above its best value, and the limit is 10%. The limit was not changed. `run1-first-pass.json` is the incomplete first pass. The second run was complete in one pass.
 
 The 91 binaries (34 MB) are not in this repository. Their hashes are in `build.json` and in both runs.

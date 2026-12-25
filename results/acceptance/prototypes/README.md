@@ -2,6 +2,8 @@
 
 Measurements of lean-native commits that are **not** on its `main`. They never count as accepted; production results are in the folder above.
 
+All files here and above were measured before 2026-12-25, with an older `accept.py`. They do not record the lean-native binary or its switches, so the judge now also calls them not usable; the verdicts of the cases are unchanged. Cells that were tried but never finished, mostly on 8 cores of a lean.ci VM, are missing from many of the `x86-*` files, together with their discarded runs: a later step of the same run dropped them. They count as not measured, as before.
+
 ## `spark-e2-r3-dcd49f2.json`
 
 Branch `exp/e2-r3`, commit `dcd49f2`, on the DGX Spark, 11 rounds. Only the five programs that the branch is meant to rewrite were measured.

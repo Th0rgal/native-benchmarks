@@ -88,6 +88,6 @@ python3 runner/accept.py judge results/acceptance/<name>.json      # judge again
 python3 tests/test_accept.py
 ```
 
-A case passes only if the whole confidence interval is at 99% or above. Commits that are not on `main` are reported as prototypes and are never accepted. A GPU version that runs on the CPU fails, and a file that lacks evidence (hashes, input size, threads, use of the GPU) counts as not measured. The benchmark programs stay naive, and speed says nothing about proofs: lean-native's own lint and trust checks have to pass as well.
+A case passes only if the whole confidence interval is at 99% or above. Commits that are not on `main` are reported as prototypes and are never accepted. A GPU version that runs on the CPU fails, and a file that lacks evidence (hashes, input size, threads, use of the GPU, a quiet probe) counts as not measured. `build.py` refuses a lean-native that is not built from the files checked out, and records its hash and any `LEAN_NATIVE_*` switches; a build with switches is a prototype. Looser limits for noise are not accepted. The benchmark programs stay naive, and speed says nothing about proofs: lean-native's own lint and trust checks have to pass as well.
 
 Each program lives in `programs/<name>/`: `io.h` builds the input and hashes the answer for C, `naive.*` and `expert.*` are the versions. `legacy/` holds the earlier races and their site assets.

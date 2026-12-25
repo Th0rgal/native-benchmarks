@@ -29,7 +29,8 @@ PROGRAMS = {
     "nqueens": (7, 14, False),
     "expr_trees": (10, 20, True),
 }
-GPU = [] if X86 else ["chacha20", "matmul", "life", "histogram", "compaction"]
+CUDA = ["chacha20", "matmul", "life", "histogram", "compaction"]
+GPU = [] if X86 else CUDA
 # lean-native compiles these programs at the speed of naive code, on one thread. Extend the lists as it improves.
 NATIVE_LARGE = [p for p, (_, _, naive) in PROGRAMS.items() if naive]
 NATIVE_THREADS, NATIVE_GPU = [], []
@@ -48,23 +49,23 @@ RESULTS = "results/results.json" if X86 else "results/spark.json"  # of the publ
 
 def cells():
     """(program, cell, n, cpus, [(implementation, iterations)])"""
+    if ACCEPT: yield from accept_cells(); return  # ONLY chooses what to build; the gate always needs both versions
     for p, cell, n, cpus, impls in all_cells():
         impls = [(i, k) for i, k in impls if wanted(i)]
         # Where the naive algorithm is too slow, expert C gives the reference answer.
         if impls and (cell.startswith("small") or PROGRAMS[p][2] or wanted("c_expert")): yield p, cell, n, cpus, impls
 # ACCEPT=1 times lean-native against the expert in every cell, for runner/accept.py.
 ACCEPT = os.environ.get("ACCEPT", "") not in ("", "0")
-def applicable():
+def applicable(many=MANY, gpu=GPU):
     """Every case in which lean-native has to match the expert: (program, cell, expert, lean-native)."""
     for p in PROGRAMS:
-        for cell in ("small-1core", "large-1core", MANY): yield p, cell, "c_expert", "lean_native"
-        if p in GPU: yield p, "large-gpu", "cuda", "lean_native_gpu"
+        for cell in ("small-1core", "large-1core", many): yield p, cell, "c_expert", "lean_native"
+        if p in gpu: yield p, "large-gpu", "cuda", "lean_native_gpu"
 def accept_cells():
     for p, cell, expert, native in applicable():
         small, one = cell.startswith("small"), cell.endswith("-1core")
         yield p, cell, PROGRAMS[p][0 if small else 1], ONE if one else FAST, [(i, 8 if small else 3 if one else 6) for i in (expert, native)]
 def all_cells():
-    if ACCEPT: yield from accept_cells(); return
     for p, (small, large, naive) in PROGRAMS.items():
         yield p, "small-1core", small, ONE, [(i, 8) for i in ("c_naive", "rust", "zig", "lean_stock", "lean_native", "c_expert")] + RATTLE + [("python", 2)]
         slow = ["c_naive", "rust", "zig", "lean_stock"] + [i for i, _ in RATTLE] if naive else []
