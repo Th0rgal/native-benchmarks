@@ -13,12 +13,11 @@ run, so a neighbour that is there from the start does not become the normal case
 before a faster probe was seen are rejected afterwards.
 
 Exits with 1 unless every planned cell is complete. The file lists what was planned."""
-import argparse, hashlib, json, os, statistics as st, subprocess, sys, tempfile, time
+import argparse, hashlib, json, os, resource, statistics as st, subprocess, sys, tempfile, time
 from pathlib import Path
 import host
 from suite import PROGRAMS, RESULTS, cells, FAST, X86
 ALL = os.sched_getaffinity(0)
-SLOW = set(range(os.cpu_count())) - set(FAST)
 def away():
     """CPUs for the runner itself: not the pinned ones, nor the other hardware threads of their cores if there is a choice."""
     def shared(c):
@@ -71,9 +70,14 @@ def ran(cpus):
     """Per CPU, from the scheduler: nanoseconds that tasks ran, and that they waited for it. The kernel counts the time
     of a task only when it leaves the CPU, so step on each of these CPUs first: that interrupts whatever runs there."""
     mine = os.sched_getaffinity(0)
-    for c in cpus: os.sched_setaffinity(0, {c})
-    os.sched_setaffinity(0, mine)
+    try:
+        for c in cpus: os.sched_setaffinity(0, {c})
+    finally: os.sched_setaffinity(0, mine)
     return {int(f[0][3:]): (int(f[7]), int(f[8])) for f in (l.split() for l in Path("/proc/schedstat").read_text().splitlines()) if f[0].startswith("cpu")}
+def own(cpus):
+    """CPU seconds of the runner itself, if it has no CPU but the pinned ones: that is not other work."""
+    if not os.sched_getaffinity(0) <= set(cpus): return 0
+    u = resource.getrusage(resource.RUSAGE_SELF); return u.ru_utime + u.ru_stime
 def gpu_others():
     """Busiest foreign GPU process, percent, sampled over about one second."""
     o = subprocess.run(["nvidia-smi", "pmon", "-c", "1", "-s", "u"], capture_output=True, text=True).stdout
@@ -83,7 +87,7 @@ class GpuWatch:
     """Records GPU use every second while CPU cells run: the GPU shares its memory with the CPU, so foreign GPU work can slow single runs up to 3.5x; medians did not move below 40% use."""
     def __init__(self):
         self.f = tempfile.TemporaryFile("w+")
-        self.p = subprocess.Popen(["nvidia-smi", "pmon", "-s", "u", "-d", "1"], stdout=self.f, stderr=subprocess.DEVNULL, preexec_fn=lambda: os.sched_setaffinity(0, SLOW))
+        self.p = subprocess.Popen(["nvidia-smi", "pmon", "-s", "u", "-d", "1"], stdout=self.f, stderr=subprocess.DEVNULL)  # on the CPUs of the runner
     def mark(self): return os.fstat(self.f.fileno()).st_size
     def busiest(self, since):
         if self.p.poll() is not None: raise SystemExit("nvidia-smi pmon stopped")
@@ -110,13 +114,13 @@ def command(p, impl, n, it):
 def execute(p, impl, n, it, cpus):
     """-> (output fields, reason the run was disturbed or None)"""
     env = {**ENV, "THREADS": str(len(cpus)), "LEAN_NUM_THREADS": str(len(cpus)), "LEAN_NATIVE_GPU": "require" if impl.endswith("_gpu") else "off"}
-    b0, r0, s0, t0 = busy(), ran(cpus), stolen(cpus), time.monotonic()
+    b0, r0, o0, s0, t0 = busy(), ran(cpus), own(cpus), stolen(cpus), time.monotonic()
     pr = subprocess.Popen(command(p, impl, n, it), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env, preexec_fn=lambda: os.sched_setaffinity(0, cpus))
     out, err = pr.stdout.read(), pr.stderr.read()
     _, status, ru = os.wait4(pr.pid, 0); pr.returncode = os.waitstatus_to_exitcode(status)
-    wall, b1, r1 = time.monotonic() - t0, busy(), ran(cpus)
+    wall, b1, r1, o1 = time.monotonic() - t0, busy(), ran(cpus), own(cpus)
     if pr.returncode: raise SystemExit(f"{p}/{impl} n={n}: exit {pr.returncode} {err[-500:]}")
-    mine = ru.ru_utime + ru.ru_stime
+    mine = ru.ru_utime + ru.ru_stime + o1 - o0
     pinned = sum(r1[c][0] - r0[c][0] for c in cpus) / 1e9 - mine
     # On several cores one late thread delays all the others, so what counts is the core that suffered most. No thread
     # lost more than was waited for on one core, nor more than the other work on all of them.
@@ -152,9 +156,10 @@ def main():
     info = json.loads((B / "build.json").read_text()); here = host.describe()
     plan = [c for c in cells() if not (a.no_gpu and c[1].endswith("gpu")) and (not a.programs or c[0] in a.programs) and (not a.cell or c[1] == a.cell)]
     if not plan: ap.error("no such cell")
+    if not FAST: ap.error("no core to measure on: suite.py leaves the first one to the system, and on the DGX Spark uses the Cortex-X925 ones")
     if not a.out:
         if why := host.problem({"host": here, "target_cpu": info.get("target_cpu")}): ap.error(f"give --out: {RESULTS} is for the published machine, and this is {why}")
-        if X86 and len(FAST) != 8: ap.error(f"give --out: {RESULTS} is measured on 8 cores, and this machine has {len(FAST)} for it")
+        if len(FAST) != (many := 8 if X86 else 10): ap.error(f"give --out: {RESULTS} is measured on {many} cores, and this machine has {len(FAST)} for it")
         a.out = RESULTS
     check_binaries(info, plan); os.sched_setaffinity(0, away())
     res = {"schema": "native-benchmarks.v2", "date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "rounds": a.rounds,

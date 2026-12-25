@@ -10,7 +10,7 @@ def one_per_core(limit):
         if t not in seen: seen.add(t); out.append(c)
     return out[1:][:limit]
 # DGX Spark: its ten Cortex-X925 cores. lean.ci: up to eight cores of the virtual machine.
-FAST = one_per_core(8) if X86 else [5, 6, 7, 8, 9, 15, 16, 17, 18, 19]
+FAST = one_per_core(8) if X86 else [c for c in (5, 6, 7, 8, 9, 15, 16, 17, 18, 19) if c in os.sched_getaffinity(0)]
 ONE = FAST[:1]
 MANY = f"large-{len(FAST)}core"
 # program: (small n, large n, True if the naive algorithm is practical at the large size)

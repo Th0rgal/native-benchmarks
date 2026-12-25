@@ -46,8 +46,8 @@ class Runner(Base):
         self.assertIn("other binaries", self.run_("pack", "kept", "results/results.json", ok=False))
     @unittest.skipIf(CPUS < 2, "needs a CPU for the runner")
     def test_the_programs_get_the_pinned_cores_and_the_runner_does_not(self):
-        self.exe("p.rust", 'for p in $$ $PPID; do grep Cpus_allowed_list /proc/$p/status; done | cut -f2 | tr "\\n" " " >> $(dirname $0)/cpus; echo >> $(dirname $0)/cpus; ' + (self.d / "build/p.c_naive").read_text().split("\n", 1)[1]); self.record()
-        self.run_("bench", "--cell", "small-1core", RETRIES="50"); seen = {tuple(l.split()) for l in (self.d / "build/cpus").read_text().splitlines()}
+        self.exe("p.rust", 'l=; for p in $$ $PPID; do while read -r k v; do [ "$k" != Cpus_allowed_list: ] || l="$l $v"; done < /proc/$p/status; done; echo $l >> "${0%/*}/cpus"; ' + (self.d / "build/p.c_naive").read_text().split("\n", 1)[1]); self.record()
+        self.run_("bench", "--cell", "small-1core", RETRIES="200", QUIET_WAIT="1"); seen = {tuple(l.split()) for l in (self.d / "build/cpus").read_text().splitlines()}
         self.assertEqual({own for own, _ in seen}, {str(CPU)}); self.assertEqual(len(seen), 1, seen); runner = seen.pop()[1]
         self.assertFalse(any(int(a) <= CPU <= int(b or a) for a, _, b in (r.partition("-") for r in runner.split(","))), runner)
     def test_a_wrong_answer_stops_the_run(self):
@@ -102,9 +102,9 @@ class Load(unittest.TestCase):
     """bench.execute, when other work took a second of the pinned cores."""
     def why(self, cpus, preempted, waited_ms=0, impl="rust", ran_ms=1000):
         d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, d); (d / "p.rust").write_text("#!/bin/sh\necho 1 0 7 5\n"); (d / "p.rust").chmod(0o755); took = iter(((0, 0), (ran_ms * 10 ** 6, waited_ms * 10 ** 6))); wait = os.wait4
-        def waited(*a): pid, status, ru = wait(*a); return pid, status, types.SimpleNamespace(ru_utime=ru.ru_utime, ru_stime=ru.ru_stime, ru_nivcsw=preempted)
+        def waited(*a): pid, status, _ = wait(*a); return pid, status, types.SimpleNamespace(ru_utime=0, ru_stime=0, ru_nivcsw=preempted)
         def ran(_): t = next(took); return {c: t if c == cpus[-1] else (0, 0) for c in cpus}
-        with mock.patch.multiple(bench, B=d, ran=ran, stolen=lambda c: 0, busy=lambda: {}, command=lambda *a: [str(d / "p.rust")]), mock.patch.object(os, "sched_setaffinity"), mock.patch.object(os, "wait4", waited), mock.patch.object(bench.time, "monotonic", side_effect=[0, 1]): return bench.execute("p", impl, 5, 8, cpus)[1]
+        with mock.patch.multiple(bench, B=d, ran=ran, own=lambda c: 0, stolen=lambda c: 0, busy=lambda: {}, command=lambda *a: [str(d / "p.rust")]), mock.patch.object(os, "sched_setaffinity"), mock.patch.object(os, "wait4", waited), mock.patch.object(bench.time, "monotonic", side_effect=[0, 1]): return bench.execute("p", impl, 5, 8, cpus)[1]
     def test_other_work_counts_only_if_it_could_have_slowed_the_program(self):
         self.assertIsNone(self.why([CPU], 0)); self.assertIn("100% of a pinned core", self.why([CPU], 1)); many = list(range(CPU, CPU + 10))
         self.assertIsNone(self.why(many, 5), "nothing waited for it"); self.assertIsNone(self.why(many, 5, 900, ran_ms=0), "the program waited for its own threads")
@@ -127,9 +127,13 @@ class Load(unittest.TestCase):
         mine = os.sched_getaffinity(0); self.addCleanup(os.sched_setaffinity, 0, mine)
         spin = subprocess.Popen([sys.executable, "-c", f"import os\nos.sched_setaffinity(0, {{{CPU}}}); print(1, flush=True)\nwhile True: pass"], stdout=subprocess.PIPE); self.addCleanup(spin.stdout.close); self.addCleanup(spin.wait); self.addCleanup(spin.kill)
         spin.stdout.read(1); os.sched_setaffinity(0, mine - {CPU})
-        for _ in range(20):
-            a = bench.ran([CPU])[CPU][0]; bench.time.sleep(0.01); self.assertGreater(bench.ran([CPU])[CPU][0] - a, 5 * 10 ** 6)
+        def sample(): a = bench.ran([CPU])[CPU][0]; bench.time.sleep(0.01); return bench.ran([CPU])[CPU][0] - a
+        self.assertGreater(sorted(sample() for _ in range(21))[10], 5 * 10 ** 6, "the median, because a hypervisor can take the CPU away")
         self.assertEqual(os.sched_getaffinity(0), mine - {CPU})
+    def test_the_runner_counts_as_other_work_only_where_it_can_be_avoided(self):
+        with mock.patch.object(os, "sched_getaffinity", return_value={1}): self.assertGreater(bench.own([1, 2]), 0); self.assertEqual(bench.own([2]), 0)
+    def test_an_error_does_not_leave_the_runner_on_a_pinned_core(self):
+        mine = os.sched_getaffinity(0); self.addCleanup(os.sched_setaffinity, 0, mine); self.assertRaises(OSError, bench.ran, [CPU, 10 ** 5]); self.assertEqual(os.sched_getaffinity(0), mine)
     def test_the_runner_stays_off_the_pinned_cores(self):
         def away(cpus, fast, siblings):
             with mock.patch.multiple(bench, ALL=cpus, FAST=fast), mock.patch.object(Path, "read_text", lambda p: siblings[int(p.parts[-3][3:])]): return bench.away()
