@@ -33,10 +33,16 @@ def nix_clang():
 def lean_wanted():
     """The Lean that lean-native is built with, for stock Lean too: lean-native links the library of whatever `lean` it finds, and does not check it."""
     f = LEAN_NATIVE / "lean-toolchain"
-    return f.read_text().strip() if wanted("lean_native") and f.exists() else "leanprover/lean4:v4.36.0"
+    if f.exists(): return f.read_text().strip()
+    if wanted("lean_native"): raise SystemExit(f"{LEAN_NATIVE} is not a lean-native checkout: set LEAN_NATIVE_DIR")
+    return "leanprover/lean4:v4.36.0"
+def lean_version(t): return sh([t["lean"], "--version"], cwd=ROOT).strip()  # an elan proxy answers for the current folder; stock Lean runs in this one
+def check_lean(t):
+    want = lean_wanted().split(":")[-1].removeprefix("v"); have = lean_version(t) if os.path.exists(t["lean"]) else "not there"
+    if not have.split(",")[0].endswith((f" {want}", f"-{want}")): raise SystemExit(f"This needs Lean {want}, as {LEAN_NATIVE} does if it is there, and {t['lean']} is {have}. Install it, or set LEAN_TOOLCHAIN.")
 def tools():
     clang = os.environ.get("CLANG") or nix_clang()
-    lean = Path(os.environ.get("LEAN_TOOLCHAIN") or Path(os.environ.get("ELAN_HOME") or Path.home() / ".elan") / "toolchains" / lean_wanted().replace("/", "--").replace(":", "---")) / "bin"
+    lean = Path(os.environ.get("LEAN_TOOLCHAIN") or Path(os.environ.get("ELAN_HOME") or Path.home() / ".elan") / "toolchains" / lean_wanted().replace("/", "--").replace(":", "---")).absolute() / "bin"
     return {"clang": clang, "rustc": os.environ.get("RUSTC", "rustc"), "zig": os.environ.get("ZIG", "zig"), "nvcc": "nvcc",
             "lean": str(lean / "lean"), "leanc": str(lean / "leanc"), "lean_native": str(LEAN_NATIVE / ".lake/build/bin/lean-native")}
 def lean_source(p):
@@ -75,9 +81,7 @@ def switches():
     """Settings that change what lean-native generates. A build with any of them is not the default one."""
     return {k: v for k, v in sorted(os.environ.items()) if k.startswith("LEAN_NATIVE_") and k not in ("LEAN_NATIVE_DIR", "LEAN_NATIVE_TELEMETRY", "LEAN_NATIVE_CACHE_DISABLE")}
 def check_fresh(t):
-    """The compiler has to come from the commit that is recorded, not from what was checked out before, and use its own Lean."""
-    want = lean_wanted().split(":")[-1].removeprefix("v"); have = sh([t["lean"], "--version"]).strip() if os.path.exists(t["lean"]) else "nothing"
-    if f"version {want}," not in have: raise SystemExit(f"lean-native in {LEAN_NATIVE} needs Lean {want}, and {t['lean']} is {have}. Install it, or set LEAN_TOOLCHAIN.")
+    """The compiler has to come from the commit that is recorded, not from what was checked out before."""
     r = subprocess.run([str(Path(t["lean"]).parent / "lake"), "build", "--no-build", "lean-native"], cwd=LEAN_NATIVE, capture_output=True, text=True, env={**os.environ, "PATH": f"{Path(t['lean']).parent}:{os.environ['PATH']}"})
     if r.returncode: raise SystemExit(f"lean-native in {LEAN_NATIVE} is not built from the files checked out there: run `lake build lean-native`\n{(r.stdout + r.stderr)[-600:]}")
 def main(only):
@@ -85,6 +89,7 @@ def main(only):
     check_cpu(); t = tools(); git = lambda d: sh(["git", "-C", d, "describe", "--always", "--dirty", "--abbrev=40"]).strip()
     if USE_RATTLE and (have := git(RATTLE)) != RATTLE_COMMIT: raise SystemExit(f"Rattle is at {have}, the suite pins {RATTLE_COMMIT}")
     if unknown := set(only) - set(PROGRAMS): raise SystemExit(f"no such program: {', '.join(sorted(unknown))}")
+    if wanted("lean_native") or wanted("lean_stock"): check_lean(t)
     if wanted("lean_native"): check_fresh(t)
     env = {**os.environ, "LEAN_NATIVE_TELEMETRY": "off", "LEAN_NUM_THREADS": "1",
            "PATH": f"{Path(t['lean']).parent}:{os.environ['PATH']}", "ZIG_LOCAL_CACHE_DIR": str(B / "zig-cache"), "ZIG_GLOBAL_CACHE_DIR": str(B / "zig-cache")}
@@ -101,7 +106,7 @@ def main(only):
     with cf.ThreadPoolExecutor(int(os.environ.get("JOBS", 4))) as ex: list(ex.map(job, jobs))
     rel = lambda c: str(c).replace(str(ROOT), ".").replace(str(LEAN_NATIVE), "$LEAN_NATIVE_DIR")
     version = {"clang": lambda: sh([t["clang"], "--version"]).splitlines()[0], "rustc": lambda: sh([t["rustc"], "--version"]).strip(), "zig": lambda: sh([t["zig"], "version"]).strip(),
-               "lean": lambda: sh([t["lean"], "--version"]).strip(), "rattle": lambda: git(RATTLE), "nvcc": lambda: sh([t["nvcc"], "--version"]).splitlines()[-1], "lean-native": lambda: git(LEAN_NATIVE)}
+               "lean": lambda: lean_version(t), "rattle": lambda: git(RATTLE), "nvcc": lambda: sh([t["nvcc"], "--version"]).splitlines()[-1], "lean-native": lambda: git(LEAN_NATIVE)}
     used = {x for i, xs in TOOLS.items() if wanted(i) and (i != "rattle" or USE_RATTLE) and (i != "cuda" or GPU) for x in xs}
     info = {"versions": {**{k: v() for k, v in version.items() if k in used}, "python": sys.version.split()[0]},
             "target_cpu": os.environ.get("TARGET_CPU") or "default",

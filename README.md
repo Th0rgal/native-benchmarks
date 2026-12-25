@@ -62,7 +62,7 @@ Without AVX-512 the expert C does not compile: also set `ONLY=c_naive,rust,rattl
 On a DGX Spark (or an aarch64 Linux machine with an NVIDIA GPU), with Nix, `rustc`, `zig`, `nvcc`, a lean-native checkout next to this one or at `LEAN_NATIVE_DIR`, and the Lean version named in its `lean-toolchain` (from elan, or at `LEAN_TOOLCHAIN`):
 
 ```bash
-(cd ../lean-native && lake build lean-native)
+(cd ../lean-native && lake build lean-native)   # with the lake of that Lean
 python3 runner/build.py
 python3 runner/bench.py          # results/spark.json
 tests/check_all.sh; tests/check_cuda.sh

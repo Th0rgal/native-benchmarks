@@ -184,9 +184,10 @@ class Build(Base):
         super().setUp(); d = self.d; shutil.copytree(ROOT / "common", d / "common"); (d / "programs/p").mkdir(parents=True); (d / "programs/p/naive.lean").write_text("")
         (d / "ln/.lake/build/bin").mkdir(parents=True); (d / "bin").mkdir()
         (d / "bin/lake").write_text("#!/bin/sh\n"); (d / "bin/lake").chmod(0o755)
+        nat = d / "ln/.lake/build/bin/lean-native"
         for f in ("bin/clang", "bin/rustc", "bin/zig", "bin/lean", "bin/leanc", "ln/.lake/build/bin/lean-native"): (d / f).write_text(TOOL); (d / f).chmod(0o755)
         git = lambda *a: subprocess.run(["git", "-C", d / "ln", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", *a], check=True, capture_output=True)
-        (d / "ln/lean-toolchain").write_text("leanprover/lean4:v4.9.1\n"); git("init"); git("add", "lean-toolchain"); git("commit", "-m", "x")
+        nat.write_text(TOOL + 'lean --version > "$o.uses"\n'); (d / "ln/lean-toolchain").write_text("leanprover/lean4:v4.9.1\n"); git("init"); git("add", "lean-toolchain"); git("commit", "-m", "x")
         self.tools = {"CLANG": f"{d}/bin/clang", "RUSTC": f"{d}/bin/rustc", "ZIG": f"{d}/bin/zig", "LEAN_TOOLCHAIN": str(d), "LEAN_NATIVE_DIR": f"{d}/ln", "TARGET_CPU": "native", "TAG": "new", "BREAK": "nothing-breaks"}
     def test_one_failure_is_recorded_and_the_rest_is_built(self):
         out = self.run_("build", ok=False, **{**self.tools, "BREAK": "/expert.c"}); self.assertIn("NOT BUILT p/c_expert: x.c:1: error: unsupported", out)
@@ -201,12 +202,23 @@ class Build(Base):
     def test_a_stale_lean_native_is_refused_and_switches_are_recorded(self):
         self.run_("build", **self.tools, LEAN_NATIVE_E2="1"); r = self.read("build/build.json")["lean_native"]; self.assertEqual((r["switches"], len(r["sha256"])), ({"LEAN_NATIVE_E2": "1"}, 64))
         (self.d / "bin/lake").write_text("#!/bin/sh\n[ \"$*\" = 'build --no-build lean-native' ] && echo 'needs a rebuild'; exit 3\n"); self.assertIn("needs a rebuild", self.run_("build", ok=False, **self.tools))
+    def lean(self, folder, version): f = self.d / folder / "bin/lean"; f.parent.mkdir(parents=True, exist_ok=True); f.write_text(TOOL.replace("4.9.1", version)); f.chmod(0o755); return f
     def test_lean_is_the_one_that_lean_native_names(self):
         home = self.d / "elan/toolchains"; home.mkdir(parents=True); (home / "leanprover--lean4---v4.9.1").symlink_to(self.d); found = {**self.tools, "LEAN_TOOLCHAIN": "", "ELAN_HOME": str(home.parent)}
-        self.run_("build", **found); self.assertIn("4.9.1", self.read("build/build.json")["versions"]["lean"])
-        for want in ("v4.9.10", "v4.9.1-rc1"):
-            (self.d / "ln/lean-toolchain").write_text(f"leanprover/lean4:{want}\n")
-            self.assertIn(f"needs Lean {want[1:]}, and", self.run_("build", ok=False, **self.tools)); self.assertIn("is nothing", self.run_("build", ok=False, **found))
+        other = {"PATH": f"{self.lean('other', '4.8.0').parent}:{os.environ['PATH']}"}; self.run_("build", **found, **other); self.assertIn("4.9.1", self.read("build/build.json")["versions"]["lean"])
+        self.assertIn("4.9.1", (self.d / "build/p.lean_native.uses").read_text(), "lean-native takes the lean on the PATH"); self.run_("build", **{**self.tools, "LEAN_TOOLCHAIN": "."})
+        for only in ("lean_native", "lean_stock"):
+            (self.d / "runner/suite.py").write_text(SUITE.replace("return True", f"return i in ('c_naive', '{only}')"))
+            for want in ("v4.9.10", "v4.9.1-rc1", "nightly-2026-12-01"):
+                (self.d / "ln/lean-toolchain").write_text(f"leanprover/lean4:{want}\n"); name = f"needs Lean {want.removeprefix('v')}, as"
+                self.assertIn(name, self.run_("build", ok=False, **self.tools)); self.assertIn("is not there", self.run_("build", ok=False, **found))
+        self.lean(".", "4.10.0-nightly-2026-12-01"); self.run_("build", **self.tools)
+    def test_an_elan_proxy_is_asked_in_the_folder_where_stock_lean_runs(self):
+        f = self.lean(".", "4.9.1"); f.write_text(f.read_text().replace("case ", '[ -e lean-toolchain ] || { echo "Lean (version 4.8.0, fake)"; exit; }\ncase ', 1))
+        r = subprocess.run([sys.executable, "../runner/build.py"], cwd=self.d / "ln", capture_output=True, text=True, env={**os.environ, **self.tools}); self.assertNotEqual(r.returncode, 0); self.assertIn("4.8.0", r.stderr)
+    def test_without_lean_native_there_is_a_default_version(self):
+        shutil.rmtree(self.d / "ln"); self.assertIn("is not a lean-native checkout", self.run_("build", ok=False, **self.tools))
+        (self.d / "runner/suite.py").write_text(SUITE.replace("return True", "return i == 'lean_stock'")); self.assertIn("needs Lean 4.36.0", self.run_("build", ok=False, **self.tools)); self.lean(".", "4.36.0"); self.run_("build", **self.tools)
     def test_only_needs_the_tools_of_these_versions(self):
         (self.d / "runner/suite.py").write_text(SUITE.replace("NO_RATTLE = True", "NO_RATTLE = False").replace("return True", "return i in ('c_naive', 'rust')")); (self.d / "bin/zig").unlink(); shutil.rmtree(self.d / "ln")
         self.run_("build", **self.tools); info = self.read("build/build.json"); self.assertEqual((sorted(info["binaries"]), sorted(info["versions"])), (["p/c_naive", "p/rust"], ["clang", "python", "rustc"]))
