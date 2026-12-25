@@ -114,11 +114,13 @@ def execute(p, impl, n, it, cpus):
     pinned = sum(r1[c][0] - r0[c][0] for c in cpus) / 1e9 - mine
     # On several cores one late thread delays all the others, so what counts is the core that suffered most. No thread
     # lost more than was waited for on one core, nor more than the other work on all of them.
-    if len(cpus) > 1: pinned = min(pinned, max(r1[c][1] - r0[c][1] for c in cpus) / 1e9)
+    # A GPU run is judged by the average: its CPU threads mostly wait, and the driver's own kernel threads run on these cores.
+    gpu = impl == "cuda" or impl.endswith("_gpu"); share = len(cpus) if gpu else 1
+    if len(cpus) > 1 and not gpu: pinned = min(pinned, max(r1[c][1] - r0[c][1] for c in cpus) / 1e9)
     total = sum(b1[c] - b0[c] for c in b1) / TICK - mine
     why = None
     # On one core, a program that was never forced off it lost nothing: the other work ran before or after it.
-    if pinned > 0.02 * wall + 0.001 and (len(cpus) > 1 or ru.ru_nivcsw): why = f"other work took {100 * pinned / wall:.0f}% of a pinned core"
+    if pinned > 0.02 * wall * share + 0.001 and (len(cpus) > 1 or ru.ru_nivcsw): why = f"other work took {100 * pinned / wall / share:.0f}% of {'the pinned cores' if gpu else 'a pinned core'}"
     elif (s := stolen(cpus) - s0) > 0.02 * wall * len(cpus) + 0.01: why = f"the hypervisor took {100 * s / wall / len(cpus):.0f}% of the pinned cores"
     elif total > MAX_OTHER * wall + 0.1: why = f"other work used {total / wall:.1f} cores"
     return out.split(), why
