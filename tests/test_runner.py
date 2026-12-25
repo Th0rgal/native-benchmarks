@@ -110,7 +110,7 @@ class Only(unittest.TestCase):
         def check(**env): return subprocess.run(["bash", "tests/check_all.sh"], cwd=d, capture_output=True, text=True, env={**os.environ, "THREADS_MANY": "1", "NO_RATTLE": "1", **env})
         r = check(ONLY="c_naive,rust"); self.assertEqual((r.returncode, r.stdout.count(" ok\n")), (0, 61), r.stdout + r.stderr)
         self.assertIn("c_expert:not-built", check(ONLY="").stdout)
-        for only, why in (("rust", "ONLY needs c_naive"), ("c_naive,lean-native", "no such version: lean-native")): r = check(ONLY=only); self.assertEqual((r.returncode, r.stdout), (1, "")); self.assertIn(why, r.stderr)
+        for only, why in (("rust", "ONLY needs c_naive"), ("c_naive,lean-native", "no such version: 'lean-native'"), ("c_naive, rust", "no such version: ' rust'"), ("c_naive,*", "no such version: '*'")): r = check(ONLY=only); self.assertEqual((r.returncode, r.stdout), (1, "")); self.assertIn(why, r.stderr)
         exe("crc32c.rust", "echo $1 0 1 9"); r = check(ONLY="c_naive,rust"); self.assertEqual(r.returncode, 1); self.assertIn("crc32c n=255  rust:MISMATCH", r.stdout)
 class Host(unittest.TestCase):
     def test_only_a_lean_ci_vm_is_called_one(self):
