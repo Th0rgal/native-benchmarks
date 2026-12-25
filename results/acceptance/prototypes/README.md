@@ -2,7 +2,7 @@
 
 Measurements of lean-native commits that are **not** on its `main`. They never count as accepted; production results are in the folder above.
 
-All files here and above were measured before 2026-12-25, with an older `accept.py`. They do not record the lean-native binary or its switches, so the judge now also calls them not usable; the verdicts of the cases are unchanged. Cells that were tried but never finished, mostly on 8 cores of a lean.ci VM, are missing from many of the `x86-*` files, together with their discarded runs: a later step of the same run dropped them. They count as not measured, as before.
+Except for the `int-15` files, all files here and above were measured before 2026-12-25, with an older `accept.py`. They do not record the lean-native binary or its switches, so the judge now also calls them not usable; the verdicts of the cases are unchanged. Cells that were tried but never finished, mostly on 8 cores of a lean.ci VM, are missing from many of the `x86-*` files, together with their discarded runs: a later step of the same run dropped them. They count as not measured, as before.
 
 ## `spark-e2-r3-dcd49f2.json`
 
@@ -292,6 +292,19 @@ Branch `exp/int-14`, commit `76f272b`, 11 rounds, **`divisor_sum` and `matmul` o
 - **Result on lean.ci:** `divisor_sum` passes small and fails on 8 cores. Its large one-core case has no valid result, because the probe showed load on the host. `matmul` fails small.
 - **The `-all` files** are separate runs of `matmul` with `--all`. Large on one core fails on both machines (38.1% and 93.0%). On many cores neither has a valid result, because of other load. The GPU case on the Spark fails: the program ran on the CPU.
 - **Not ready to merge:** `lean-native lint` fails, and the wrong answers above.
+
+## `spark-int-15-dee6e96.json`, `spark-int-15-dee6e96-31.json`, `x86-int-15-dee6e96.json`
+
+Branch `exp/int-15`, commit `dee6e96`, 11 rounds, **`walsh_hadamard` and `compaction` only**, with `--all`. `int-14` with a proved two-pass Walsh kernel, and with the filter kernel of `compaction` limited to x86-64 with AVX-512. No C, CUDA or LLVM files differ from `int-14`.
+
+- **Answers:** all 13 programs agree with naive C on both machines. On the DGX Spark that was not so with `int-11`, `int-12` and `int-14`. `compaction` no longer uses the kernel that the LLVM bug broke there.
+- **Why two programs:** on both machines the other 11 lean-native binaries have the same hashes as with `int-14`, so its results and those of `int-12` apply to them. On lean.ci `compaction` is unchanged as well, and was measured again.
+- **Build and switches:** as for `int-12`. The switches are recorded in the files.
+- **`walsh_hadamard` on the DGX Spark:** small passes (133.9%). Large on one core is undecided with 11 rounds (100.7%, 82.9 to 103.9). `-31.json` repeats it with 31 rounds, and there it passes (103.1%, 101.8 to 103.5). Large on 10 cores fails in both (39.8% and 46.7%).
+- **`compaction` on the DGX Spark:** fails in all four cases: small 11.2%, large 13.1% on one core and 2.5% on 10 cores, and on the GPU the program ran on the CPU.
+- **Result on lean.ci:** `walsh_hadamard` passes small (189%, 160.2 to 191) and large on one core (211.1%, 203.4 to 230.1; `int-12` had 145.8%). `compaction` passes large on one core (113.8%) and is undecided small (95.3%, 91.5 to 114.6). Neither has a valid result on 8 cores, because of other load.
+- **Together with the unchanged binaries:** 13 of 44 pass on the DGX Spark, counting the 31-round run. On lean.ci it is 17 of 39; the large one-core case of `divisor_sum` passed with `int-12`, but has no valid result for the present binary.
+- **Not ready to merge:** `lean-native lint` fails.
 
 ## Not measured
 
