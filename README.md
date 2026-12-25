@@ -59,10 +59,10 @@ lean.ci VMs do not all have the same CPU: the published results come from a Ryze
 On an x86-64 CPU other than Zen 5, set `TARGET_CPU=native` for both setup and runs. That tests the suite; its times do not belong next to the published ones.
 Without AVX-512 the expert C does not compile: also set `ONLY=c_naive,rust,rattle` (any list with `c_naive`) for setup, checks and runs.
 
-On a DGX Spark (or an aarch64 Linux machine with an NVIDIA GPU), with Nix, `rustc`, `zig`, `nvcc`, Lean 4.36 and a lean-native checkout next to this one, or at `LEAN_NATIVE_DIR`:
+On a DGX Spark (or an aarch64 Linux machine with an NVIDIA GPU), with Nix, `rustc`, `zig`, `nvcc`, a lean-native checkout next to this one or at `LEAN_NATIVE_DIR`, and the Lean version named in its `lean-toolchain` (from elan, or at `LEAN_TOOLCHAIN`):
 
 ```bash
-(cd ../lean-native && lake build lean-native)
+(cd ../lean-native && lake build lean-native)   # with the lake of that Lean
 python3 runner/build.py
 python3 runner/bench.py          # results/spark.json
 tests/check_all.sh; tests/check_cuda.sh
