@@ -24,10 +24,11 @@ def main():
     if not cx: raise SystemExit("no cells")
     if only := sorted(f"{p}/{c}" for p, c in cx.keys() ^ cy.keys()): raise SystemExit(f"measured in one run only: {', '.join(only)} (--cell compares one kind)")
     if ("probe" in x) != ("probe" in y): raise SystemExit("one run watched for neighbours and the other did not")
-    if "probe" in x and (q := max(p := [r["probe"]["best_ns"]["1"] for r in (x, y)]) / min(p)) > x["probe"]["limit"]: raise SystemExit(f"the machine was {100 * (q - 1):.0f}% slower during one whole run")
+    limit = min(r["probe"]["limit"] for r in (x, y)) if "probe" in x else None
+    if "probe" in x and (q := max(p := [r["probe"]["best_ns"]["1"] for r in (x, y)]) / min(p)) > limit: raise SystemExit(f"the machine was {100 * (q - 1):.0f}% slower during one whole run")
     moved = []; bad = False
     if "probe" in x:
-        best = {int(k): min(r["probe"]["best_ns"].get(k, float("inf")) for r in (x, y)) for k in x["probe"]["best_ns"].keys() | y["probe"]["best_ns"].keys()}; limit = min(r["probe"]["limit"] for r in (x, y))
+        best = {int(k): min(r["probe"]["best_ns"].get(k, float("inf")) for r in (x, y)) for k in x["probe"]["best_ns"].keys() | y["probe"]["best_ns"].keys()}
         for path, cells in ((a.first, cx), (a.second, cy)):
             for (p, c), v in cells.items():
                 if (q := slowdown(best, v["probe_max_ns"], v["threads"])) > limit: print(f"NEIGHBOUR {100 * (q - 1):4.1f}%  {p}/{c} in {path}: slower than allowed, judged by the quieter of the two runs"); bad = True
