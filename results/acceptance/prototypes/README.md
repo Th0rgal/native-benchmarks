@@ -267,6 +267,19 @@ Branch `exp/int-11`, commit `05fcaf8`, all 13 programs, 11 rounds. `int-10` plus
 - **`x86-int-11-05fcaf8-all.json`** is a separate run of `chacha20`, `matmul` and `crc32c` with `--all`, for the large cases that the normal run skips. On one core `chacha20` (99.9%, 99.6 to 101.3) and `crc32c` (121.4%) pass, `matmul` fails (90.5%). These do not count in the 18.
 - **Not ready to merge:** `lean-native lint` fails, and the wrong answers above.
 
+## `spark-int-12-f355dbe.json`, `x86-int-12-f355dbe.json`, `x86-int-12-f355dbe-all.json`
+
+Branch `exp/int-12`, commit `f355dbe`, 11 rounds. `int-11` plus a proved sieve for `divisor_sum`, prefetching for `crc32c` and `max_subarray`, and threaded `matmul` and `walsh_hadamard`. No C, CUDA or LLVM files differ from `int-11`.
+
+- **Wrong answers on the DGX Spark:** `compaction` is still wrong for all tested sizes from 16 elements, because of the same LLVM bug as with `int-11`. It was left out of the Spark timing, so its four cases have no result. The other 12 programs agree with naive C there, and all 13 do on lean.ci.
+- **Build:** as for `int-11`, plus `+LeanNative.Roadmap.Loop.WrapUserMatmulPar` and `+LeanNative.Roadmap.Loop.WrapUserWalshPar`.
+- **Switches, not recorded in the files:** `LEAN_NATIVE_E2=1`, `LEAN_NATIVE_RULES=1`, `LEAN_NATIVE_MARCH=native`, `LEAN_NATIVE_CACHE_DISABLE=1`.
+- **Result on the DGX Spark:** 12 of 44 pass (`divisor_sum`, `chacha20`, `histogram`, `lower_bound` and `expr_trees` small and large on one core, `walsh_hadamard` and `life` small), 12 fail, 2 undecided (`walsh_hadamard` large on one core, `nqueens` small), 18 not measured.
+- **Result on lean.ci:** 18 of 39 pass (`divisor_sum`, `walsh_hadamard`, `pipeline`, `life`, `lower_bound`, `nqueens` and `expr_trees` small and large on one core, `max_subarray` small, `histogram`, `compaction` and `crc32c` large on one core), 5 fail, 3 undecided (`histogram`, `compaction` and `crc32c` small), 13 not measured. Eight of those are 8-core cases without a valid measurement.
+- **`x86-int-12-f355dbe-all.json`** is a separate run of `chacha20` and `matmul` with `--all`. Large on one core, `chacha20` passes (99.7%, 99.4 to 100.1) and `matmul` fails (91.0%). These do not count in the 18.
+- **Threads:** the suite builds with `--lto=thin` and without `--dataflow-workers`, so these files are all from one-core builds of lean-native.
+- **Not ready to merge:** `lean-native lint` fails, and the wrong answers above.
+
 ## Not measured
 
 - `exp/e1` (`d9a1896`) and `exp/e3-final` (`916a179`): they rely on handwritten C, which this project does not allow (C templates, and `runtime/lean_native_e3_rt.c`).
