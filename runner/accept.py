@@ -136,9 +136,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); s = ap.add_subparsers(dest="mode", required=True)
     r = s.add_parser("run"); r.add_argument("--out", required=True); r.add_argument("--rounds", type=int, default=11); r.add_argument("--all", action="store_true"); r.add_argument("--resume", action="store_true"); r.add_argument("programs", nargs="*")
     j = s.add_parser("judge"); j.add_argument("files", nargs="+"); a = ap.parse_args()
-    repo = os.environ.get("LEAN_NATIVE_DIR", str(ROOT.parent / "lean-native"))
+    repo = os.environ.get("LEAN_NATIVE_DIR") or str(ROOT.parent / "lean-native")
     if a.mode == "run":
         if unknown := set(a.programs) - set(PROGRAMS): ap.error(f"no such program: {', '.join(sorted(unknown))}")
         run(a)
-    sys.exit(not all([judge(f, repo) for f in ([a.out] if a.mode == "run" else a.files)]))
+    sys.exit(not all([judge(f, repo) for f in ([ROOT / a.out] if a.mode == "run" else a.files)]))
 if __name__ == "__main__": main()

@@ -1,5 +1,5 @@
 """Tests of the acceptance gate with fake programs and made-up results; needs no compiler. Usage: python3 tests/test_accept.py"""
-import argparse, hashlib, json, os, shutil, subprocess, sys, tempfile, unittest
+import argparse, hashlib, json, os, shutil, subprocess, sys, tempfile, unittest, unittest.mock
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "runner"))
@@ -63,6 +63,11 @@ class Judge(unittest.TestCase):
         for probe in (None, {"limit": 100.0, "best_ns": {"1": 1000}}, {"best_ns": {"1": 1000}}): self.assertFalse(j(probe=probe))
         self.assertFalse(j(lambda c: c[0].pop("probe_max_ns"))); self.assertFalse(j(lambda c: c[0].update(probe_max_ns=1101))); self.assertTrue(j(lambda c: c[0].update(probe_max_ns=1100)))
     def test_another_machine_is_not_accepted(self): self.assertFalse(self.judged(machine="other x86_64 machine")); self.assertFalse(self.judged(machine="other aarch64 machine"))
+class Main(unittest.TestCase):
+    def test_the_default_checkout_and_the_measured_file_do_not_depend_on_the_current_folder(self):
+        for a in (unittest.mock.patch.object(sys, "argv", ["accept.py", "run", "--out", "x.json"]), unittest.mock.patch.dict(os.environ, {"LEAN_NATIVE_DIR": ""}), unittest.mock.patch.object(accept, "run")): a.start(); self.addCleanup(a.stop)
+        with unittest.mock.patch.object(accept, "judge", return_value=True) as judge, self.assertRaises(SystemExit): accept.main()
+        judge.assert_called_once_with(accept.ROOT / "x.json", str(accept.ROOT.parent / "lean-native"))
 class Run(unittest.TestCase):
     """accept.run with a fake probe, and a fake bench.py that does what the test says."""
     def setUp(self):

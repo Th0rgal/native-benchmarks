@@ -310,4 +310,4 @@ Branch `exp/int-14`, commit `76f272b`, 11 rounds, **`divisor_sum` and `matmul` o
 
 `LEAN_NATIVE_DIR=<checkout that has the commit> python3 runner/accept.py judge results/acceptance/prototypes/<file>.json`
 
-Judge the `x86-*.json` files on an x86-64 machine. On the Spark the tool counts them against its own 44 cases and calls them not usable.
+Any machine can judge any file: the cases are those of the machine that the file names.
