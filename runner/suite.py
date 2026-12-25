@@ -35,6 +35,12 @@ NATIVE_LARGE = [p for p, (_, _, naive) in PROGRAMS.items() if naive]
 NATIVE_THREADS, NATIVE_GPU = [], []
 # Rattle only makes x86-64 Linux programs. NO_RATTLE=1 skips it, for machines without a Rattle build.
 NO_RATTLE = os.environ.get("NO_RATTLE", "") not in ("", "0")
+# ONLY=c_naive,rust,rattle builds, checks and times just these versions, for example on a CPU without AVX-512.
+ONLY = set(filter(None, os.environ.get("ONLY", "").split(",")))
+VERSIONS = {"c_naive", "c_expert", "rust", "zig", "lean_stock", "lean_native", "rattle", "cuda", "python"}
+if unknown := ONLY - VERSIONS: raise SystemExit(f"ONLY: no such version: {', '.join(sorted(unknown))}")
+if ONLY and "c_naive" not in ONLY: raise SystemExit("ONLY needs c_naive: the answers are compared with it")
+def wanted(impl): return not ONLY or impl.removesuffix("_gpu") in ONLY
 RATTLE_COMMIT = "3237c1496bb7566637d2bacf51c67d8c984d4e56"
 RATTLE = [("rattle", 8)] if X86 and not NO_RATTLE else []
 
@@ -42,6 +48,11 @@ RESULTS = "results/results.json" if X86 else "results/spark.json"  # of the publ
 
 def cells():
     """(program, cell, n, cpus, [(implementation, iterations)])"""
+    for p, cell, n, cpus, impls in all_cells():
+        impls = [(i, k) for i, k in impls if wanted(i)]
+        # Where the naive algorithm is too slow, expert C gives the reference answer.
+        if impls and (cell.startswith("small") or PROGRAMS[p][2] or wanted("c_expert")): yield p, cell, n, cpus, impls
+def all_cells():
     for p, (small, large, naive) in PROGRAMS.items():
         yield p, "small-1core", small, ONE, [(i, 8) for i in ("c_naive", "rust", "zig", "lean_stock", "lean_native", "c_expert")] + RATTLE + [("python", 2)]
         slow = ["c_naive", "rust", "zig", "lean_stock"] + [i for i, _ in RATTLE] if naive else []

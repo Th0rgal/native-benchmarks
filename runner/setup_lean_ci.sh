@@ -33,7 +33,7 @@ if [ ! -x $LEAN_TOOLCHAIN/bin/lean ]; then
 fi
 cat > "$W/env.sh" <<EOF
 export LEAN_TOOLCHAIN=$LEAN_TOOLCHAIN CLANG=$T/LLVM-23.1.5-Linux-X64/bin/clang RUSTC=$T/rust/bin/rustc ZIG=$T/zig-x86_64-linux-0.17.1/zig LEAN_NATIVE_DIR=$W/lean-native
-export RATTLE_DIR=${RATTLE_DIR:-} NO_RATTLE=${NO_RATTLE:-0} TARGET_CPU=${TARGET_CPU:-}
+export RATTLE_DIR=${RATTLE_DIR:-} NO_RATTLE=${NO_RATTLE:-0} TARGET_CPU=${TARGET_CPU:-} ONLY=${ONLY:-}
 EOF
 . "$W/env.sh"
 (cd "$W/lean-native" && PATH=$LEAN_TOOLCHAIN/bin:$PATH SANDBOXED_ALLOW_RAW_LAKE=1 LEAN_NUM_THREADS=2 lake build lean-native) > "$W/logs/lake.log" 2>&1

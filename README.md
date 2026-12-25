@@ -55,6 +55,7 @@ python3 runner/pack.py <folder to keep> results/results.json results/checks/lean
 - `pack.py` keeps the measured binaries, their hashes and the logs, in parts small enough to copy off a VM. Do this before the VM goes away.
 
 On an x86-64 CPU other than Zen 5, set `TARGET_CPU=native` for both setup and runs. That tests the suite; its times do not belong next to the published ones.
+Without AVX-512 the expert C does not compile: also set `ONLY=c_naive,rust,rattle` (any list with `c_naive`) for setup, checks and runs.
 
 On a DGX Spark (or an aarch64 Linux machine with an NVIDIA GPU), with Nix, `rustc`, `zig`, `nvcc`, Lean 4.36 and a lean-native checkout next to this one, or at `LEAN_NATIVE_DIR`:
 
