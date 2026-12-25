@@ -30,9 +30,13 @@ def nix_clang():
     # Unwrapped: the Nix wrapper adds -march=armv8-a and frame pointers, which would slow C down.
     out = sh(["nix", "build", "--no-link", "--print-out-paths", f"nixpkgs/{NIXPKGS}#llvmPackages_latest.clang-unwrapped"]).split()
     return next(f"{o}/bin/clang" for o in out if os.path.exists(f"{o}/bin/clang"))
+def lean_wanted():
+    """The Lean that lean-native is built with, for stock Lean too: lean-native links the library of whatever `lean` it finds, and does not check it."""
+    f = LEAN_NATIVE / "lean-toolchain"
+    return f.read_text().strip() if wanted("lean_native") and f.exists() else "leanprover/lean4:v4.36.0"
 def tools():
     clang = os.environ.get("CLANG") or nix_clang()
-    lean = Path(os.environ.get("LEAN_TOOLCHAIN") or Path(os.environ.get("ELAN_HOME") or Path.home() / ".elan") / "toolchains/leanprover--lean4---v4.36.0") / "bin"
+    lean = Path(os.environ.get("LEAN_TOOLCHAIN") or Path(os.environ.get("ELAN_HOME") or Path.home() / ".elan") / "toolchains" / lean_wanted().replace("/", "--").replace(":", "---")) / "bin"
     return {"clang": clang, "rustc": os.environ.get("RUSTC", "rustc"), "zig": os.environ.get("ZIG", "zig"), "nvcc": "nvcc",
             "lean": str(lean / "lean"), "leanc": str(lean / "leanc"), "lean_native": str(LEAN_NATIVE / ".lake/build/bin/lean-native")}
 def lean_source(p):
@@ -71,7 +75,9 @@ def switches():
     """Settings that change what lean-native generates. A build with any of them is not the default one."""
     return {k: v for k, v in sorted(os.environ.items()) if k.startswith("LEAN_NATIVE_") and k not in ("LEAN_NATIVE_DIR", "LEAN_NATIVE_TELEMETRY", "LEAN_NATIVE_CACHE_DISABLE")}
 def check_fresh(t):
-    """The compiler has to come from the commit that is recorded, not from what was checked out before."""
+    """The compiler has to come from the commit that is recorded, not from what was checked out before, and use its own Lean."""
+    want = lean_wanted().split(":")[-1].removeprefix("v"); have = sh([t["lean"], "--version"]).strip() if os.path.exists(t["lean"]) else "nothing"
+    if f"version {want}," not in have: raise SystemExit(f"lean-native in {LEAN_NATIVE} needs Lean {want}, and {t['lean']} is {have}. Install it, or set LEAN_TOOLCHAIN.")
     r = subprocess.run([str(Path(t["lean"]).parent / "lake"), "build", "--no-build", "lean-native"], cwd=LEAN_NATIVE, capture_output=True, text=True, env={**os.environ, "PATH": f"{Path(t['lean']).parent}:{os.environ['PATH']}"})
     if r.returncode: raise SystemExit(f"lean-native in {LEAN_NATIVE} is not built from the files checked out there: run `lake build lean-native`\n{(r.stdout + r.stderr)[-600:]}")
 def main(only):
