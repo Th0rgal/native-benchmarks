@@ -1,11 +1,13 @@
 """Does a second run agree with the first? Usage: runner/compare.py FIRST SECOND [--limit 0.05] [--cell NAME] [--legacy]
 
-Exits with 0 only if both runs are complete, have the same cells and versions, gave the same answers, and no
-median moved by more than the limit. Both must come from the same machine, compilers and binaries.
+Exits with 0 only if both runs are complete, have the same cells and versions, gave the same answers, no median
+moved by more than the limit, and no cell ran next to a neighbour, judged by the quieter of the two runs. Both must
+come from the same machine, compilers and binaries.
 --cell compares one kind of cell, such as small-1core, when only that was repeated.
 --legacy accepts files from before 2026-12-24, which name neither their binaries nor the cells that were planned."""
 import argparse, json, statistics as st, sys
 import host
+from bench import slowdown
 def load(path, a):
     r = json.load(open(path)); gone = host.missing(r)
     if "planned" not in r and a.legacy: gone = [f"{c['program']}/{c['cell']}" for c in r["cells"] if not c["complete"]]
@@ -24,6 +26,11 @@ def main():
     if ("probe" in x) != ("probe" in y): raise SystemExit("one run watched for neighbours and the other did not")
     if "probe" in x and (q := max(p := [r["probe"]["best_ns"]["1"] for r in (x, y)]) / min(p)) > x["probe"]["limit"]: raise SystemExit(f"the machine was {100 * (q - 1):.0f}% slower during one whole run")
     moved = []; bad = False
+    if "probe" in x:
+        best = {int(k): min(r["probe"]["best_ns"].get(k, float("inf")) for r in (x, y)) for k in x["probe"]["best_ns"].keys() | y["probe"]["best_ns"].keys()}; limit = min(r["probe"]["limit"] for r in (x, y))
+        for path, cells in ((a.first, cx), (a.second, cy)):
+            for (p, c), v in cells.items():
+                if (q := slowdown(best, v["probe_max_ns"], v["threads"])) > limit: print(f"NEIGHBOUR {100 * (q - 1):4.1f}%  {p}/{c} in {path}: slower than allowed, judged by the quieter of the two runs"); bad = True
     for k in cx:
         rx, ry = cx[k]["results"], cy[k]["results"]
         if rx.keys() != ry.keys(): raise SystemExit(f"{k[0]}/{k[1]}: different versions were measured")

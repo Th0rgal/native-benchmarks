@@ -34,6 +34,9 @@ def busy():
     return out
 PROBE_LIMIT = float(os.environ.get("PROBE_LIMIT", 1.10))  # slowdown of the probe that counts as a disturbance
 TURBO = 1.15  # how much slower one of several busy cores may be than a single one, because the clock drops
+def slowdown(best, ns, cpus):
+    """Against the fastest probe on as many CPUs, which itself has to be plausible next to a single one."""
+    return ns / (best[1] if cpus == 1 else min(best.get(cpus, ns), TURBO * best[1]))
 class Probe:
     """Times a fixed loop on the pinned CPUs, and knows the fastest it has been on this machine."""
     def __init__(self, known=None):
@@ -45,9 +48,7 @@ class Probe:
         """Every CPU alone: one of them without a neighbour is enough to know what quiet looks like."""
         for _ in range(3):
             for c in sorted(os.sched_getaffinity(0)): self([c])
-    def slowdown(self, ns, cpus):
-        """Against the fastest probe on as many CPUs, which itself has to be plausible next to a single one."""
-        return ns / (self.best[1] if cpus == 1 else min(self.best.get(cpus, ns), TURBO * self.best[1]))
+    def slowdown(self, ns, cpus): return slowdown(self.best, ns, cpus)
     def recheck(self, res):
         """Reject cells that were accepted against a baseline that turned out to be slow."""
         res["probe"] = {"limit": PROBE_LIMIT, "best_ns": self.best}
@@ -129,6 +130,7 @@ def main():
     if not plan: ap.error("no such cell")
     if not a.out:
         if why := host.problem({"host": here, "target_cpu": info.get("target_cpu")}): ap.error(f"give --out: {RESULTS} is for the published machine, and this is {why}")
+        if X86 and len(FAST) != 8: ap.error(f"give --out: {RESULTS} is measured on 8 cores, and this machine has {len(FAST)} for it")
         a.out = RESULTS
     check_binaries(info, plan)
     res = {"schema": "native-benchmarks.v2", "date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "rounds": a.rounds,
@@ -138,10 +140,12 @@ def main():
     if a.resume and o.exists():
         old = json.loads(o.read_text())
         if diff := [k for k in ("versions", "rounds", "binaries", "target_cpu", "host", "suite") if old.get(k) != res[k]]: raise SystemExit(f"--resume: {', '.join(diff)} differ from the finished cells")
-        res["cells"] = [c for c in old["cells"] if c["complete"]]; known = old.get("probe", {}).get("best_ns")
+        # Unfinished cells are measured again if they are planned now. The others stay, with what was discarded.
+        res = {**{k: v for k, v in old.items() if k not in res}, **res, "cells": old["cells"]}; known = old.get("probe", {}).get("best_ns")
         res["planned"] = list(dict.fromkeys(old["planned"] + res["planned"]))
     probe = Probe(known) if X86 else None
-    if probe: probe.recheck(res); res["cells"] = [c for c in res["cells"] if c["complete"]]
+    if probe: probe.recheck(res)
+    again = {(p, cell) for p, cell, *_ in plan}; res["cells"] = [c for c in res["cells"] if c["complete"] or (c["program"], c["cell"]) not in again]
     have = {(c["program"], c["cell"]) for c in res["cells"]}
     for p, cell, n, cpus, impls in plan:
         if (p, cell) in have: continue
