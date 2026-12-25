@@ -2,7 +2,7 @@
 
 Measurements of lean-native commits that are **not** on its `main`. They never count as accepted; production results are in the folder above.
 
-Except for the `int-15` files, all files here and above were measured before 2026-12-25, with an older `accept.py`. They do not record the lean-native binary or its switches, so the judge now also calls them not usable; the verdicts of the cases are unchanged. Cells that were tried but never finished, mostly on 8 cores of a lean.ci VM, are missing from many of the `x86-*` files, together with their discarded runs: a later step of the same run dropped them. They count as not measured, as before.
+Except for the `int-15` and `int-16` files, all files here and above were measured before 2026-12-25, with an older `accept.py`. They do not record the lean-native binary or its switches, so the judge now also calls them not usable; the verdicts of the cases are unchanged. Cells that were tried but never finished, mostly on 8 cores of a lean.ci VM, are missing from many of the `x86-*` files, together with their discarded runs: a later step of the same run dropped them. They count as not measured, as before.
 
 ## `spark-e2-r3-dcd49f2.json`
 
@@ -304,6 +304,20 @@ Branch `exp/int-15`, commit `dee6e96`, 11 rounds, **`walsh_hadamard` and `compac
 - **`compaction` on the DGX Spark:** fails in all four cases: small 11.2%, large 13.1% on one core and 2.5% on 10 cores, and on the GPU the program ran on the CPU.
 - **Result on lean.ci:** `walsh_hadamard` passes small (189%, 160.2 to 191) and large on one core (211.1%, 203.4 to 230.1; `int-12` had 145.8%). `compaction` passes large on one core (113.8%) and is undecided small (95.3%, 91.5 to 114.6). Neither has a valid result on 8 cores, because of other load.
 - **Together with the unchanged binaries:** 13 of 44 pass on the DGX Spark, counting the 31-round run. On lean.ci it is 17 of 39; the large one-core case of `divisor_sum` passed with `int-12`, but has no valid result for the present binary.
+- **Not ready to merge:** `lean-native lint` fails.
+
+## `spark-int-16-6c4d90d.json`, `spark-int-16-6c4d90d-31.json`, `x86-int-16-6c4d90d.json`
+
+Branch `exp/int-16`, commit `6c4d90d`, 11 rounds, all 13 programs with `--all`. `int-15` moved to Lean 4.37.1, with lean-native `main` `01275b0` and a Life kernel for 1, 4 and 8 threads. No CUDA or LLVM files differ from `int-15`; the only new C file is a test from `main`.
+
+- **Answers:** all 13 programs agree with naive C on both machines.
+- **Build:** as for `int-12`, plus `+LeanNative.Roadmap.Loop.WrapUserLifePar`, with Lean 4.37.1. The suite was at `9744702` (#10), which takes the Lean version from the lean-native checkout.
+- **Switches:** as for `int-12`, recorded in the files.
+- **Result on the DGX Spark:** 13 of 44 pass, 30 fail, 1 undecided. This is the first file with a result for every case. The undecided one is `walsh_hadamard` large on one core (100.9%, 84.6 to 105.4). `-31.json` repeats that program with 31 rounds, and there it passes (103.2%, 100.5 to 104.5), which makes 14.
+- **Result on lean.ci:** 20 of 39 pass, 7 fail, 3 undecided (`matmul`, `compaction` and `crc32c` small). Nine 8-core cases have no valid result, because of other load.
+- **`life` small on lean.ci** passes, but lean-native takes 34% longer than with `int-12` (expert C: 9%, with the same source).
+- **Threads:** no 10-core or 8-core case passes. The suite builds with `--lto=thin` and without `--dataflow-workers`, so the kernels for threads are not used.
+- **GPU:** all five cases ran on the CPU.
 - **Not ready to merge:** `lean-native lint` fails.
 
 ## Not measured
