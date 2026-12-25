@@ -94,13 +94,17 @@ class Runner(Base):
         r["host"]["cpu"] = "other"; (self.d / "b.json").write_text(json.dumps(r)); self.assertIn("different machines", self.run_("compare", "results/results.json", "b.json", ok=False))
 class Load(unittest.TestCase):
     """bench.execute, when other work took a second of the pinned cores."""
-    def why(self, cpus, preempted):
-        d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, d); (d / "p.rust").write_text("#!/bin/sh\necho 1 0 7 5\n"); (d / "p.rust").chmod(0o755); took = iter((0, 10 ** 9)); wait = os.wait4
+    def why(self, cpus, preempted, waited_ms=0):
+        d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, d); (d / "p.rust").write_text("#!/bin/sh\necho 1 0 7 5\n"); (d / "p.rust").chmod(0o755); took = iter(((0, 0), (10 ** 9, waited_ms * 10 ** 6))); wait = os.wait4
         def waited(*a): pid, status, ru = wait(*a); return pid, status, types.SimpleNamespace(ru_utime=ru.ru_utime, ru_stime=ru.ru_stime, ru_nivcsw=preempted)
-        def ran(): t = next(took); return {c: t for c in cpus}
+        def ran(): t = next(took); return {c: t if c == cpus[-1] else (0, 0) for c in cpus}
         with mock.patch.multiple(bench, B=d, ran=ran, stolen=lambda c: 0, busy=lambda: {}, command=lambda *a: [str(d / "p.rust")]), mock.patch.object(os, "sched_setaffinity"), mock.patch.object(os, "wait4", waited): return bench.execute("p", "rust", 5, 8, cpus)[1]
     def test_other_work_counts_only_if_it_could_have_slowed_the_program(self):
-        self.assertIsNone(self.why([CPU], 0)); self.assertIn("other work took", self.why([CPU], 1)); self.assertIn("other work took", self.why([CPU, CPU + 1], 0))
+        self.assertIsNone(self.why([CPU], 0)); self.assertIn("of a pinned core", self.why([CPU], 1))
+        many = list(range(CPU, CPU + 10)); self.assertIsNone(self.why(many, 5)); self.assertIn("of a pinned core", self.why(many, 0, waited_ms=900), "one core of ten")
+    def test_the_runner_stays_off_the_pinned_cores(self):
+        with mock.patch.multiple(bench, ALL=set(range(4)), FAST=[1, 2]): self.assertLessEqual(bench.away(), {0, 3}); self.assertTrue(bench.away())
+        with mock.patch.multiple(bench, ALL={1}, FAST=[1]): self.assertEqual(bench.away(), {1})
 class Only(unittest.TestCase):
     """The real suite.py, restricted with ONLY."""
     def cells(self, only):

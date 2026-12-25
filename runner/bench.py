@@ -17,7 +17,15 @@ import argparse, hashlib, json, os, statistics as st, subprocess, sys, tempfile,
 from pathlib import Path
 import host
 from suite import PROGRAMS, RESULTS, cells, FAST, X86
+ALL = os.sched_getaffinity(0)
 SLOW = set(range(os.cpu_count())) - set(FAST)
+def away():
+    """CPUs for the runner itself: not the pinned ones, nor the other hardware threads of their cores if there is a choice."""
+    def shared(c):
+        try: t = Path(f"/sys/devices/system/cpu/cpu{c}/topology/thread_siblings_list").read_text().strip()
+        except OSError: return False
+        return any(int(a) <= f <= int(b or a) for a, _, b in (r.partition("-") for r in t.split(",")) for f in FAST)
+    rest = ALL - set(FAST); return {c for c in rest if not shared(c)} or rest or ALL
 ROOT = Path(__file__).resolve().parent.parent
 B = ROOT / os.environ.get("BUILD", "build")
 MAX_OTHER = float(os.environ.get("MAX_OTHER_CORES", 4))  # raise only for inputs that fit in the private cache
@@ -47,7 +55,7 @@ class Probe:
     def calibrate(self):
         """Every CPU alone: one of them without a neighbour is enough to know what quiet looks like."""
         for _ in range(3):
-            for c in sorted(os.sched_getaffinity(0)): self([c])
+            for c in sorted(ALL): self([c])
     def slowdown(self, ns, cpus): return slowdown(self.best, ns, cpus)
     def recheck(self, res):
         """Reject cells that were accepted against a baseline that turned out to be slow."""
@@ -60,8 +68,8 @@ def stolen(cpus):
     """Seconds that the hypervisor gave to others while these CPUs wanted to run."""
     return sum(int(f[8]) for f in (l.split() for l in Path("/proc/stat").read_text().splitlines()) if f[0][3:].isdigit() and f[0].startswith("cpu") and int(f[0][3:]) in cpus) / TICK
 def ran():
-    """Nanoseconds of task time per CPU, from the scheduler."""
-    return {int(f[0][3:]): int(f[7]) for f in (l.split() for l in Path("/proc/schedstat").read_text().splitlines()) if f[0].startswith("cpu")}
+    """Per CPU, from the scheduler: nanoseconds that tasks ran, and that they waited for it."""
+    return {int(f[0][3:]): (int(f[7]), int(f[8])) for f in (l.split() for l in Path("/proc/schedstat").read_text().splitlines()) if f[0].startswith("cpu")}
 def gpu_others():
     """Busiest foreign GPU process, percent, sampled over about one second."""
     o = subprocess.run(["nvidia-smi", "pmon", "-c", "1", "-s", "u"], capture_output=True, text=True).stdout
@@ -89,7 +97,7 @@ def wait_quiet(cpus, limit=float(os.environ.get("QUIET_WAIT", 180))):
     end = time.monotonic() + limit
     while time.monotonic() < end:
         b0, r0, t0 = busy(), ran(), time.monotonic(); time.sleep(0.15); w = time.monotonic() - t0; b1, r1 = busy(), ran()
-        if sum(r1[c] - r0[c] for c in cpus) / 1e9 <= 0.02 * w * len(cpus) and sum(b1[c] - b0[c] for c in b1) / TICK <= MAX_OTHER * w: return
+        if sum(r1[c][0] - r0[c][0] for c in cpus) / 1e9 <= 0.02 * w * len(cpus) and sum(b1[c] - b0[c] for c in b1) / TICK <= MAX_OTHER * w: return
 def command(p, impl, n, it):
     exe = [sys.executable, "-I", str(ROOT / f"programs/{p}/naive.py")] if impl == "python" else [str(B / f"{p}.{impl.removesuffix('_gpu')}")]  # one lean-native binary for both
     return exe + [str(n), str(it)]
@@ -103,11 +111,14 @@ def execute(p, impl, n, it, cpus):
     wall, b1, r1 = time.monotonic() - t0, busy(), ran()
     if pr.returncode: raise SystemExit(f"{p}/{impl} n={n}: exit {pr.returncode} {err[-500:]}")
     mine = ru.ru_utime + ru.ru_stime
-    pinned = sum(r1[c] - r0[c] for c in cpus) / 1e9 - mine
+    pinned = sum(r1[c][0] - r0[c][0] for c in cpus) / 1e9 - mine
+    # On several cores one late thread delays all the others, so what counts is the core that suffered most. No thread
+    # lost more than was waited for on one core, nor more than the other work on all of them.
+    if len(cpus) > 1: pinned = min(pinned, max(r1[c][1] - r0[c][1] for c in cpus) / 1e9)
     total = sum(b1[c] - b0[c] for c in b1) / TICK - mine
     why = None
     # On one core, a program that was never forced off it lost nothing: the other work ran before or after it.
-    if pinned > 0.02 * wall * len(cpus) + 0.001 and (len(cpus) > 1 or ru.ru_nivcsw): why = f"other work took {100 * pinned / wall / len(cpus):.0f}% of the pinned cores"
+    if pinned > 0.02 * wall + 0.001 and (len(cpus) > 1 or ru.ru_nivcsw): why = f"other work took {100 * pinned / wall:.0f}% of a pinned core"
     elif (s := stolen(cpus) - s0) > 0.02 * wall * len(cpus) + 0.01: why = f"the hypervisor took {100 * s / wall / len(cpus):.0f}% of the pinned cores"
     elif total > MAX_OTHER * wall + 0.1: why = f"other work used {total / wall:.1f} cores"
     return out.split(), why
@@ -137,7 +148,7 @@ def main():
         if why := host.problem({"host": here, "target_cpu": info.get("target_cpu")}): ap.error(f"give --out: {RESULTS} is for the published machine, and this is {why}")
         if X86 and len(FAST) != 8: ap.error(f"give --out: {RESULTS} is measured on 8 cores, and this machine has {len(FAST)} for it")
         a.out = RESULTS
-    check_binaries(info, plan)
+    check_binaries(info, plan); os.sched_setaffinity(0, away())
     res = {"schema": "native-benchmarks.v2", "date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "rounds": a.rounds,
            "host": here, "planned": [f"{p}/{cell}" for p, cell, *_ in plan],
            "suite": suite_commit(), **info, "cells": []}
