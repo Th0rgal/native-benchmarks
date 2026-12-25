@@ -280,6 +280,17 @@ Branch `exp/int-12`, commit `f355dbe`, 11 rounds. `int-11` plus a proved sieve f
 - **Threads:** the suite builds with `--lto=thin` and without `--dataflow-workers`, so these files are all from one-core builds of lean-native.
 - **Not ready to merge:** `lean-native lint` fails, and the wrong answers above.
 
+## `spark-int-14-76f272b.json`, `spark-int-14-76f272b-all.json`, `x86-int-14-76f272b.json`, `x86-int-14-76f272b-all.json`
+
+Branch `exp/int-14`, commit `76f272b`, 11 rounds, **`divisor_sum` and `matmul` only**. `int-13` (`int-12` plus the checks of lean-native #365) with a new `matmul` kernel for up to 1024 rows and the sieve in the threaded `divisor_sum`. No C, CUDA or LLVM files differ from `int-13`.
+
+- **Why two programs:** on both machines the other 11 lean-native binaries have the same hashes as with `int-12`, so its results apply to them. That includes the wrong answers of `compaction` on the DGX Spark. The two measured programs give right answers on both machines.
+- **Build and switches:** as for `int-12`.
+- **Result on the DGX Spark:** `divisor_sum` passes small and large on one core and fails on 10 cores. `matmul` fails small.
+- **Result on lean.ci:** `divisor_sum` passes small and fails on 8 cores. Its large one-core case has no valid result, because the probe showed load on the host. `matmul` fails small.
+- **The `-all` files** are separate runs of `matmul` with `--all`. Large on one core fails on both machines (38.1% and 93.0%). On many cores neither has a valid result, because of other load. The GPU case on the Spark fails: the program ran on the CPU.
+- **Not ready to merge:** `lean-native lint` fails, and the wrong answers above.
+
 ## Not measured
 
 - `exp/e1` (`d9a1896`) and `exp/e3-final` (`916a179`): they rely on handwritten C, which this project does not allow (C templates, and `runtime/lean_native_e3_rt.c`).
