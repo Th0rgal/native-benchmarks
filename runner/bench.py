@@ -106,7 +106,8 @@ def execute(p, impl, n, it, cpus):
     pinned = sum(r1[c] - r0[c] for c in cpus) / 1e9 - mine
     total = sum(b1[c] - b0[c] for c in b1) / TICK - mine
     why = None
-    if pinned > 0.02 * wall * len(cpus) + 0.001: why = f"other work took {100 * pinned / wall / len(cpus):.0f}% of the pinned cores"
+    # On one core, a program that was never forced off it lost nothing: the other work ran before or after it.
+    if pinned > 0.02 * wall * len(cpus) + 0.001 and (len(cpus) > 1 or ru.ru_nivcsw): why = f"other work took {100 * pinned / wall / len(cpus):.0f}% of the pinned cores"
     elif (s := stolen(cpus) - s0) > 0.02 * wall * len(cpus) + 0.01: why = f"the hypervisor took {100 * s / wall / len(cpus):.0f}% of the pinned cores"
     elif total > MAX_OTHER * wall + 0.1: why = f"other work used {total / wall:.1f} cores"
     return out.split(), why
