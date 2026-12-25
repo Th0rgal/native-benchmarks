@@ -1,6 +1,7 @@
 """Tests of the runner with fake programs; needs no compiler. Usage: python3 tests/test_runner.py"""
-import hashlib, json, os, shutil, subprocess, sys, tempfile, unittest
+import hashlib, json, os, shutil, subprocess, sys, tempfile, types, unittest
 from pathlib import Path
+from unittest import mock
 ROOT = Path(__file__).resolve().parent.parent
 CPU = min(os.sched_getaffinity(0)); CPUS = len(os.sched_getaffinity(0))
 sys.path.insert(0, str(ROOT / "runner")); sys.dont_write_bytecode = True
@@ -91,6 +92,15 @@ class Runner(Base):
         r["cells"][0]["results"]["rust"]["median_ns"] *= 1.2; (self.d / "b.json").write_text(json.dumps(r)); self.assertIn("MOVED  20.0%  p/small-1core/rust", self.run_("compare", "results/results.json", "b.json", ok=False))
         r["cells"][1]["digest"] = "0"; (self.d / "b.json").write_text(json.dumps(r)); self.assertIn("ANSWER DIFFERS  p/large-1core", self.run_("compare", "results/results.json", "b.json", ok=False))
         r["host"]["cpu"] = "other"; (self.d / "b.json").write_text(json.dumps(r)); self.assertIn("different machines", self.run_("compare", "results/results.json", "b.json", ok=False))
+class Load(unittest.TestCase):
+    """bench.execute, when other work took a second of the pinned cores."""
+    def why(self, cpus, preempted):
+        d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, d); (d / "p.rust").write_text("#!/bin/sh\necho 1 0 7 5\n"); (d / "p.rust").chmod(0o755); took = iter((0, 10 ** 9)); wait = os.wait4
+        def waited(*a): pid, status, ru = wait(*a); return pid, status, types.SimpleNamespace(ru_utime=ru.ru_utime, ru_stime=ru.ru_stime, ru_nivcsw=preempted)
+        def ran(): t = next(took); return {c: t for c in cpus}
+        with mock.patch.multiple(bench, B=d, ran=ran, stolen=lambda c: 0, busy=lambda: {}, command=lambda *a: [str(d / "p.rust")]), mock.patch.object(os, "sched_setaffinity"), mock.patch.object(os, "wait4", waited): return bench.execute("p", "rust", 5, 8, cpus)[1]
+    def test_other_work_counts_only_if_it_could_have_slowed_the_program(self):
+        self.assertIsNone(self.why([CPU], 0)); self.assertIn("other work took", self.why([CPU], 1)); self.assertIn("other work took", self.why([CPU, CPU + 1], 0))
 class Only(unittest.TestCase):
     """The real suite.py, restricted with ONLY."""
     def cells(self, only):
