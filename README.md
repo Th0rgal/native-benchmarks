@@ -20,7 +20,7 @@ How close does a naive program get to expert machine code? Thirteen small progra
 
 The latest validated results are in [`results/dataset.json`](results/dataset.json), the only source of the [web page](https://veritylabs.dev/lean-native-benchmark), and as tables in [`RESULTS.md`](RESULTS.md). lean-native is measured in three configurations, which [`runner/lanes.json`](runner/lanes.json) fixes: the production compiler (LLVM only), a hybrid with proved machine code, and a prototype with specialised kernels. The last two are not on its main branch.
 
-The suite runs on two machines: a [lean.ci](https://lean.ci) virtual machine (AMD Ryzen 9 9950X, x86-64), which gives the main results, and a DGX Spark (ARM), which also has the CUDA versions. The expert C is written for each machine's vector instructions, in `expert_x86.c` where the two differ.
+The suite runs on two machines: a [lean.ci](https://lean.ci) virtual machine (AMD Ryzen 9 9950X3D, x86-64), which gives the main results, and a DGX Spark (ARM), which also has the CUDA versions. The expert C is written for each machine's vector instructions, in `expert_x86.c` where the two differ.
 
 What lean-native was missing on 2026-12-23: [`GAPS.md`](GAPS.md).
 
@@ -57,7 +57,7 @@ python3 runner/pack.py <folder to keep> results/local/<date>-lean-ci.json result
 - `compare.py` fails if either run is incomplete, or if the repeat gives another answer or a median that moved by more than 5%, or if a cell ran next to a neighbour judged by the quieter of the two runs. Files from before 2026-12-24 need `--legacy`.
 - `pack.py` keeps the measured binaries, their hashes and the logs, in parts small enough to copy off a VM. Do this before the VM goes away.
 
-lean.ci VMs do not all have the same CPU: the published results come from a Ryzen 9 9950X, and another VM had a 9950X3D. Compare times only between runs on the same CPU; `compare.py` refuses the others.
+lean.ci VMs do not all have the same CPU: the results of 26 December come from a Ryzen 9 9950X3D, those of 23 December from a 9950X. Each run file names its CPU. Compare times only between runs on the same CPU; `compare.py` refuses the others.
 
 On an x86-64 CPU other than Zen 5, set `TARGET_CPU=native` for both setup and runs. That tests the suite; its times do not belong next to the published ones.
 Without AVX-512 the expert C does not compile: also set `ONLY=c_naive,rust,rattle` (any list with `c_naive`) for setup, checks and runs.
@@ -90,7 +90,7 @@ python3 runner/publish.py write               # results/dataset.json, results/so
 ```
 
 - One file per machine is published, the newest in `results/runs/`. Times from two files are never combined.
-- `publish.py` refuses a run that is incomplete, was made with a changed suite, has fewer than 11 rounds, does not have the configurations, commits and switches that `lanes.json` named in its suite commit, or calls a commit production that is not on lean-native's main. It also refuses missing hashes, times that do not fit their medians, answers that differ between machines or core counts, and cases that are there twice or not planned.
+- `publish.py` refuses a run that lacks a planned case or has an incomplete one on one core, was made with a changed suite, has fewer than 11 rounds, does not have the configurations, commits and switches that `lanes.json` named in its suite commit, or calls a commit production that is not on lean-native's main. It also refuses missing hashes, times that do not fit their medians, answers that differ between machines or core counts, and cases that are there twice or not planned.
 - A lean-native configuration without a time in a cell has the reason instead: no answer within `RUN_LIMIT` seconds (20), a crash with its message, it ran on the CPU when asked for the GPU, or, for the two prototypes, the program did not compile.
 - A case on several cores or on the GPU that other work disturbed too often, or for more than `CELL_LIMIT` seconds (2400), stays without any time, with that reason. A case on one core has to be complete.
 - If a program changes after it was measured, the dataset lists it under `outdated` and gives no ratio to an expert version that no longer exists. CI on main then fails until it is measured again, or when a run is older than 30 days. It does not notice a change of the build flags in `runner/build.py`: measure again after one.
