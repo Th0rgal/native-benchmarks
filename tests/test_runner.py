@@ -157,14 +157,14 @@ class Only(unittest.TestCase):
         self.assertEqual({c[0] for c in some if c[1] == "large-1core"}, {"pipeline", "chacha20", "life", "compaction", "crc32c", "expr_trees"})
         self.assertIn("ONLY needs c_naive", self.cells("rust")); self.assertIn("no such version: lean-native", self.cells("c_naive,lean-native"))
     def test_check_all_checks_only_these_versions_and_finds_a_wrong_answer(self):
-        d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, d); (d / "tests").mkdir(); shutil.copy(ROOT / "tests/check_all.sh", d / "tests"); (d / "build").mkdir()
+        d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, d); (d / "tests").mkdir(); shutil.copy(ROOT / "tests/check_all.sh", d / "tests"); shutil.copytree(ROOT / "runner", d / "runner"); (d / "build").mkdir()
         programs = "divisor_sum walsh_hadamard max_subarray pipeline chacha20 matmul life histogram compaction lower_bound crc32c nqueens expr_trees".split()
         def exe(name, body): f = d / "build" / name; f.write_text("#!/bin/sh\n" + body + "\n"); f.chmod(0o755)
         for p in programs: exe(f"{p}.c_naive", "echo $1 0 $1 5"); exe(f"{p}.rust", "echo $1 0 $1 9")
         def check(**env): return subprocess.run(["bash", "tests/check_all.sh"], cwd=d, capture_output=True, text=True, env={**os.environ, "THREADS_MANY": "1", "NO_RATTLE": "1", **env})
         r = check(ONLY="c_naive,rust"); self.assertEqual((r.returncode, r.stdout.count(" ok\n")), (0, 61), r.stdout + r.stderr)
         self.assertIn("c_expert:not-built", check(ONLY="").stdout)
-        for only, why in (("rust", "ONLY needs c_naive"), ("c_naive,lean-native", "no such version: 'lean-native'"), ("c_naive, rust", "no such version: ' rust'"), ("c_naive,*", "no such version: '*'")): r = check(ONLY=only); self.assertEqual((r.returncode, r.stdout), (1, "")); self.assertIn(why, r.stderr)
+        for only, why in (("rust", "ONLY needs c_naive"), ("c_naive,lean-native", "no such version: 'lean-native'"), ("c_naive, rust", "no such version: ' rust'"), ("c_naive,*", "no such version: '*'"), ("c_naive,lean_native_typo", "no such version: lean_native_typo"), ("c_naive,lean_native_kernels", "needs PUBLISH=1")): r = check(ONLY=only); self.assertEqual((r.returncode, r.stdout), (1, "")); self.assertIn(why, r.stderr)
         exe("crc32c.rust", "echo $1 0 1 9"); r = check(ONLY="c_naive,rust"); self.assertEqual(r.returncode, 1); self.assertIn("crc32c n=255  rust:MISMATCH", r.stdout)
 class Host(unittest.TestCase):
     def test_only_a_lean_ci_vm_is_called_one(self):
@@ -237,6 +237,12 @@ class CheckAll(unittest.TestCase):
                     if body: f = Path(d) / f"{p}.{i}"; f.write_text(f"#!/bin/sh\n{body}\n"); f.chmod(0o755)
             r = subprocess.run(["bash", "tests/check_all.sh"], cwd=ROOT, capture_output=True, text=True, env={**os.environ, "BUILD": d, "NO_RATTLE": "1", "THREADS_MANY": "2"})
         return r.returncode, r.stdout
+    def test_lean_native_is_checked_on_several_threads(self):
+        with tempfile.TemporaryDirectory() as d:
+            for p in "divisor_sum walsh_hadamard max_subarray pipeline chacha20 matmul life histogram compaction lower_bound crc32c nqueens expr_trees".split():
+                for i, b in (("c_naive", "echo $1 0 7 1"), ("lean_native", "echo $1 0 $((6 + LEAN_NUM_THREADS)) 1")): f = Path(d) / f"{p}.{i}"; f.write_text(f"#!/bin/sh\n{b}\n"); f.chmod(0o755)
+            r = subprocess.run(["bash", "tests/check_all.sh"], cwd=ROOT, capture_output=True, text=True, env={**os.environ, "BUILD": d, "NO_RATTLE": "1", "THREADS_MANY": "2", "ONLY": "c_naive,lean_native"})
+        self.assertEqual(r.returncode, 1); self.assertIn("life n=64  lean_native-threads:MISMATCH\n", r.stdout)
     def test_all_good(self): code, out = self.check(); self.assertEqual(code, 0, out); self.assertIn("ALL OK", out)
     def test_a_missing_expert_fails_once_and_is_not_a_wrong_answer(self):
         code, out = self.check(life=None); self.assertEqual(code, 1); self.assertIn("life n=64  c_expert:not-built\n", out); self.assertNotIn("MISMATCH", out)

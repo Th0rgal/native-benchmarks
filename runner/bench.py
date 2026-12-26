@@ -13,7 +13,7 @@ run, so a neighbour that is there from the start does not become the normal case
 before a faster probe was seen are rejected afterwards.
 
 Exits with 1 unless every planned cell is complete. The file lists what was planned."""
-import argparse, hashlib, json, os, resource, statistics as st, subprocess, sys, tempfile, time
+import argparse, functools, hashlib, json, os, resource, statistics as st, subprocess, sys, tempfile, time
 from pathlib import Path
 import host
 from suite import PROGRAMS, PUBLISH, RESULTS, cells, FAST, X86
@@ -134,11 +134,14 @@ def execute(p, impl, n, it, cpus):
     elif (s := stolen(cpus) - s0) > 0.02 * wall * len(cpus) + 0.01: why = f"the hypervisor took {100 * s / wall / len(cpus):.0f}% of the pinned cores"
     elif total > MAX_OTHER * wall + 0.1: why = f"other work used {total / wall:.1f} cores"
     return out.split(), why
+@functools.lru_cache(None)
+def answer(p, impl, n, cpus):
+    return subprocess.run(command(p, impl, n, 2), capture_output=True, text=True, check=True, preexec_fn=lambda: os.sched_setaffinity(0, cpus), env={**ENV, "THREADS": str(len(cpus))}).stdout.split()[:3]
 def cannot(p, cell, n, cpus, native, limit):
-    """Why this version cannot be measured, or None. One short run, watched for use of the GPU."""
+    """Why this version cannot be measured, or None. One short run with a checked answer, watched for use of the GPU."""
     gpu = native.endswith("_gpu"); used = False; end = time.monotonic() + limit
-    with tempfile.TemporaryFile("w+") as err:
-        q = subprocess.Popen(command(p, native, n, 2), stdout=subprocess.DEVNULL, stderr=err, preexec_fn=lambda: os.sched_setaffinity(0, cpus),
+    with tempfile.TemporaryFile("w+") as err, tempfile.TemporaryFile("w+") as out:
+        q = subprocess.Popen(command(p, native, n, 2), stdout=out, stderr=err, preexec_fn=lambda: os.sched_setaffinity(0, cpus),
                              env={**ENV, "THREADS": str(len(cpus)), "LEAN_NUM_THREADS": str(len(cpus)), "LEAN_NATIVE_GPU": "require" if gpu else "off"})
         while q.poll() is None:
             if gpu and not used:
@@ -148,6 +151,8 @@ def cannot(p, cell, n, cpus, native, limit):
             time.sleep(0.002)
         err.seek(0)
         if q.returncode: return f"exit {q.returncode}: {err.read()[-200:].strip()}"
+        out.seek(0)
+        if (got := out.read().split()[:3]) != (want := answer(p, reference(p, cell), n, tuple(cpus))): raise SystemExit(f"WRONG ANSWER {p}/{native} n={n}: {got} expected {want}")
     if gpu and not used: return "did not open the GPU: it ran on the CPU"
 def uncompiled(info, p, i): return (why := info["failed"].get(f"{p}/{i.removesuffix('_gpu')}")) and f"did not compile: {why.splitlines()[0].strip()}"
 LIMIT = float(os.environ.get("RUN_LIMIT", 20))  # seconds for two iterations of lean-native, in a run to be published
@@ -164,7 +169,7 @@ def reference(p, cell): return "c_naive" if cell.startswith("small") or PROGRAMS
 def save(path, res):
     path.parent.mkdir(exist_ok=True); tmp = path.with_suffix(".tmp"); tmp.write_text(json.dumps(res, indent=1) + "\n"); tmp.replace(path)
 def suite_commit(): return subprocess.run(["git", "-C", ROOT, "describe", "--always", "--dirty", "--abbrev=40"], capture_output=True, text=True).stdout.strip()
-SAME = ("versions", "rounds", "binaries", "target_cpu", "host", "suite", "lean_native")  # what a file needs to have in common with the run that resumes it
+SAME = ("versions", "rounds", "binaries", "target_cpu", "host", "suite", "lean_native", "lanes", "failed")  # what a file needs to have in common with the run that resumes it
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--rounds", type=int, default=11); ap.add_argument("--out", help=f"default on the published machine: {RESULTS}")
     ap.add_argument("--cell"); ap.add_argument("--no-gpu", action="store_true"); ap.add_argument("--resume", action="store_true", help="keep the complete cells already in --out"); ap.add_argument("programs", nargs="*"); a = ap.parse_args()
@@ -205,6 +210,7 @@ def main():
             unmeasured = {i: why for i, _ in impls if i.startswith("lean_native") and (why := uncompiled(info, p, i) or cannot(p, cell, n, cpus, i, LIMIT))}
             impls = [(i, k) for i, k in impls if i not in unmeasured]
             for i, why in unmeasured.items(): print(f"{p:15} {cell:13} {i}: {why}", flush=True)
+        if not impls: raise SystemExit(f"{p}/{cell}: nothing left to measure")
         for it in sorted({i for _, i in impls}):
             want[it] = execute(p, reference(p, cell), n, it, cpus)[0][:3]
         order = [impls[0]] + impls; names = ["A/A"] + [i for i, _ in impls]

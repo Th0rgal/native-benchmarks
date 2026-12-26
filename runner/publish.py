@@ -13,7 +13,7 @@ than DAYS days, or if a program or the harness has changed since it was measured
 `outdated` and then gives no ratio to their expert version.
 
 Needs the whole history of this repository, and a lean-native clone at LEAN_NATIVE_DIR to see which commits are on its main."""
-import argparse, contextlib, datetime, io, json, math, os, re, subprocess, sys
+import argparse, contextlib, datetime, io, json, math, os, re, statistics, subprocess, sys
 from pathlib import Path
 import accept, bench, host, report
 from suite import CUDA, LANES, PROGRAMS, contents, lanes_on
@@ -42,6 +42,23 @@ def files(p, impl, x86, t):
     fs = path(p, impl, x86)
     if fs is None: fs = [next(f for f in (f"programs/{p}/expert_x86.c", f"programs/{p}/expert.c") if f in t), f"programs/{p}/io.h"]
     return {f: t.get(f) for f in fs + [f for f in t if f.startswith("common/")]}
+def build_kind(i, l):
+    """production or prototype. An experimental commit can be gone from lean-native; the production one has to be there."""
+    try: return accept.kind(l["commit"], os.environ.get("LEAN_NATIVE_DIR") or str(ROOT.parent / "lean-native"), l["switches"])
+    except SystemExit:
+        if i == "lean_native": raise
+        return "prototype"
+def mislabelled(have):
+    """The lane lean_native is the production compiler, and no other one is."""
+    for i, l in have.items():
+        k = build_kind(i, l)
+        if (l["kind"] == "production") != (k == "production"): yield f"{i} is called {l['kind']}, but {l['commit'][:12]} is a {k} build"
+        elif (i == "lean_native") != (k == "production"): yield f"{i} is a {k} build"
+def named(suite, arch):
+    """The configurations that lanes.json asked for when the run was made."""
+    return {l["id"]: l for l in lanes_on(arch, git("show", f"{suite}:runner/lanes.json").stdout) if arch in l["arch"]}
+def ndebug(r): return all("-DNDEBUG" in " ".join(c) for k, c in r.get("commands", {}).items() if k.endswith("/lean_stock")) and "commands" in r
+def sha(x): return isinstance(x, str) and re.fullmatch("[0-9a-f]{64}", x)
 def invalid(r, key):
     """Everything that keeps a run from being published."""
     machine, arch = MACHINES[key]; x86 = key == "x86"
@@ -49,32 +66,54 @@ def invalid(r, key):
     if r.get("schema") != "native-benchmarks.v2": yield f"schema {r.get('schema')}"
     if "target_cpu" not in r: yield "the target CPU was not recorded"
     if gone := [k for k in r.get("failed", {}) if not k.split("/")[1].startswith("lean_native_")]: yield f"did not compile: {', '.join(gone)}"
+    if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", r["date"]) or datetime.datetime.fromisoformat(r["date"]) > datetime.datetime.now(datetime.timezone.utc): yield f"impossible date {r['date']}"
     if r["rounds"] < accept.ROUNDS: yield f"{r['rounds']} rounds, {accept.ROUNDS} are needed"
     if not re.fullmatch("[0-9a-f]{40}", r.get("suite", "")): yield f"the suite was changed, or its commit was not recorded: {r.get('suite')}"
     elif git("merge-base", "--is-ancestor", r["suite"], "HEAD", ok=(0, 1, 128)).returncode: yield f"the suite commit {r['suite'][:12]} is not part of this history"
-    if gone := [c for c in host.missing(r) if c.endswith("-1core") or not re.fullmatch(r"\w+/large-\w+", c) or c not in {f"{x['program']}/{x['cell']}" for x in r["cells"]}]: yield f"incomplete: {', '.join(gone)}"
+    else:
+        want = named(r["suite"], arch); got = r.get("lanes", {})
+        for i in want.keys() | got.keys():
+            if i not in got or i not in want: yield f"{i} was not measured" if i in want else f"{i} is not in lanes.json"
+            elif x := [k for k in ("commit", "switches", "kind") if want[i][k] != got[i][k]]: yield f"{i} has another {' and '.join(x)} than lanes.json"
     have = r.get("lanes", {})
     if "lean_native" not in have: yield "no production lean-native"
-    repo = os.environ.get("LEAN_NATIVE_DIR") or str(ROOT.parent / "lean-native")
-    for i, l in have.items():
-        k = accept.kind(l["commit"], repo, l["switches"])
-        if (l["kind"] == "production") != (k == "production"): yield f"{i} is called {l['kind']}, but {l['commit'][:12]} is a {k} build"
+    yield from mislabelled(have)
+    one = r.get("lean_native", {})
+    if one.get("switches") != {} or one.get("sha256") != have.get("lean_native", {}).get("sha256"): yield "lean_native was built with switches, or with two different compilers"
+    if x := [i for i, l in have.items() if not sha(l["sha256"])] + [k for k, h in r["binaries"].items() if not sha(h)]: yield f"no valid hash: {', '.join(x)}"
+    if not ndebug(r): yield "stock Lean was built without -DNDEBUG"
     if r.get("versions", {}).get("lean-native") != have.get("lean_native", {}).get("commit"): yield "two different commits for lean_native"
-    if x86 and r.get("probe", {}).get("limit", math.inf) > accept.PROBE_LIMIT: yield "no probe for neighbours, or a loose limit for it"
-    cells = {(c["program"], c["cell"]): c for c in r["cells"]}
-    for p, cell, impls in contents(x86, [i for i in have]):
+    best = {int(k): v for k, v in r.get("probe", {}).get("best_ns", {}).items()}
+    if x86 and (1 not in best or r["probe"].get("limit", math.inf) > accept.PROBE_LIMIT): yield "no probe for neighbours, or a loose limit for it"
+    cells = {(c["program"], c["cell"]): c for c in r["cells"]}; plan = list(contents(x86, list(have), every=True))
+    if len(cells) != len(r["cells"]): yield "a case is in the file more than once"
+    if x := cells.keys() - {(p, cell) for p, cell, _ in plan}: yield f"unexpected: {', '.join(sorted('/'.join(k) for k in x))}"
+    for p, cell, impls in plan:
         c = cells.get((p, cell)); name = f"{p}/{cell}"
         if not c: yield f"{name} was not measured"; continue
-        if not c["complete"]: continue
         if c["n"] != PROGRAMS[p][0 if cell.startswith("small") else 1]: yield f"{name}: n is {c['n']}"
+        gone = c.get("unmeasured", {})
+        for i, why in gone.items():
+            if i not in impls or not i.startswith("lean_native"): yield f"{name}: {i} has no time"
+            elif not isinstance(why, str) or not why.strip(): yield f"{name}: {i} has no time and no reason"
+            elif i in c.get("results", {}): yield f"{name}: {i} has a time and a reason for having none"
+            elif why.startswith("did not compile") != (f"{p}/{base(i)}" in r["failed"]): yield f"{name}: the file does not say clearly if {i} compiled"
+            elif not why.startswith("did not compile") and f"{p}/{base(i)}" not in r["binaries"]: yield f"{name}: the binary of {i} was not recorded"
+        if not c["complete"]:
+            if cell.endswith("-1core"): yield f"incomplete: {name}"
+            elif not (c.get("dropped") or c.get("rejected")): yield f"{name} is incomplete, and nothing was discarded"
+            continue
         if c["threads"] != (1 if cell.endswith("-1core") else 8 if x86 else 10): yield f"{name}: {c['threads']} threads"
         if not c.get("digest"): yield f"{name}: the answer was not recorded"
         if c.get("max_other_cores", math.inf) > accept.MAX_OTHER: yield f"{name}: too much other work was allowed"
+        if x86:
+            if "probe_max_ns" not in c: yield f"{name}: no probe for neighbours"
+            elif 1 in best and (s := bench.slowdown(best, c["probe_max_ns"], c["threads"])) > accept.PROBE_LIMIT: yield f"{name}: the probe was {100 * (s - 1):.0f}% slow"
         for i in impls:
-            if i in c.get("unmeasured", {}):
-                if not i.startswith("lean_native"): yield f"{name}: {i} has no time"
-            elif len(c["results"].get(i, {}).get("samples_ns", [])) != r["rounds"]: yield f"{name}: {i} does not have {r['rounds']} rounds"
+            if i in gone: continue
+            if len(c["results"].get(i, {}).get("samples_ns", [])) != r["rounds"]: yield f"{name}: {i} does not have {r['rounds']} rounds"
             elif not all(math.isfinite(x) and x > 0 for x in c["results"][i]["samples_ns"]): yield f"{name}: {i} has impossible times"
+            elif c["results"][i]["median_ns"] != statistics.median(c["results"][i]["samples_ns"]): yield f"{name}: the median of {i} is not that of its samples"
             elif i != "python" and f"{p}/{base(i)}" not in r["binaries"]: yield f"{name}: the binary of {i} was not recorded"
         if x := set(c["results"]) - set(impls): yield f"{name}: unexpected {', '.join(sorted(x))}"
 def interval(samples, digits):
@@ -124,9 +163,13 @@ def past(files_):
         if not key: raise SystemExit(f"{f}: unknown machine {r['host']['machine']}")
         clean = re.fullmatch("[0-9a-f]{40}", r["suite"]); then = tree(r["suite"].removesuffix("-dirty")); cells = {}
         for c in r["cells"]:
-            if c["complete"] and (t := {i: float(f"{v['median_ns']:.5g}") for i, v in c["results"].items() if i in ("c_naive", "c_expert", "cuda", "lean_stock") or i.startswith("lean_native")}): cells.setdefault(c["program"], {})[c["cell"]] = t
-        out.append({"file": f, "machine": key, "date": r["date"], "rounds": r["rounds"], "cpu": r["host"]["cpu"], "suite": r["suite"], **({} if clean else {"note": "the suite had local changes, so its expert versions are not identified"}),
-                    "compilers": r.get("lanes") and {i: {k: l[k] for k in ("commit", "kind")} for i, l in r["lanes"].items()} or {"lean_native": {"commit": r["versions"]["lean-native"], "kind": "production"}},
+            if c["complete"] and (t := {i: float(f"{statistics.median(v['samples_ns']):.5g}") for i, v in c["results"].items() if i in ("c_naive", "c_expert", "cuda", "lean_stock") or i.startswith("lean_native")}): cells.setdefault(c["program"], {})[c["cell"]] = t
+        lanes = r.get("lanes") or {"lean_native": {"commit": r["versions"]["lean-native"], "switches": r.get("lean_native", {}).get("switches", {})}}
+        if not r.get("lanes"): lanes["lean_native"]["kind"] = build_kind("lean_native", lanes["lean_native"])
+        if bad := list(mislabelled(lanes)): raise SystemExit(f"{f}: {'; '.join(bad)}")
+        notes = ([] if clean else ["the suite had local changes, so its expert versions are not identified"]) + (["stock Lean was built without -DNDEBUG, which makes it slower than in later runs"] if not ndebug(r) and any("lean_stock" in t for x in cells.values() for t in x.values()) else [])
+        out.append({"file": f, "machine": key, "date": r["date"], "rounds": r["rounds"], "cpu": r["host"]["cpu"], "suite": r["suite"], **({"note": "; ".join(notes)} if notes else {}),
+                    "compilers": {i: {k: l[k] for k in ("commit", "kind")} for i, l in lanes.items()},
                     "experts": {p: then.get(f"programs/{p}/expert_x86.c" if key == "x86" and f"programs/{p}/expert_x86.c" in then else f"programs/{p}/expert.c", "")[:12] for p in cells} if clean else {},
                     "programs": {p: cells[p] for p in PROGRAMS if p in cells}})
     return sorted(out, key=lambda e: (e["date"], e["file"]))
@@ -141,7 +184,8 @@ def make():
     digests = {}
     for k, (_, name, r) in newest.items():
         for c in r["cells"]:
-            if c["cell"].endswith("-1core") and digests.setdefault((c["program"], c["cell"]), c["digest"]) != c["digest"]: raise SystemExit(f"{name}: {c['program']}/{c['cell']} has another answer than the other machine")
+            # On several cores and on the GPU the input and the number of repetitions are the same.
+            if c["complete"] and digests.setdefault((c["program"], c["cell"] if c["cell"].endswith("-1core") else "large"), c["digest"]) != c["digest"]: raise SystemExit(f"{name}: {c['program']}/{c['cell']} has another answer than the same case elsewhere")
     old = [str(f.relative_to(ROOT)) for f in [*(ROOT / "results/history").glob("*.json"), *(ROOT / "results/acceptance").glob("*-main-*.json")]]
     machines = {k: published(k, name, r, now) for k, (_, name, r) in newest.items()}; blobs = {}; where = {}
     for k, m in machines.items():
@@ -151,7 +195,7 @@ def make():
             "statistics": "ns is the median time of one run in nanoseconds; vs_naive and vs_expert are the median over rounds of the time divided by that of naive C and of the expert version in the same round, so below 1 is faster. Each is [median, low, high] with a sign-test interval of at least 95%.",
             "configurations": [{k: l[k] for k in ("id", "label", "kind", "note")} for l in lanes_on(None)], "machines": machines,
             "history": past(old + [name for k in runs for _, name, _ in runs[k]])}
-    with contextlib.redirect_stdout(io.StringIO()) as md: report.main([str(ROOT / newest[k][1]) for k in MACHINES], [newest[k][1] for k in MACHINES])
+    with contextlib.redirect_stdout(io.StringIO()) as md: report.main([str(ROOT / newest[k][1]) for k in MACHINES], [newest[k][1] for k in MACHINES], [machines[k]["outdated"] for k in MACHINES])
     text = lambda d: json.dumps(d, indent=None, separators=(",", ":"), ensure_ascii=False)
     lines = "{\n" + ",\n".join(f"{json.dumps(k)}:" + ("[\n" + ",\n".join(map(text, v)) + "\n]" if isinstance(v, list) else "{\n" + ",\n".join(f"{json.dumps(a)}:{text(b)}" for a, b in v.items()) + "\n}" if isinstance(v, dict) else text(v)) for k, v in data.items()) + "\n}\n"
     return data, dict(zip(OUT, (lines, json.dumps({"schema": "native-benchmarks.sources.v2", "machines": where, "texts": dict(sorted(blobs.items()))}, indent=1, ensure_ascii=False) + "\n", md.getvalue().rstrip("\n") + "\n")))
@@ -162,6 +206,7 @@ def stale(data, days, now=None):
         if age > days: yield f"{m['file']} is {age} days old, at most {days} are allowed"
         for p, i in m["outdated"].items(): yield f"{k}: {p} has changed since it was measured ({', '.join(i)})"
         for l in lanes_on(MACHINES[k][1]):
+            if l["id"] in m["lanes"] and m["lanes"][l["id"]]["switches"] != l["switches"]: yield f"{k}: {l['id']} was measured with other switches than lanes.json names"
             if l["id"] in m["lanes"] and m["lanes"][l["id"]]["commit"] != l["commit"]: yield f"{k}: {l['id']} was measured at {m['lanes'][l['id']]['commit'][:12]}, and lanes.json names {l['commit'][:12]}"
             if MACHINES[k][1] in l["arch"] and l["id"] not in m["lanes"]: yield f"{k}: {l['id']} was not measured"
 def main():

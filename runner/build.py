@@ -1,7 +1,8 @@
 """Build every program and record exactly how. Usage: runner/build.py [program ...]
 
 Starts from nothing: binaries of an earlier build are deleted, and build.json lists only what this run built.
-If a version does not compile the others are still built, build.json names it, and the exit code is 1."""
+If a version does not compile the others are still built, build.json names it, and the exit code is 1.
+Only a prototype in a run to be published may fail on some programs: the results then give the reason."""
 import concurrent.futures as cf, hashlib, json, os, subprocess, sys
 from pathlib import Path
 from suite import PROGRAMS, GPU, X86, NO_RATTLE, RATTLE_COMMIT, LANES, PUBLISH, lanes, wanted
@@ -135,5 +136,6 @@ def main(only):
     (B / "build.json").write_text(json.dumps(info, indent=1))
     print(f"built {len(jobs) - len(failed)} of {len(jobs)} binaries"); print(json.dumps(info["versions"], indent=1))
     for k, why in sorted(failed.items()): print(f"NOT BUILT {k}: " + why.splitlines()[0].strip())
-    return any(not may_fail(k.split("/")[1]) for k in failed)
+    if none := [i for i in MORE if all(f"{p}/{i}" in failed for p in only or PROGRAMS)]: print(f"{', '.join(none)} compiled nothing: is everything that it needs built? See README.md")
+    return bool(none) or any(not may_fail(k.split("/")[1]) for k in failed)
 if __name__ == "__main__": sys.exit(main(sys.argv[1:]))
