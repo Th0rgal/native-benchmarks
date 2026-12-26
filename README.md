@@ -12,7 +12,7 @@ How close does a naive program get to expert machine code? Thirteen small progra
 | `matmul` | packed, tiled micro-kernel |
 | `life` | 64 cells per word, bit-sliced adders |
 | `histogram` | one pass with private tables |
-| `compaction` | count, prefix sum, packed writes |
+| `compaction` | count, prefix sum, packed writes; on one ARM core one pass with SVE `COMPACT` |
 | `lower_bound` | interleaved branch-free binary search |
 | `crc32c` | carry-less-multiply folding |
 | `nqueens` | bitmasks and symmetry |
@@ -71,7 +71,7 @@ tests/check_all.sh; tests/check_cuda.sh
 Then write the tables and the website data:
 
 ```bash
-python3 runner/report.py results/results.json results/spark.json > RESULTS.md
+python3 runner/report.py results/results.json results/spark.json > RESULTS.md Its `compaction` times for expert C are from before the one-pass version of 26 December 2026, which is about 2.2 to 2.6 times faster on one core.
 python3 runner/export_site.py <site data directory>
 ```
 
