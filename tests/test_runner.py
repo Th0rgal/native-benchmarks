@@ -44,10 +44,10 @@ class Runner(Base):
         self.assertIn("is for a whole run", go(rattle=False)); (self.d / "results").mkdir(exist_ok=True); (self.d / "results/results.json").write_text("{}")
         for publish in (True, False): self.assertIn("exists: give --resume", go(publish=publish))
     def test_a_run_records_its_binaries_and_a_repeat_agrees(self):
-        self.run_("bench", RETRIES="2000"); r = self.read()
+        self.run_("bench", RETRIES="50", QUIET_WAIT="10"); r = self.read()
         self.assertEqual([c["complete"] for c in r["cells"]], [True, True]); self.assertEqual(r["binaries"], self.info["binaries"])
         self.assertEqual({len(v["samples_ns"]) for c in r["cells"] for v in c["results"].values()}, {11})
-        self.run_("bench", "--out", "results/again.json", RETRIES="2000"); self.run_("compare", "results/results.json", "results/again.json")
+        self.run_("bench", "--out", "results/again.json", RETRIES="50", QUIET_WAIT="10"); self.run_("compare", "results/results.json", "results/again.json")
         self.run_("pack", "kept", "results/results.json", "results/again.json")
         subprocess.run("sha256sum -c --quiet SHA256SUMS && cat *.part-* | tar xJ", shell=True, check=True, cwd=self.d / "kept")
         self.assertEqual((self.d / "kept/build/p.rust").read_bytes(), (self.d / "build/p.rust").read_bytes())
@@ -57,7 +57,7 @@ class Runner(Base):
     @unittest.skipIf(CPUS < 2, "needs a CPU for the runner")
     def test_the_programs_get_the_pinned_cores_and_the_runner_does_not(self):
         self.exe("p.rust", 'l=; for p in $$ $PPID; do while read -r k v; do [ "$k" != Cpus_allowed_list: ] || l="$l $v"; done < /proc/$p/status; done; echo $l >> "${0%/*}/cpus"; ' + (self.d / "build/p.c_naive").read_text().split("\n", 1)[1]); self.record()
-        self.run_("bench", "--cell", "small-1core", RETRIES="2000", QUIET_WAIT="1"); seen = {tuple(l.split()) for l in (self.d / "build/cpus").read_text().splitlines()}
+        self.run_("bench", "--cell", "small-1core", RETRIES="200", QUIET_WAIT="1"); seen = {tuple(l.split()) for l in (self.d / "build/cpus").read_text().splitlines()}
         self.assertEqual({own for own, _ in seen}, {str(CPU)}); self.assertEqual(len(seen), 1, seen); runner = seen.pop()[1]
         self.assertFalse(any(int(a) <= CPU <= int(b or a) for a, _, b in (r.partition("-") for r in runner.split(","))), runner)
     def test_a_wrong_answer_stops_the_run(self):
@@ -77,30 +77,30 @@ class Runner(Base):
         self.assertIn("INCOMPLETE: p/small-1core", self.run_("bench", "--cell", "small-1core", ok=False, RETRIES="1"))
     def test_cells_accepted_before_the_machine_got_quiet_are_rejected(self):
         self.exe("probe", "[ -e $(dirname $0)/../results/results.json ] && echo 1000 || echo 1500")  # quiet once the first cell is saved
-        out = self.run_("bench", ok=False, RETRIES="2000"); self.assertIn("REJECTED", out); self.assertIn("INCOMPLETE: p/small-1core", out)
+        out = self.run_("bench", ok=False, RETRIES="50", QUIET_WAIT="10"); self.assertIn("REJECTED", out); self.assertIn("INCOMPLETE: p/small-1core", out)
         self.assertEqual([c["complete"] for c in self.read()["cells"]], [False, True])
-        self.run_("bench", "--resume", RETRIES="2000"); self.assertEqual(sorted(c["complete"] for c in self.read()["cells"]), [True, True])
+        self.run_("bench", "--resume", RETRIES="50", QUIET_WAIT="10"); self.assertEqual(sorted(c["complete"] for c in self.read()["cells"]), [True, True])
     def test_several_busy_cpus_are_judged_against_a_single_one(self):
         p = bench.Probe.__new__(bench.Probe); p.best = {1: 1000, 4: 1100}; self.assertEqual(p.slowdown(1100, 4), 1)
         p.best[4] = 1600; self.assertGreater(p.slowdown(1600, 4), bench.PROBE_LIMIT)
     def test_compare_refuses_a_run_that_was_slow_as_a_whole(self):
-        self.run_("bench", RETRIES="2000"); r = self.read(); r["probe"]["best_ns"]["1"] = 1500; (self.d / "b.json").write_text(json.dumps(r))
+        self.run_("bench", RETRIES="50", QUIET_WAIT="10"); r = self.read(); r["probe"]["best_ns"]["1"] = 1500; (self.d / "b.json").write_text(json.dumps(r))
         self.assertIn("50% slower during one whole run", self.run_("compare", "results/results.json", "b.json", ok=False))
         r["probe"]["limit"] = 2.0; (self.d / "b.json").write_text(json.dumps(r))
         for order in (("results/results.json", "b.json"), ("b.json", "results/results.json")): self.assertIn("50% slower", self.run_("compare", *order, ok=False))
     def test_a_rejection_is_saved_even_if_nothing_is_measured_after_it(self):
-        self.run_("bench", RETRIES="2000"); r = self.read(); r["probe"]["best_ns"]["1"] = 1050; r["cells"][0]["probe_max_ns"] = 1140; (self.d / "results/results.json").write_text(json.dumps(r))
+        self.run_("bench", RETRIES="50", QUIET_WAIT="10"); r = self.read(); r["probe"]["best_ns"]["1"] = 1050; r["cells"][0]["probe_max_ns"] = 1140; (self.d / "results/results.json").write_text(json.dumps(r))
         self.assertIn("REJECTED", self.run_("bench", "--resume", "--cell", "large-1core", ok=False)); r = self.read(); self.assertEqual(([c["complete"] for c in r["cells"]], r["probe"]["best_ns"]["1"]), ([False, True], 1000))
     def test_compare_judges_every_cell_against_the_quieter_run(self):
-        self.run_("bench", RETRIES="2000"); r = self.read(); r["probe"]["best_ns"]["1"] = 1080; r["cells"][0]["probe_max_ns"] = 1180; (self.d / "b.json").write_text(json.dumps(r))
+        self.run_("bench", RETRIES="50", QUIET_WAIT="10"); r = self.read(); r["probe"]["best_ns"]["1"] = 1080; r["cells"][0]["probe_max_ns"] = 1180; (self.d / "b.json").write_text(json.dumps(r))
         self.assertRegex(self.run_("compare", "results/results.json", "b.json", ok=False), r"NEIGHBOUR 1\d\.\d%  p/small-1core in b.json")
     def test_resume_keeps_what_it_does_not_measure_again(self):
-        self.run_("bench", RETRIES="2000"); r = self.read(); r["cells"][0].update(complete=False, dropped=["rust: noise"]); r["cells"].append({"program": "p", "cell": "large-gpu", "n": 9, "complete": False, "failed": "no answer"}); r["extra"] = [1]
+        self.run_("bench", RETRIES="50", QUIET_WAIT="10"); r = self.read(); r["cells"][0].update(complete=False, dropped=["rust: noise"]); r["cells"].append({"program": "p", "cell": "large-gpu", "n": 9, "complete": False, "failed": "no answer"}); r["extra"] = [1]
         (self.d / "results/results.json").write_text(json.dumps(r)); self.run_("bench", "--resume", "--cell", "large-1core", ok=False); new = self.read()
         self.assertEqual({c["cell"]: c["complete"] for c in new["cells"]}, {"small-1core": False, "large-1core": True, "large-gpu": False}); self.assertEqual((new["cells"][0]["dropped"], new["extra"]), (["rust: noise"], [1]))
-        self.run_("bench", "--resume", "--cell", "small-1core", ok=False, RETRIES="2000"); self.assertEqual({c["cell"]: c["complete"] for c in self.read()["cells"]}, {"small-1core": True, "large-1core": True, "large-gpu": False})
+        self.run_("bench", "--resume", "--cell", "small-1core", ok=False, RETRIES="50", QUIET_WAIT="10"); self.assertEqual({c["cell"]: c["complete"] for c in self.read()["cells"]}, {"small-1core": True, "large-1core": True, "large-gpu": False})
     def test_compare_refuses_an_unfinished_run(self):
-        self.run_("bench", RETRIES="2000"); r = self.read(); r["cells"].pop(); (self.d / "b.json").write_text(json.dumps(r))
+        self.run_("bench", RETRIES="50", QUIET_WAIT="10"); r = self.read(); r["cells"].pop(); (self.d / "b.json").write_text(json.dumps(r))
         self.assertIn("b.json is incomplete: p/large-1core", self.run_("compare", "results/results.json", "b.json", ok=False))
         r["cells"].append({"program": "p", "cell": "large-gpu", "n": 9, "complete": False, "failed": "no answer"}); r["planned"] = ["p/small-1core"]; (self.d / "b.json").write_text(json.dumps(r))
         self.assertIn("b.json is incomplete: p/large-gpu", self.run_("compare", "b.json", "b.json", ok=False)); self.assertIn("INCOMPLETE: p/large-gpu", self.run_("pack", "kept", "b.json"))
@@ -110,10 +110,10 @@ class Runner(Base):
         self.assertIn("not built: p/rust (did not compile)", self.run_("bench", ok=False)); self.assertFalse((self.d / "results").exists())
     def test_a_prototype_that_does_not_compile_is_recorded_and_the_rest_is_measured(self):
         f = self.d / "runner/suite.py"; s = f.read_text(); s = s.replace("PUBLISH = False", "PUBLISH = True").replace('("rust", 8)]', '("rust", 8), ("lean_native_x", 8)]'); f.write_text(s)
-        self.info["failed"] = {"p/lean_native_x": "bad thing\nmore"}; (self.d / "build/build.json").write_text(json.dumps(self.info)); self.run_("bench", RETRIES="2000"); c = self.read()["cells"][0]
+        self.info["failed"] = {"p/lean_native_x": "bad thing\nmore"}; (self.d / "build/build.json").write_text(json.dumps(self.info)); self.run_("bench", RETRIES="50", QUIET_WAIT="10"); c = self.read()["cells"][0]
         self.assertEqual(c["unmeasured"], {"lean_native_x": "did not compile: bad thing"}); self.assertEqual(sorted(c["results"]), ["c_naive", "rust"])
     def test_compare_finds_a_moved_median_and_a_different_answer(self):
-        self.run_("bench", RETRIES="2000"); r = self.read()
+        self.run_("bench", RETRIES="50", QUIET_WAIT="10"); r = self.read()
         r["cells"][0]["results"]["rust"]["median_ns"] *= 1.2; (self.d / "b.json").write_text(json.dumps(r)); self.assertIn("MOVED  20.0%  p/small-1core/rust", self.run_("compare", "results/results.json", "b.json", ok=False))
         r["cells"][1]["digest"] = "0"; (self.d / "b.json").write_text(json.dumps(r)); self.assertIn("ANSWER DIFFERS  p/large-1core", self.run_("compare", "results/results.json", "b.json", ok=False))
         r["host"]["cpu"] = "other"; (self.d / "b.json").write_text(json.dumps(r)); self.assertIn("different machines", self.run_("compare", "results/results.json", "b.json", ok=False))
