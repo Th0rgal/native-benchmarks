@@ -3,7 +3,7 @@
 #include <immintrin.h>
 // Same method as expert.c: 32 contiguous segments advance together, one per lane of two AVX-512 vectors. Uses |x| <= 1000.
 typedef struct { i64 sum, pre, suf, best; } S;
-#define SEG 1024
+#define SEG 1008 // keeps the 32 streams off 4 KiB strides, where they compete for the same cache sets
 #define W 32
 #define CH (W * SEG)
 static inline i64 mx(i64 a, i64 b) { return a > b ? a : b; }

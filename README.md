@@ -4,13 +4,13 @@ How close does a naive program get to expert machine code? Thirteen small progra
 
 | Program | What an expert does |
 |:--|:--|
-| `divisor_sum` | search up to √n, in SIMD, on all threads |
-| `walsh_hadamard` | n log n butterflies |
+| `divisor_sum` | factor n (Pollard's rho), multiply over the prime powers |
+| `walsh_hadamard` | n log n butterflies, radix 16, in cache-sized passes |
 | `max_subarray` | one linear pass over segment summaries |
 | `pipeline` | fuse map, filter, map and fold |
 | `chacha20` | many blocks at once, one per lane |
-| `matmul` | packed, tiled micro-kernel |
-| `life` | 64 cells per word, bit-sliced adders |
+| `matmul` | Strassen on top, then a packed, tiled micro-kernel |
+| `life` | 64 cells per word, bit-sliced adders, all generations in one sweep |
 | `histogram` | one pass with private tables |
 | `compaction` | count, prefix sum, packed writes; on one ARM core one pass with SVE `COMPACT` |
 | `lower_bound` | interleaved branch-free binary search |
@@ -18,7 +18,7 @@ How close does a naive program get to expert machine code? Thirteen small progra
 | `nqueens` | bitmasks and symmetry |
 | `expr_trees` | compose the passes, reuse nodes in place |
 
-The published DGX Spark times (`results/spark.json`, `RESULTS.md`) are older than the one-pass expert C for `compaction`, which is 2.2 to 2.6 times faster on one core.
+The published times (`results/`, `RESULTS.md`, `GAPS.md`) are older than the current expert C, which is faster in 12 of the 13 programs on the DGX Spark and in 9 on lean.ci. Their ratios to expert C are therefore too favourable to lean-native until everything is measured again.
 
 The suite runs on two machines: a [lean.ci](https://lean.ci) virtual machine (AMD Ryzen 9 9950X, x86-64), which gives the main results, and a DGX Spark (ARM), which also has the CUDA versions. The expert C is written for each machine's vector instructions, in `expert_x86.c` where the two differ.
 

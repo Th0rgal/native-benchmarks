@@ -4,8 +4,9 @@
 // Segment summaries (sum, best prefix, best suffix, best) form a monoid.
 // 16 contiguous segments advance together, one per SIMD lane. Uses |x| <= 1000.
 typedef struct { i64 sum, pre, suf, best; } S;
-#define SEG 1024
-#define CH (16 * SEG)
+// On one core the 16 streams are kept off 4 KiB strides, where they compete for the same cache sets.
+#define SEG (NT == 1 ? 1008 : 1024)
+#define CH (16 * (u64)SEG)
 static inline i64 mx(i64 a, i64 b) { return a > b ? a : b; }
 static inline S join(S a, S b) { return (S){a.sum + b.sum, mx(a.pre, a.sum + b.pre), mx(b.suf, b.sum + a.suf), mx(mx(a.best, b.best), a.suf + b.pre)}; }
 static S scalar(const i32 *p, u64 n) {

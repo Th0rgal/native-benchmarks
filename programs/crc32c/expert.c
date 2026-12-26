@@ -2,10 +2,9 @@
 #include "io.h"
 #include <arm_acle.h>
 #include <arm_neon.h>
-// carry-less-multiply folding of 128 bytes per step, CRC instructions for the rest
-#define P 0x82f63b78u
-static u32 mulx(u32 a) { return (a >> 1) ^ (a & 1 ? P : 0); }                 // a * x mod P (reflected)
-static u32 mulm(u32 a, u32 b) { u32 r = 0; for (int i = 31; i >= 0; i--, a = mulx(a)) if (b >> i & 1) r ^= a; return r; }
+// carry-less-multiply folding of 256 bytes per step, CRC instructions for the rest
+static u32 mulm(u32 a, u32 b) { // a * b mod P: the CRC instruction reduces the high half of the product
+    u64 v = vgetq_lane_u64(vreinterpretq_u64_p128(vmull_p64(a, b)), 0) << 1; return (u32)(v >> 32) ^ __crc32cw(0, (u32)v); }
 static u32 xpow(u64 e) { u32 r = 0x80000000u, b = 0x40000000u; for (; e; e >>= 1, b = mulm(b, b)) if (e & 1) r = mulm(r, b); return r; }
 static u64 KF[2], K1[2];
 // Fold constants for a distance of d bits. A reflected 64x64 product carries one extra factor x,
@@ -17,19 +16,19 @@ static inline uint8x16_t fold(uint64x2_t a, uint64x2_t k, uint8x16_t d) {
                      vreinterpretq_u8_p128(vmull_high_p64(vreinterpretq_p64_u64(a), vreinterpretq_p64_u64(k))), d);
 }
 static u32 crc(u32 c, const u8 *p, u64 n) {
-    if (n < 256) return plain(c, p, n);
-    uint64x2_t k = vld1q_u64(KF), k1 = vld1q_u64(K1), v[8];
-    for (int i = 0; i < 8; i++) v[i] = vreinterpretq_u64_u8(vld1q_u8(p + 16 * i));
+    if (n < 512) return plain(c, p, n);
+    uint64x2_t k = vld1q_u64(KF), k1 = vld1q_u64(K1), v[16];
+    for (int i = 0; i < 16; i++) v[i] = vreinterpretq_u64_u8(vld1q_u8(p + 16 * i));
     v[0] = veorq_u64(v[0], vsetq_lane_u64(c, vdupq_n_u64(0), 0));
-    for (p += 128, n -= 128; n >= 128; p += 128, n -= 128)
-        for (int i = 0; i < 8; i++) v[i] = vreinterpretq_u64_u8(fold(v[i], k, vld1q_u8(p + 16 * i)));
-    for (int i = 1; i < 8; i++) v[i] = vreinterpretq_u64_u8(fold(v[i - 1], k1, vreinterpretq_u8_u64(v[i])));
-    return plain(__crc32cd(__crc32cd(0, vgetq_lane_u64(v[7], 0)), vgetq_lane_u64(v[7], 1)), p, n);
+    for (p += 256, n -= 256; n >= 256; p += 256, n -= 256)
+        for (int i = 0; i < 16; i++) v[i] = vreinterpretq_u64_u8(fold(v[i], k, vld1q_u8(p + 16 * i)));
+    for (int i = 1; i < 16; i++) v[i] = vreinterpretq_u64_u8(fold(v[i - 1], k1, vreinterpretq_u8_u64(v[i])));
+    return plain(__crc32cd(__crc32cd(0, vgetq_lane_u64(v[15], 0)), vgetq_lane_u64(v[15], 1)), p, n);
 }
 static u32 part[MAXT]; static u64 TASKS;
 static void task(u64 t) { u64 lo = N * t / TASKS, hi = N * (t + 1) / TASKS; part[t] = crc(t ? 0 : 0xffffffffu, IN + lo, hi - lo); }
 static void run(void) {
-    if (!K1[0]) { fold_consts(128, KF); fold_consts(16, K1); }
+    if (!K1[0]) { fold_consts(256, KF); fold_consts(16, K1); }
     TASKS = (u64)NT; par_for(TASKS, task);
     u32 c = part[0];
     for (u64 t = 1; t < TASKS; t++) c = mulm(c, xpow(8 * (N * (t + 1) / TASKS - N * t / TASKS))) ^ part[t];
