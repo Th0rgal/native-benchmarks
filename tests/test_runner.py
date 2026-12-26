@@ -41,7 +41,7 @@ class Runner(Base):
             (self.d / "runner/suite.py").write_text(SUITE.replace("PUBLISH = False", f"PUBLISH = {publish}").replace("NO_RATTLE = True", f"NO_RATTLE = {not rattle}").replace(f"FAST = [{CPU}]", f"FAST = [{CPU}] * 8"))
             return subprocess.run([sys.executable, "runner/bench.py", *a], cwd=self.d, capture_output=True, text=True, timeout=100).stderr
         for a in (("p",), ("--rounds", "3"), ("--cell", "small-1core"), ("--no-gpu",)): self.assertIn("is for a whole run", go(*a))
-        self.assertIn("is for a whole run", go(rattle=False)); (self.d / "results/results.json").write_text("{}")
+        self.assertIn("is for a whole run", go(rattle=False)); (self.d / "results").mkdir(exist_ok=True); (self.d / "results/results.json").write_text("{}")
         for publish in (True, False): self.assertIn("exists: give --resume", go(publish=publish))
     def test_a_run_records_its_binaries_and_a_repeat_agrees(self):
         self.run_("bench", RETRIES="50"); r = self.read()
