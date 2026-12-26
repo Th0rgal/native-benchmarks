@@ -200,7 +200,14 @@ class Build(Base):
         self.run_("build", **self.tools); info = self.read("build/build.json"); self.assertEqual((len(info["binaries"]), info["failed"]), (6, {}))
         self.assertEqual(info["binaries"]["p/rust"], hashlib.sha256(b"new\n").hexdigest())
     def test_a_stale_lean_native_is_refused_and_switches_are_recorded(self):
-        self.run_("build", **self.tools, LEAN_NATIVE_E2="1"); r = self.read("build/build.json")["lean_native"]; self.assertEqual((r["switches"], len(r["sha256"])), ({"LEAN_NATIVE_E2": "1"}, 64))
+        self.run_("build", **self.tools, LEAN_NATIVE_E2="1", LEAN_NATIVE_COLAB_TOKEN="secret", LEAN_NATIVE_COLAB_API_URL="https://example.invalid",
+                  LEAN_NATIVE_CACHE_DIR="/tmp/cas", LEAN_NATIVE_REMOTE_READONLY="1")
+        r = self.read("build/build.json")["lean_native"]; self.assertEqual((r["switches"], len(r["sha256"])), ({"LEAN_NATIVE_E2": "1"}, 64))
+        self.run_("build", **self.tools, LEAN_NATIVE_PRIVATE_KEY="pk-secret", LEAN_NATIVE_S3_SECRET_ACCESS_KEY="s3-secret",
+                  LEAN_NATIVE_AUTH_HEADER="Bearer xyz", LEAN_NATIVE_REMOTE_URL="https://user:pass@host/cas")
+        sw = self.read("build/build.json")["lean_native"]["switches"]
+        self.assertEqual(sw, {k: "<redacted>" for k in ("LEAN_NATIVE_AUTH_HEADER", "LEAN_NATIVE_PRIVATE_KEY", "LEAN_NATIVE_REMOTE_URL", "LEAN_NATIVE_S3_SECRET_ACCESS_KEY")})
+        self.assertNotIn("secret", (self.d / "build/build.json").read_text()); self.assertNotIn("Bearer", (self.d / "build/build.json").read_text())
         (self.d / "bin/lake").write_text("#!/bin/sh\n[ \"$*\" = 'build --no-build lean-native' ] && echo 'needs a rebuild'; exit 3\n"); self.assertIn("needs a rebuild", self.run_("build", ok=False, **self.tools))
     def lean(self, folder, version): f = self.d / folder / "bin/lean"; f.parent.mkdir(parents=True, exist_ok=True); f.write_text(TOOL.replace("4.9.1", version)); f.chmod(0o755); return f
     def test_lean_is_the_one_that_lean_native_names(self):

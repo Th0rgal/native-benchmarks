@@ -77,9 +77,16 @@ def all_commands(p, t):
                           *[f"{c}={RATTLE}/bazel-bin/library/{c}/{c}.rti" for c in libs], f"{p}={rattle_source(p)},core,std"]]
     if p in GPU:
         yield "cuda", [[t["nvcc"], "-O3", "-std=c++17", "--extended-lambda", "-arch=sm_121", "-Xcompiler", "-Wno-unused-function", "-o", B / f"{p}.cuda", d / "expert.cu"]]
+NON_SWITCH_ENV = (
+    "LEAN_NATIVE_DIR", "LEAN_NATIVE_TELEMETRY", "LEAN_NATIVE_CACHE_DISABLE",
+    "LEAN_NATIVE_CACHE_DIR", "LEAN_NATIVE_REMOTE_READONLY",
+    "LEAN_NATIVE_COLAB_TOKEN", "LEAN_NATIVE_COLAB_API_URL",
+)
+SAFE_VALUE_SWITCHES = ("LEAN_NATIVE_E2", "LEAN_NATIVE_GPU", "LEAN_NATIVE_USE_PREBUILT_OLEAN", "LEAN_NATIVE_INGEST_MUTANT", "LEAN_NATIVE_PGO", "LEAN_NATIVE_LTO")
 def switches():
-    """Settings that change what lean-native generates. A build with any of them is not the default one."""
-    return {k: v for k, v in sorted(os.environ.items()) if k.startswith("LEAN_NATIVE_") and k not in ("LEAN_NATIVE_DIR", "LEAN_NATIVE_TELEMETRY", "LEAN_NATIVE_CACHE_DISABLE")}
+    """Settings that change what lean-native generates. Unknown or credential-like values are redacted fail-closed."""
+    def fmt(k, v): return v if k in SAFE_VALUE_SWITCHES and v.isascii() and 0 < len(v) <= 32 and all(c.isalnum() or c in "_.-" for c in v) else "<redacted>"
+    return {k: fmt(k, v) for k, v in sorted(os.environ.items()) if k.startswith("LEAN_NATIVE_") and k not in NON_SWITCH_ENV}
 def check_fresh(t):
     """The compiler has to come from the commit that is recorded, not from what was checked out before."""
     r = subprocess.run([str(Path(t["lean"]).parent / "lake"), "build", "--no-build", "lean-native"], cwd=LEAN_NATIVE, capture_output=True, text=True, env={**os.environ, "PATH": f"{Path(t['lean']).parent}:{os.environ['PATH']}"})
