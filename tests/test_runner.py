@@ -66,6 +66,11 @@ class Runner(Base):
         self.exe("probe", f'f=$(dirname $0)/n; n=$(cat $f 2>/dev/null || echo 0); echo $((n + 1)) > $f; [ $n -lt {6 * CPUS + 5} ] && echo 1000 || echo 1500')
         out = self.run_("bench", "--cell", "small-1core", ok=False, RETRIES="1"); self.assertIn("INCOMPLETE: p/small-1core", out)
         c = self.read()["cells"][0]; self.assertFalse(c["complete"]); self.assertTrue(any("the probe was 50% slow" in d for d in c["dropped"]))
+    def test_a_disturbed_case_on_several_cores_is_given_up_after_a_while(self):
+        (self.d / "runner/suite.py").write_text(SUITE.replace('"small-1core"', '"large-2core"').replace('    yield "p", "large-1core"', '    return\n    yield "p", "large-1core"'))
+        self.exe("probe", f'f=$(dirname $0)/n; n=$(cat $f 2>/dev/null || echo 0); echo $((n + 1)) > $f; [ $n -lt {6 * CPUS + 5} ] && echo 1000 || echo 1500')
+        self.assertIn("INCOMPLETE: p/large-2core", self.run_("bench", ok=False, RETRIES="100000", QUIET_WAIT="0", CELL_LIMIT="0.5")); c = self.read()["cells"][0]
+        self.assertFalse(c["complete"]); self.assertRegex(c["dropped"][-1], r"given up after 0\.008\d* minutes with \d+ of 11 rounds")
     @unittest.skipIf(CPUS < 2, "needs a second CPU to compare with")
     def test_a_neighbour_that_is_there_from_the_start_is_not_the_baseline(self):
         self.exe("probe", f"[ $1 = {CPU} ] && echo 1500 || echo 1000")

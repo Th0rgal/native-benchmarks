@@ -13,7 +13,7 @@ run, so a neighbour that is there from the start does not become the normal case
 before a faster probe was seen are rejected afterwards.
 
 Exits with 1 unless every planned cell is complete. The file lists what was planned."""
-import argparse, functools, hashlib, json, os, resource, statistics as st, subprocess, sys, tempfile, time
+import argparse, functools, hashlib, json, math, os, resource, statistics as st, subprocess, sys, tempfile, time
 from pathlib import Path
 import host
 from suite import NO_RATTLE, ONLY, PROGRAMS, PUBLISH, RESULTS, cells, FAST, X86
@@ -32,6 +32,7 @@ TICK = os.sysconf("SC_CLK_TCK")
 # Same allocator policy for every version: keep freed pages instead of returning them to the kernel, and
 # ask for huge pages, as Lean's allocator does.
 ENV = {**os.environ, "GLIBC_TUNABLES": "glibc.malloc.mmap_threshold=1073741824:glibc.malloc.trim_threshold=2147483647:glibc.malloc.hugetlb=1"}
+CELL_LIMIT = float(os.environ.get("CELL_LIMIT", 2400))  # seconds after which a disturbed case on several cores or on the GPU is given up
 RETRIES = int(os.environ.get("RETRIES", 8))  # disturbed runs of one program before its whole round is given up
 def busy():
     out = {}
@@ -219,8 +220,10 @@ def main():
         t = {k: [] for k in names}; dev = {k: [] for k in names}; dropped = []; load = []; probes = []
         r = 0; watch = GpuWatch() if cell.startswith("large") and not gpu and not X86 else None
         if watch: time.sleep(1.5); watch.wait_idle()
+        end = time.monotonic() + (math.inf if cell.endswith("-1core") else CELL_LIMIT)
         while len(t["A/A"]) < a.rounds:
             if len(dropped) > 30 * a.rounds: break
+            if dropped and time.monotonic() > end: dropped.append(f"given up after {CELL_LIMIT / 60:g} minutes with {len(t['A/A'])} of {a.rounds} rounds"); break
             if gpu:
                 for _ in range(300):
                     if gpu_others() <= 3: break
@@ -240,7 +243,9 @@ def main():
                         time.sleep(1.1)  # let the last second be recorded
                         if (g := watch.busiest(since)) > GPU_SHARE: w = f"GPU work at {g}% shares the memory"; dropped.append(f"{impl}: {w}"); watch.wait_idle(); continue
                     if not w: probes.append(ns); break
-                    dropped.append(f"{impl}: {w}"); wait_quiet(cpus, on_gpu(impl))
+                    dropped.append(f"{impl}: {w}")
+                    if time.monotonic() > end: break
+                    wait_quiet(cpus, on_gpu(impl))
                 if w: why = f"{impl}: {w}"; break
                 got[names[j]] = [int(x) / (it - 1) for x in f[3:]]
             if gpu and not why and (g := gpu_others()) > 3: why = f"another GPU process at {g}%"
