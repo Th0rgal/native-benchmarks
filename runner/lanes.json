@@ -3,7 +3,7 @@
   "commit": "8954f5bd48bd1502c85a725e532c5a48ba10a8e4", "switches": {}, "arch": ["x86_64", "aarch64"], "build": ["lean-native"],
   "note": "A commit on lean-native's main, built with its default settings. No loop is replaced by a prepared kernel."},
  {"id": "lean_native_hybrid", "label": "lean-native hybrid, LLVM + proved machine code", "kind": "experimental",
-  "arch": ["x86_64", "aarch64"], "note": "The filter loop of compaction becomes machine code that is not made by LLVM. The rest is compiled by LLVM.",
+  "arch": ["x86_64", "aarch64"], "note": "The filter loop of compaction, and on ARM64 also that of pipeline, becomes machine code that is not made by LLVM. The rest is compiled by LLVM on x86-64; the ARM64 build also has the specialised kernels.",
   "x86_64": {"commit": "3ec051dadf62ccfa7188749e4f46d5d860df6a46", "branch": "exp/mc-build-exe", "switches": {},
    "build": ["lean-native"], "files": ["verification/machine-code/x86-64/entry/.lake/build/bin/x86-entry"],
    "note": "The filter loop of compaction becomes machine code that is not made by LLVM. The rest is as in LLVM only, at an older commit."},

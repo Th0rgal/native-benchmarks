@@ -1,6 +1,6 @@
 # Rattle rebuilt from scratch, and two measured runs
 
-Made on a fresh lean.ci virtual machine on 2026-12-23 and 24, with the scripts of commit `d456634`, unchanged. The CPU is an AMD Ryzen 9 **9950X3D**, not the 9950X of the published results. So these times do not replace the published ones and should not be compared with them. The published results have no recorded binary hashes; nothing here changes that.
+Made on a fresh lean.ci virtual machine on 2026-12-23 and 24, with the scripts of commit `d456634`, unchanged. The CPU is an AMD Ryzen 9 **9950X3D**, not the 9950X of the results of 23 December. So these times do not replace the published ones and should not be compared with them. The published results have no recorded binary hashes; nothing here changes that.
 
 ## Compiler
 - `runner/setup_rattle.sh` built the pinned commit `3237c14` without a snapshot in 1 h 40 min 49 s, with a peak of 25.9 GB of memory (page cache included).
