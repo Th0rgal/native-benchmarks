@@ -1,4 +1,4 @@
-"""Keep what was measured. Usage: runner/pack.py OUT_DIR results/results.json [more result or log files]
+"""Keep what was measured. Usage: runner/pack.py OUT_DIR results/runs/FILE.json [more result or log files]
 
 Writes OUT_DIR/native-benchmarks-<date>.tar.xz with the binaries, build.json, receipts and the given files,
 split into parts of at most 19 MiB, and SHA256SUMS. Refuses if a result file was measured with other binaries.

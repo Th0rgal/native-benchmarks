@@ -1,13 +1,18 @@
 """Build every program and record exactly how. Usage: runner/build.py [program ...]
 
 Starts from nothing: binaries of an earlier build are deleted, and build.json lists only what this run built.
-If a version does not compile the others are still built, build.json names it, and the exit code is 1."""
+If a version does not compile the others are still built, build.json names it, and the exit code is 1.
+Only a prototype in a run to be published may fail on some programs: the results then give the reason."""
 import concurrent.futures as cf, hashlib, json, os, subprocess, sys
 from pathlib import Path
-from suite import PROGRAMS, GPU, X86, NO_RATTLE, RATTLE_COMMIT, wanted
+from suite import PROGRAMS, GPU, X86, NO_RATTLE, RATTLE_COMMIT, LANES, PUBLISH, lanes, wanted
 ROOT = Path(__file__).resolve().parent.parent
 B = ROOT / "build"
 LEAN_NATIVE = Path(os.environ.get("LEAN_NATIVE_DIR") or ROOT.parent / "lean-native").resolve()
+LANES_DIR = Path(os.environ.get("LANES_DIR") or ROOT.parent / "lanes").resolve()
+MORE = {l["id"]: l for l in LANES[1:] if PUBLISH and l["id"] in lanes() and wanted(l["id"])}  # configurations of lean-native next to the first
+def checkout(i): return LANES_DIR / i if i in MORE else LEAN_NATIVE
+def compiler(i): return checkout(i) / ".lake/build/bin/lean-native"
 NIXPKGS = "a349d4b3ce421fa2a68b233bf13609665ebf0884"  # clang 23.1.5
 CPU = os.environ.get("TARGET_CPU") or ("znver5" if X86 else "cortex-x925")
 CFLAGS = [f"-march={CPU}"] if X86 else [f"-mcpu={CPU}+crc+aes+sha2+sha3"]
@@ -69,53 +74,69 @@ def all_commands(p, t):
     yield "rust", [[t["rustc"], "-C", "opt-level=3", "-C", f"target-cpu={CPU}", "-C", "codegen-units=1", "-o", B / f"{p}.rust", d / "naive.rs"]]
     yield "zig", [[t["zig"], "build-exe", "-O", "ReleaseFast", f"-mcpu={CPU.replace(chr(45), chr(95))}", "-lc", "--dep", "harness", f"-Mroot={d}/naive.zig", f"-Mharness={ROOT}/common/harness.zig", f"-femit-bin={B}/{p}.zig"]]
     src = lean_source(p)
-    yield "lean_stock", [[t["lean"], "-c", f"{src}.c", src], [t["leanc"], "-O3", f"-march={CPU}" if X86 else f"-mcpu={CPU}", "-o", B / f"{p}.lean_stock", f"{src}.c"]]
+    yield "lean_stock", [[t["lean"], "-c", f"{src}.c", src], [t["leanc"], "-O3", "-DNDEBUG", f"-march={CPU}" if X86 else f"-mcpu={CPU}", "-o", B / f"{p}.lean_stock", f"{src}.c"]]
     yield "lean_native", [[t["lean_native"], "build-exe", src, "-o", B / f"{p}.lean_native", "--backend=hybrid", "--lto=thin", "--enable-dataflow", "--backend-receipt", B / f"{p}.receipt.json"]]
+    for i in MORE: yield i, [[compiler(i), "build-exe", src, "-o", B / f"{p}.{i}", "--backend=hybrid", "--lto=thin", "--enable-dataflow", "--backend-receipt", B / f"{p}.{i}.receipt.json"]]
     if USE_RATTLE:
         libs = RATTLE_LIBS
         yield "rattle", [[RATTLE / "build/rattle", "build", "--unproved", "-O3", "--crate-name", p, "--output", B / f"{p}.rattle", "--library-crates", ",".join(libs),
                           *[f"{c}={RATTLE}/bazel-bin/library/{c}/{c}.rti" for c in libs], f"{p}={rattle_source(p)},core,std"]]
     if p in GPU:
         yield "cuda", [[t["nvcc"], "-O3", "-std=c++17", "--extended-lambda", "-arch=sm_121", "-Xcompiler", "-Wno-unused-function", "-o", B / f"{p}.cuda", d / "expert.cu"]]
+def may_fail(i):
+    """A prototype that cannot compile a program does not stop a run: the reason is recorded in place of a time."""
+    return i in MORE
 def switches():
     """Settings that change what lean-native generates. A build with any of them is not the default one."""
     return {k: v for k, v in sorted(os.environ.items()) if k.startswith("LEAN_NATIVE_") and k not in ("LEAN_NATIVE_DIR", "LEAN_NATIVE_TELEMETRY", "LEAN_NATIVE_CACHE_DISABLE")}
-def check_fresh(t):
-    """The compiler has to come from the commit that is recorded, not from what was checked out before."""
-    r = subprocess.run([str(Path(t["lean"]).parent / "lake"), "build", "--no-build", "lean-native"], cwd=LEAN_NATIVE, capture_output=True, text=True, env={**os.environ, "PATH": f"{Path(t['lean']).parent}:{os.environ['PATH']}"})
-    if r.returncode: raise SystemExit(f"lean-native in {LEAN_NATIVE} is not built from the files checked out there: run `lake build lean-native`\n{(r.stdout + r.stderr)[-600:]}")
+def check_lanes(git):
+    """A run to be published is made with exactly the commits and settings that lanes.json names."""
+    if switches(): raise SystemExit(f"PUBLISH=1 sets the switches itself: unset {', '.join(switches())}")
+    for l in LANES:
+        if (l["id"] in MORE or l is LANES[0]) and wanted(l["id"]) and (have := git(checkout(l["id"]))) != l["commit"]: raise SystemExit(f"{checkout(l['id'])} is at {have}, and lanes.json names {l['commit']} for {l['id']}")
+def check_fresh(t, LEAN_NATIVE=LEAN_NATIVE, targets=("lean-native",), files=()):
+    """The compiler, and what it reads when it runs, has to come from the commit that is recorded, not from what was checked out before."""
+    if gone := [f for f in files if not (LEAN_NATIVE / f).exists()]: raise SystemExit(f"{LEAN_NATIVE} has no {', '.join(gone)}: see \"Publish a run\" in README.md")
+    r = subprocess.run([str(Path(t["lean"]).parent / "lake"), "build", "--no-build", *targets], cwd=LEAN_NATIVE, capture_output=True, text=True, env={**os.environ, "PATH": f"{Path(t['lean']).parent}:{os.environ['PATH']}"})
+    if r.returncode: raise SystemExit(f"lean-native in {LEAN_NATIVE} is not built from the files checked out there: run `lake build {' '.join(targets)}`\n{(r.stdout + r.stderr)[-600:]}")
 def main(only):
     B.mkdir(exist_ok=True); (ROOT / "results").mkdir(exist_ok=True)
     check_cpu(); t = tools(); git = lambda d: sh(["git", "-C", d, "describe", "--always", "--dirty", "--abbrev=40"]).strip()
     if USE_RATTLE and (have := git(RATTLE)) != RATTLE_COMMIT: raise SystemExit(f"Rattle is at {have}, the suite pins {RATTLE_COMMIT}")
     if unknown := set(only) - set(PROGRAMS): raise SystemExit(f"no such program: {', '.join(sorted(unknown))}")
     if wanted("lean_native") or wanted("lean_stock"): check_lean(t)
-    if wanted("lean_native"): check_fresh(t)
+    if PUBLISH: check_lanes(git)
+    if wanted("lean_native"): check_fresh(t, LEAN_NATIVE, *([LANES[0]["build"], LANES[0].get("files", [])] if PUBLISH else []))
+    for i in MORE:
+        if (a := (checkout(i) / "lean-toolchain").read_text()) != (b := (LEAN_NATIVE / "lean-toolchain").read_text()): raise SystemExit(f"{i} needs {a.strip()} and lean_native {b.strip()}: they cannot share one run")
+        check_fresh(t, checkout(i), MORE[i]["build"], MORE[i].get("files", []))
     env = {**os.environ, "LEAN_NATIVE_TELEMETRY": "off", "LEAN_NUM_THREADS": "1",
            "PATH": f"{Path(t['lean']).parent}:{os.environ['PATH']}", "ZIG_LOCAL_CACHE_DIR": str(B / "zig-cache"), "ZIG_GLOBAL_CACHE_DIR": str(B / "zig-cache")}
-    for f in [B / "build.json", B / "probe"] + [B / f"{p}.{i}{x}" for p in PROGRAMS for i in IMPLS for x in ("", ".receipt.json")]: f.unlink(missing_ok=True)
+    for f in [B / "build.json", B / "probe"] + [B / f"{p}.{i}{x}" for p in PROGRAMS for i in (*IMPLS, *(l["id"] for l in LANES[1:])) for x in ("", ".receipt.json")]: f.unlink(missing_ok=True)
     for p in PROGRAMS: (B / f"{p}.receipt.json").unlink(missing_ok=True)
     jobs = [(p, i, cs) for p in only or PROGRAMS for i, cs in commands(p, t)]; failed = {}
     def job(j):
         out = B / f"{j[0]}.{j[1]}"
         try:
-            for c in j[2]: sh(c, env=env, cwd=LEAN_NATIVE if j[1] == "lean_native" else ROOT)
+            for c in j[2]: sh(c, env={**env, "LEAN_NATIVE_CACHE_DISABLE": "1", **MORE[j[1]]["switches"]} if j[1] in MORE else env, cwd=checkout(j[1]) if j[1].startswith("lean_native") else ROOT)
             if not out.exists(): raise SystemExit("the compiler wrote no program")
         except SystemExit as e: out.unlink(missing_ok=True); failed[f"{j[0]}/{j[1]}"] = "\n".join(l[:300] for l in (str(e).split("\n", 1)[-1].strip() or "failed without a message").splitlines()[:8])
     if X86: sh([t["clang"], "-O2", "-pthread", "-o", B / "probe", ROOT / "common/probe.c"])
     with cf.ThreadPoolExecutor(int(os.environ.get("JOBS", 4))) as ex: list(ex.map(job, jobs))
-    rel = lambda c: str(c).replace(str(ROOT), ".").replace(str(LEAN_NATIVE), "$LEAN_NATIVE_DIR")
+    rel = lambda c: str(c).replace(str(ROOT), ".").replace(str(LEAN_NATIVE), "$LEAN_NATIVE_DIR").replace(str(LANES_DIR), "$LANES_DIR")
     version = {"clang": lambda: sh([t["clang"], "--version"]).splitlines()[0], "rustc": lambda: sh([t["rustc"], "--version"]).strip(), "zig": lambda: sh([t["zig"], "version"]).strip(),
                "lean": lambda: lean_version(t), "rattle": lambda: git(RATTLE), "nvcc": lambda: sh([t["nvcc"], "--version"]).splitlines()[-1], "lean-native": lambda: git(LEAN_NATIVE)}
     used = {x for i, xs in TOOLS.items() if wanted(i) and (i != "rattle" or USE_RATTLE) and (i != "cuda" or GPU) for x in xs}
     info = {"versions": {**{k: v() for k, v in version.items() if k in used}, "python": sys.version.split()[0]},
             "target_cpu": os.environ.get("TARGET_CPU") or "default",
             **({"lean_native": {"sha256": sha256(t["lean_native"]), "switches": switches()}} if wanted("lean_native") else {}),
+            **({"lanes": {l["id"]: {"commit": l["commit"], "kind": l["kind"], "switches": l["switches"], "sha256": sha256(compiler(l["id"]))} for l in LANES if (l["id"] in MORE or l is LANES[0]) and wanted(l["id"])}} if PUBLISH else {}),
             "binaries": {f"{p}/{i}": sha256(B / f"{p}.{i}") for p, i, _ in jobs if f"{p}/{i}" not in failed}, "failed": dict(sorted(failed.items())),
             **({"rattle_files": {str(f.relative_to(RATTLE)): sha256(f) for f in rattle_files()}} if USE_RATTLE else {}),
             "commands": {f"{p}/{i}": [" ".join(map(rel, c)) for c in cs] for p, i, cs in jobs}}
     (B / "build.json").write_text(json.dumps(info, indent=1))
     print(f"built {len(jobs) - len(failed)} of {len(jobs)} binaries"); print(json.dumps(info["versions"], indent=1))
     for k, why in sorted(failed.items()): print(f"NOT BUILT {k}: " + why.splitlines()[0].strip())
-    return bool(failed)
+    if none := [i for i in MORE if all(f"{p}/{i}" in failed for p in only or PROGRAMS)]: print(f"{', '.join(none)} compiled nothing: is everything that it needs built? See README.md")
+    return bool(none) or any(not may_fail(k.split("/")[1]) for k in failed)
 if __name__ == "__main__": sys.exit(main(sys.argv[1:]))
