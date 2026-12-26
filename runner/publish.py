@@ -136,7 +136,7 @@ def published(key, file, r, now):
     x86 = key == "x86"; then = tree(r["suite"]); have = r["lanes"]; programs = {}; outdated = {}
     known = ["c_naive", "rust", "zig", "rattle", "lean_stock", *(l["id"] for l in LANES), *(i for i in have if i not in {l["id"] for l in LANES}), "python", "c_expert", "cuda"]
     for p in PROGRAMS:
-        if old := [i for i in known if files(p, i, x86, then) != files(p, i, x86, now) and not (i == "cuda" and (x86 or p not in CUDA)) and (x86 or i != "rattle")]: outdated[p] = old
+        if old := [i for i in known if files(p, i, x86, then) != files(p, i, x86, now) and (not i.startswith("lean_native") or i in have) and not (i == "cuda" and (x86 or p not in CUDA)) and (x86 or i != "rattle")]: outdated[p] = old
     for c in r["cells"]:
         p, cell = c["program"], c["cell"]; res = c.get("results", {}) if c["complete"] else {}; exp = "cuda" if cell == "large-gpu" else "c_expert"; times = {}; missing = {}
         for i in known:
@@ -151,7 +151,7 @@ def published(key, file, r, now):
             elif i.startswith("lean_native"): missing[i] = next((l.get("missing", {}).get(MACHINES[key][1]) for l in lanes_on(MACHINES[key][1]) if l["id"] == i), None) or "not in this run"
             elif why := absent(p, cell, i, x86): missing[i] = why
             else: missing[i] = "not in this run"
-        programs.setdefault(p, {})[cell] = {"n": c["n"], **({"threads": c["threads"], "aa_noise": c["aa_noise"]} if c["complete"] else {}), "discarded_runs": len(c["dropped"]), **({"noisy": True} if c["complete"] and c["aa_noise"] > NOISY else {}), "expert": exp, "times": times, "missing": missing}
+        programs.setdefault(p, {})[cell] = {"n": c["n"], **({"threads": c["threads"], "aa_noise": c["aa_noise"]} if c["complete"] else {}), "discarded_runs": len(c.get("dropped", [])), **({"noisy": True} if c["complete"] and c["aa_noise"] > NOISY else {}), "expert": exp, "times": times, "missing": missing}
     same = {}
     for i in have:
         for j in have:
@@ -168,7 +168,7 @@ def past(files_):
         if not key: raise SystemExit(f"{f}: unknown machine {r['host']['machine']}")
         clean = re.fullmatch("[0-9a-f]{40}", r["suite"]); then = tree(r["suite"].removesuffix("-dirty")); cells = {}
         for c in r["cells"]:
-            if c["complete"] and (t := {i: float(f"{statistics.median(v['samples_ns']):.5g}") for i, v in c["results"].items() if i in ("c_naive", "c_expert", "cuda", "lean_stock") or i.startswith("lean_native")}): cells.setdefault(c["program"], {})[c["cell"]] = t
+            if c["complete"] and (t := {base(i): float(f"{statistics.median(v['samples_ns']):.5g}") for i, v in c["results"].items() if i in ("c_naive", "c_expert", "cuda", "lean_stock") or i.startswith("lean_native")}): cells.setdefault(c["program"], {})[c["cell"]] = t
         lanes = r.get("lanes") or {"lean_native": {"commit": r["versions"]["lean-native"], "switches": r.get("lean_native", {}).get("switches", {})}}
         if not r.get("lanes"): lanes["lean_native"]["kind"] = "production"  # checked on the next line
         if bad := list(mislabelled(lanes)) + (list(one_compiler(r)) if r.get("lanes") else []): raise SystemExit(f"{f}: {'; '.join(bad)}")

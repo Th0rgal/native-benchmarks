@@ -90,7 +90,13 @@ class Publish(unittest.TestCase):
         i = next(i for i, c in enumerate(r["cells"]) if (c["program"], c["cell"]) == ("expr_trees", "large-8core")); r["cells"][i] = {"program": "expr_trees", "cell": "large-8core", "n": PROGRAMS["expr_trees"][1], "complete": False, "dropped": ["noise"]}
         self.save(); self.cli("write"); self.cli("check"); m = json.loads((self.d / "results/dataset.json").read_text())["machines"]["x86"]["programs"]
         c = m["matmul"]["large-8core"]; self.assertEqual(c["times"], {}); self.assertEqual({c["missing"][i] for i in ("c_expert", "lean_native", "lean_native_hybrid")}, {publish.DISTURBED}); self.assertEqual(c["missing"]["rust"], "uses one core only")
+        md = (self.d / "RESULTS.md").read_text(); self.assertIn("| matmul | %s | – |" % f"{PROGRAMS['matmul'][1]:,}", md)
         self.assertEqual(m["expr_trees"]["small-1core"]["missing"]["lean_native_hybrid"], "did not compile: unexpected"); self.assertEqual(m["expr_trees"]["large-8core"]["missing"]["lean_native_hybrid"], "did not compile: unexpected")
+    def test_gpu_times_are_those_of_the_same_compiler_everywhere(self):
+        c = next(c for c in self.r["arm"]["cells"] if (c["program"], c["cell"]) == ("matmul", "large-gpu")); del c["unmeasured"]["lean_native_gpu"]; c["results"]["lean_native_gpu"] = {"median_ns": 250.0, "samples_ns": [250.0] * 11}
+        self.save(); d = publish.make()[0]; self.assertEqual(d["machines"]["arm"]["programs"]["matmul"]["large-gpu"]["times"]["lean_native"]["ns"], [250.0] * 3)
+        self.assertEqual(next(h for h in d["history"] if h["file"] == "results/runs/arm.json")["programs"]["matmul"]["large-gpu"], {"cuda": 100.0, "lean_native": 250.0})
+        self.assertFalse([i for h in d["history"] for p in h["programs"].values() for c in p.values() for i in c if i.endswith("_gpu")])
     def test_a_prototype_that_is_merged_later_stays_what_it_was(self):
         with mock.patch.object(accept, "kind", lambda *a: "production"): d = publish.make()[0]
         self.assertEqual(d["machines"]["x86"]["lanes"]["lean_native_hybrid"]["kind"], "experimental")

@@ -50,7 +50,7 @@ if ONLY and "c_naive" not in ONLY: raise SystemExit("ONLY needs c_naive: the ans
 def wanted(impl): return not ONLY or impl.removesuffix("_gpu") in ONLY
 RATTLE_COMMIT = "3237c1496bb7566637d2bacf51c67d8c984d4e56"
 
-RESULTS = f"results/runs/{time.strftime('%Y-%m-%d', time.gmtime())}-{'lean-ci' if X86 else 'spark'}.json"  # of a run that can be published
+RESULTS = f"results/{'runs' if PUBLISH else 'local'}/{time.strftime('%Y-%m-%d', time.gmtime())}-{'lean-ci' if X86 else 'spark'}.json"  # runs/ is only for what can be published
 
 def cells():
     """(program, cell, n, cpus, [(implementation, iterations)])"""

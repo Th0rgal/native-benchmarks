@@ -4,3 +4,4 @@ __pycache__/
 lfg_marketing/
 build-baseline/
 results/baseline.json
+results/local/

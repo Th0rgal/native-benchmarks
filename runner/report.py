@@ -7,13 +7,13 @@ COLS = [("c_naive", "C"), ("rust", "Rust"), ("zig", "Zig"), ("rattle", "Rattle")
 def us(ns): return "–" if ns is None else f"{ns / 1e3:,.2f}" if ns < 1e5 else f"{ns / 1e3:,.0f}"
 def table(head, rows): print("| " + " | ".join(head) + " |\n|:--|" + "--:|" * (len(head) - 1)); [print("| " + " | ".join(r) + " |") for r in rows]; print()
 def machine(path, name, outdated):
-    r = json.loads(Path(path).read_text()); cells = {(c["program"], c["cell"]): c for c in r["cells"] if c["complete"]}; h = r["host"]
-    def med(p, cell, i): x = cells[p, cell]["results"]; v = x.get(i) or x.get(f"{i}_gpu"); return v and statistics.median(v["samples_ns"])
+    r = json.loads(Path(path).read_text()); cells = {(c["program"], c["cell"]): c for c in r["cells"]}; h = r["host"]
+    def med(p, cell, i): x = cells[p, cell]["results"] if cells[p, cell]["complete"] else {}; v = x.get(i) or x.get(f"{i}_gpu"); return v and statistics.median(v["samples_ns"])
     print(f"## {h['machine']}\n\n{h['cpu']}. Medians of {r['rounds']} rounds in microseconds, measured on {r['date'][:10]} with suite `{r['suite'][:12]}`. All samples, versions, commands and discarded runs are in [`{name}`]({name}).\n")
     for i, l in r.get("lanes", {}).items(): print(f"- {SHORT.get(i, i)}: `{l['commit'][:12]}`, {l['kind']}" + (f", built with {' '.join(f'`{k}={v}`' for k, v in l["switches"].items())}" if l["switches"] else ", default settings"))
     print()
     for p, i in outdated.items(): print(f"**{p} has changed since this run** ({', '.join(i)}); its times are those of the old source, and there is no ratio to an expert version that changed.\n")
-    for cell in dict.fromkeys(c for _, c in cells):
+    for cell in [c for c in ("small-1core", "large-1core", "large-8core", "large-10core", "large-gpu") if any(c == k for _, k in cells)]:
         here = [p for p in PROGRAMS if (p, cell) in cells]; cols = [c for c in COLS if any(med(p, cell, c[0]) for p in here)]; expert = "cuda" if cell == "large-gpu" else "c_expert"
         size, where = cell.split("-"); print(f"### {size.capitalize()} inputs, {'GPU' if where == 'gpu' else where.replace('core', ' core' if where == '1core' else ' cores')}\n")
         ratio = lambda p: f"{med(p, cell, 'lean_native') / med(p, cell, expert):,.1f}x" if med(p, cell, "lean_native") and expert not in outdated.get(p, []) else "–"

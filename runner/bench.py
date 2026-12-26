@@ -167,7 +167,7 @@ def unchanged(info):
     if bad: raise SystemExit(f"changed since runner/build.py: {', '.join(bad)}")
 def reference(p, cell): return "c_naive" if cell.startswith("small") or PROGRAMS[p][2] else "c_expert"
 def save(path, res):
-    path.parent.mkdir(exist_ok=True); tmp = path.with_suffix(".tmp"); tmp.write_text(json.dumps(res, indent=1) + "\n"); tmp.replace(path)
+    path.parent.mkdir(parents=True, exist_ok=True); tmp = path.with_suffix(".tmp"); tmp.write_text(json.dumps(res, indent=1) + "\n"); tmp.replace(path)
 def suite_commit(): return subprocess.run(["git", "-C", ROOT, "describe", "--always", "--dirty", "--abbrev=40"], capture_output=True, text=True).stdout.strip()
 SAME = ("versions", "rounds", "binaries", "target_cpu", "host", "suite", "lean_native", "lanes", "failed")  # what a file needs to have in common with the run that resumes it
 def main():
@@ -182,6 +182,8 @@ def main():
     if not a.out:
         if why := host.problem({"host": here, "target_cpu": info.get("target_cpu")}): ap.error(f"give --out: {RESULTS} is for the published machine, and this is {why}")
         if len(FAST) != (many := 8 if X86 else 10): ap.error(f"give --out: {RESULTS} is measured on {many} cores, and this machine has {len(FAST)} for it")
+        if PUBLISH and (a.rounds < 11 or a.programs or a.cell or a.no_gpu or os.environ.get("ONLY")): ap.error(f"give --out: {RESULTS} is for a whole run of at least 11 rounds")
+        if (ROOT / RESULTS).exists() and not a.resume: ap.error(f"{RESULTS} exists: give --resume or another --out")
         a.out = RESULTS
     check_binaries(info, plan); os.sched_setaffinity(0, away())
     res = {"schema": "native-benchmarks.v2", "date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "rounds": a.rounds,

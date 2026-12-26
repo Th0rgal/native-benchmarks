@@ -45,15 +45,15 @@ On a lean.ci VM with 16 cores (or another x86-64 Linux machine with AVX-512). Th
 JOBS=11 runner/setup_rattle.sh <rattle folder>                               # once; skip it with NO_RATTLE=1 below
 RATTLE_DIR=<rattle folder>/src/rattle runner/setup_lean_ci.sh <work folder>
 . <work folder>/env.sh
-python3 runner/bench.py                                                      # results/runs/<date>-lean-ci.json
+python3 runner/bench.py                                                      # results/local/<date>-lean-ci.json
 python3 runner/bench.py --out results/checks/lean-ci-repeat.json
-python3 runner/compare.py results/runs/<date>-lean-ci.json results/checks/lean-ci-repeat.json
-python3 runner/pack.py <folder to keep> results/runs/<date>-lean-ci.json results/checks/lean-ci-repeat.json <work folder>/logs/check.log
+python3 runner/compare.py results/local/<date>-lean-ci.json results/checks/lean-ci-repeat.json
+python3 runner/pack.py <folder to keep> results/local/<date>-lean-ci.json results/checks/lean-ci-repeat.json <work folder>/logs/check.log
 ```
 
 - `setup_rattle.sh` builds the pinned commit `3237c14` from source, because Rattle has no binary release. It took 1 h 40 min and 24 GB of memory on that VM. A finished stage is kept. A second build from scratch on another lean.ci VM gave the same compiler; [its record](results/checks/rattle-rebuild/README.md) also has two measured runs, which do not fully agree.
 - `build.py` deletes the binaries of earlier builds. If a version does not compile it builds the others, lists the failure in `build.json` and fails. With `PUBLISH=1` a prototype may fail on some programs, but not on all.
-- `bench.py` measures nothing if a version is missing or changed since `build.py` recorded its hash. It fails if an answer is wrong or a planned cell stays incomplete. It writes to `results/runs/` only on a lean.ci VM or a DGX Spark; anywhere else, give `--out`.
+- `bench.py` measures nothing if a version is missing or changed since `build.py` recorded its hash. It fails if an answer is wrong or a planned cell stays incomplete. Without `--out` it writes to `results/local/`, which git ignores, or with `PUBLISH=1` a whole run to `results/runs/`, and it does so only on a lean.ci VM or a DGX Spark; anywhere else, give `--out`.
 - `compare.py` fails if either run is incomplete, or if the repeat gives another answer or a median that moved by more than 5%, or if a cell ran next to a neighbour judged by the quieter of the two runs. Files from before 2026-12-24 need `--legacy`.
 - `pack.py` keeps the measured binaries, their hashes and the logs, in parts small enough to copy off a VM. Do this before the VM goes away.
 
@@ -67,7 +67,7 @@ On a DGX Spark (or an aarch64 Linux machine with an NVIDIA GPU), with Nix, `rust
 ```bash
 (cd ../lean-native && lake build lean-native)   # with the lake of that Lean
 python3 runner/build.py
-python3 runner/bench.py          # results/runs/<date>-spark.json
+python3 runner/bench.py          # results/local/<date>-spark.json
 tests/check_all.sh; tests/check_cuda.sh
 ```
 
@@ -76,8 +76,10 @@ tests/check_all.sh; tests/check_cuda.sh
 A published run times every version and all lean-native configurations in the same rounds. Put the commits that `runner/lanes.json` names in `LEAN_NATIVE_DIR` (the first) and `LANES_DIR/<id>` (the others), build them as below (`build.py` refuses one that is not complete), commit everything, and on each of the two machines:
 
 ```bash
+# with the Lean that their lean-toolchain names, also in LEAN_TOOLCHAIN if that is set (env.sh of the lean.ci setup sets an older one);
 # in each configuration's folder, what `build` lists for it in runner/lanes.json; the prototypes read some of these modules when they run
 targets(){ python3 -c 'import platform, sys; sys.path.insert(0, "runner"); import suite; print(*next(l["build"] for l in suite.lanes_on(platform.machine()) if l["id"] == sys.argv[1]))' $1; }
+t=$(targets lean_native); (cd <production checkout> && lake build $t)
 for i in lean_native_hybrid lean_native_kernels; do t=$(targets $i); (cd <lanes>/$i && lake build $t); done
 # x86-64 only: the hybrid configuration also needs its helper
 (cd <lanes>/lean_native_hybrid/verification/machine-code/x86-64 && bash fetch.sh && cd entry && lake build x86-entry)
