@@ -1,0 +1,646 @@
+program,variant,elements,calls_per_sample,ns_min,ns_median,ns_max,cycles_median,instructions_per_16
+compaction,plan step 6,1000,4096,0.9563,0.9582,0.9728,-,-
+compaction,plan step 7,1000,4096,0.5431,0.5440,0.5516,-,-
+compaction,C on slots neon,1000,8192,0.3855,0.3965,0.4221,-,-
+compaction,C on slots sve,1000,8192,0.3916,0.4049,0.4123,-,-
+compaction,C on slots native,1000,8192,0.3834,0.3898,0.4123,-,-
+compaction,by hand on slots neon,1000,4096,0.5012,0.5020,0.5084,-,-
+compaction,by hand on slots sve,1000,16384,0.2010,0.2016,0.2036,-,-
+compaction,by hand on slots native,1000,4096,0.5011,0.5016,0.5147,-,-
+compaction,C on own width neon,1000,8192,0.3841,0.3898,0.4065,-,-
+compaction,C on own width sve,1000,8192,0.3846,0.3905,0.4080,-,-
+compaction,C on own width native,1000,8192,0.3875,0.3951,0.4054,-,-
+compaction,by hand on own width sve,1000,32768,0.1127,0.1131,0.1147,-,-
+compaction,plan step 6,4096,1024,0.9482,0.9496,0.9706,-,-
+compaction,plan step 7,4096,1024,0.5444,0.5450,0.5528,-,-
+compaction,C on slots neon,4096,2048,0.4106,0.4150,0.4228,-,-
+compaction,C on slots sve,4096,2048,0.4194,0.4237,0.4285,-,-
+compaction,C on slots native,4096,2048,0.4089,0.4110,0.4199,-,-
+compaction,by hand on slots neon,4096,1024,0.5120,0.5125,0.5223,-,-
+compaction,by hand on slots sve,4096,4096,0.2009,0.2017,0.2041,-,-
+compaction,by hand on slots native,4096,1024,0.5118,0.5125,0.5170,-,-
+compaction,C on own width neon,4096,2048,0.4082,0.4108,0.4220,-,-
+compaction,C on own width sve,4096,2048,0.4105,0.4127,0.4203,-,-
+compaction,C on own width native,4096,2048,0.4092,0.4135,0.4243,-,-
+compaction,by hand on own width sve,4096,8192,0.1103,0.1107,0.1119,-,-
+compaction,plan step 6,100000,32,0.9463,0.9481,0.9566,-,-
+compaction,plan step 7,100000,64,0.5457,0.5463,0.5527,-,-
+compaction,C on slots neon,100000,16,1.4577,1.5535,1.5927,-,-
+compaction,C on slots sve,100000,16,1.3756,1.4768,1.5658,-,-
+compaction,C on slots native,100000,16,1.4407,1.5174,1.6589,-,-
+compaction,by hand on slots neon,100000,64,0.5142,0.5152,0.5160,-,-
+compaction,by hand on slots sve,100000,128,0.2010,0.2015,0.2038,-,-
+compaction,by hand on slots native,100000,64,0.5140,0.5146,0.5238,-,-
+compaction,C on own width neon,100000,16,1.4735,1.5353,1.5744,-,-
+compaction,C on own width sve,100000,16,1.3104,1.3806,1.4396,-,-
+compaction,C on own width native,100000,16,1.2739,1.3702,1.4634,-,-
+compaction,by hand on own width sve,100000,256,0.1106,0.1109,0.1121,-,-
+compaction,plan step 6,1000000,2,1.0994,1.1910,1.2621,-,-
+compaction,plan step 7,1000000,4,0.7408,0.7900,0.8675,-,-
+compaction,C on slots neon,1000000,2,1.7451,1.8749,2.0185,-,-
+compaction,C on slots sve,1000000,2,1.6718,1.8577,2.0006,-,-
+compaction,C on slots native,1000000,2,1.7003,1.8688,1.9883,-,-
+compaction,by hand on slots neon,1000000,4,0.7261,0.7537,0.8651,-,-
+compaction,by hand on slots sve,1000000,8,0.2650,0.3750,0.4868,-,-
+compaction,by hand on slots native,1000000,4,0.7051,0.7592,0.8959,-,-
+compaction,C on own width neon,1000000,2,1.6226,1.7072,1.7789,-,-
+compaction,C on own width sve,1000000,2,1.6169,1.6846,1.7339,-,-
+compaction,C on own width native,1000000,2,1.5941,1.6465,1.7514,-,-
+compaction,by hand on own width sve,1000000,32,0.1290,0.1402,0.1533,-,-
+compaction,plan step 6,10000000,1,1.0853,1.1981,1.5235,-,-
+compaction,plan step 7,10000000,1,0.6606,0.7679,0.9883,-,-
+compaction,C on slots neon,10000000,1,1.6735,1.7705,1.9535,-,-
+compaction,C on slots sve,10000000,1,1.6987,1.7404,1.9066,-,-
+compaction,C on slots native,10000000,1,1.6744,1.7566,1.9211,-,-
+compaction,by hand on slots neon,10000000,1,0.6059,0.7227,0.9882,-,-
+compaction,by hand on slots sve,10000000,1,0.3500,0.5131,0.6323,-,-
+compaction,by hand on slots native,10000000,1,0.6078,0.7270,0.8286,-,-
+compaction,C on own width neon,10000000,1,1.6432,1.6928,1.7468,-,-
+compaction,C on own width sve,10000000,1,1.5957,1.6340,1.7246,-,-
+compaction,C on own width native,10000000,1,1.5665,1.6101,1.7210,-,-
+compaction,by hand on own width sve,10000000,1,0.1600,0.2410,0.3055,-,-
+pipeline,plan step 6,1000,2048,1.3637,1.3665,1.3811,-,-
+pipeline,plan step 7,1000,8192,0.3623,0.3627,0.3686,-,-
+pipeline,C on slots neon,1000,16384,0.2415,0.2465,0.2507,-,-
+pipeline,C on slots sve,1000,8192,0.2763,0.2850,0.2931,-,-
+pipeline,C on slots native,1000,16384,0.2439,0.2476,0.2508,-,-
+pipeline,by hand on slots neon,1000,16384,0.1439,0.1468,0.1511,-,-
+pipeline,by hand on slots sve,1000,16384,0.1454,0.1491,0.1538,-,-
+pipeline,by hand on slots native,1000,16384,0.1439,0.1470,0.1524,-,-
+pipeline,C on own width neon,1000,32768,0.1231,0.1255,0.1267,-,-
+pipeline,C on own width sve,1000,8192,0.2406,0.2474,0.2578,-,-
+pipeline,C on own width native,1000,16384,0.1221,0.1255,0.1288,-,-
+pipeline,by hand on own width neon,1000,32768,0.0995,0.1013,0.1028,-,-
+pipeline,by hand on own width sve,1000,32768,0.1015,0.1037,0.1054,-,-
+pipeline,by hand on own width native,1000,32768,0.0994,0.1025,0.1040,-,-
+pipeline,plan step 6,4096,512,1.3537,1.3620,1.3875,-,-
+pipeline,plan step 7,4096,2048,0.3515,0.3524,0.3580,-,-
+pipeline,C on slots neon,4096,2048,0.2387,0.2403,0.2480,-,-
+pipeline,C on slots sve,4096,2048,0.2759,0.2813,0.2917,-,-
+pipeline,C on slots native,4096,2048,0.2392,0.2452,0.2573,-,-
+pipeline,by hand on slots neon,4096,4096,0.1415,0.1442,0.1486,-,-
+pipeline,by hand on slots sve,4096,4096,0.1425,0.1458,0.1501,-,-
+pipeline,by hand on slots native,4096,4096,0.1415,0.1449,0.1476,-,-
+pipeline,C on own width neon,4096,4096,0.1213,0.1248,0.1285,-,-
+pipeline,C on own width sve,4096,2048,0.2380,0.2454,0.2523,-,-
+pipeline,C on own width native,4096,4096,0.1219,0.1253,0.1296,-,-
+pipeline,by hand on own width neon,4096,8192,0.0974,0.0986,0.1022,-,-
+pipeline,by hand on own width sve,4096,8192,0.0985,0.1004,0.1035,-,-
+pipeline,by hand on own width native,4096,8192,0.0978,0.0998,0.1025,-,-
+pipeline,plan step 6,100000,16,1.3507,1.3545,1.3707,-,-
+pipeline,plan step 7,100000,64,0.3523,0.3530,0.3688,-,-
+pipeline,C on slots neon,100000,128,0.2391,0.2413,0.2480,-,-
+pipeline,C on slots sve,100000,128,0.2772,0.2817,0.2855,-,-
+pipeline,C on slots native,100000,128,0.2398,0.2441,0.2489,-,-
+pipeline,by hand on slots neon,100000,256,0.1426,0.1450,0.1480,-,-
+pipeline,by hand on slots sve,100000,256,0.1448,0.1466,0.1492,-,-
+pipeline,by hand on slots native,100000,256,0.1449,0.1466,0.1490,-,-
+pipeline,C on own width neon,100000,256,0.1218,0.1239,0.1258,-,-
+pipeline,C on own width sve,100000,128,0.2413,0.2441,0.2497,-,-
+pipeline,C on own width native,100000,256,0.1214,0.1244,0.1270,-,-
+pipeline,by hand on own width neon,100000,256,0.0974,0.0995,0.1015,-,-
+pipeline,by hand on own width sve,100000,256,0.0976,0.1003,0.1037,-,-
+pipeline,by hand on own width native,100000,256,0.0981,0.1002,0.1049,-,-
+pipeline,plan step 6,1000000,2,1.5577,1.6334,1.7905,-,-
+pipeline,plan step 7,1000000,4,0.5552,0.6057,0.6771,-,-
+pipeline,C on slots neon,1000000,8,0.3683,0.4296,0.4635,-,-
+pipeline,C on slots sve,1000000,8,0.4436,0.4866,0.6264,-,-
+pipeline,C on slots native,1000000,8,0.3458,0.4137,0.4741,-,-
+pipeline,by hand on slots neon,1000000,8,0.1932,0.3077,0.3761,-,-
+pipeline,by hand on slots sve,1000000,8,0.2311,0.3008,0.3375,-,-
+pipeline,by hand on slots native,1000000,8,0.2643,0.3076,0.3727,-,-
+pipeline,C on own width neon,1000000,16,0.1832,0.2221,0.2578,-,-
+pipeline,C on own width sve,1000000,16,0.2421,0.2927,0.3636,-,-
+pipeline,C on own width native,1000000,32,0.1217,0.1349,0.1687,-,-
+pipeline,by hand on own width neon,1000000,32,0.0971,0.1021,0.1167,-,-
+pipeline,by hand on own width sve,1000000,32,0.0994,0.1014,0.1032,-,-
+pipeline,by hand on own width native,1000000,32,0.0984,0.1005,0.1029,-,-
+pipeline,plan step 6,10000000,1,1.5397,1.5587,1.5759,-,-
+pipeline,plan step 7,10000000,1,0.5288,0.5927,0.6557,-,-
+pipeline,C on slots neon,10000000,1,0.4518,0.4978,0.6000,-,-
+pipeline,C on slots sve,10000000,1,0.4278,0.5184,0.6064,-,-
+pipeline,C on slots native,10000000,1,0.4354,0.4806,0.5663,-,-
+pipeline,by hand on slots neon,10000000,1,0.4298,0.4569,0.5682,-,-
+pipeline,by hand on slots sve,10000000,1,0.4128,0.4514,0.6059,-,-
+pipeline,by hand on slots native,10000000,1,0.3285,0.4559,0.5598,-,-
+pipeline,C on own width neon,10000000,1,0.2290,0.2475,0.3050,-,-
+pipeline,C on own width sve,10000000,1,0.3236,0.3443,0.3696,-,-
+pipeline,C on own width native,10000000,1,0.2293,0.2421,0.2944,-,-
+pipeline,by hand on own width neon,10000000,1,0.2031,0.2366,0.2956,-,-
+pipeline,by hand on own width sve,10000000,1,0.2092,0.2354,0.2959,-,-
+pipeline,by hand on own width native,10000000,1,0.1406,0.2237,0.3087,-,-
+max,plan step 6,1000,2048,0.9917,0.9931,1.0041,-,-
+max,plan step 7,1000,16384,0.2213,0.2216,0.2246,-,-
+max,C on slots neon,1000,32768,0.0615,0.0617,0.0639,-,-
+max,C on slots sve,1000,16384,0.2425,0.2429,0.2457,-,-
+max,C on slots native,1000,32768,0.0614,0.0616,0.0628,-,-
+max,by hand on slots neon,1000,32768,0.0615,0.0620,0.0638,-,-
+max,by hand on slots sve,1000,65536,0.0527,0.0531,0.0550,-,-
+max,by hand on slots native,1000,32768,0.0614,0.0623,0.0638,-,-
+max,C on own width neon,1000,65536,0.0476,0.0478,0.0484,-,-
+max,C on own width sve,1000,65536,0.0481,0.0482,0.0494,-,-
+max,C on own width native,1000,65536,0.0465,0.0467,0.0489,-,-
+max,by hand on own width neon,1000,65536,0.0336,0.0338,0.0345,-,-
+max,by hand on own width sve,1000,65536,0.0321,0.0325,0.0335,-,-
+max,by hand on own width native,1000,65536,0.0337,0.0341,0.0349,-,-
+max,plan step 6,4096,512,1.0191,1.0198,1.0241,-,-
+max,plan step 7,4096,4096,0.2182,0.2185,0.2201,-,-
+max,C on slots neon,4096,8192,0.0643,0.0645,0.0650,-,-
+max,C on slots sve,4096,2048,0.2533,0.2535,0.2564,-,-
+max,C on slots native,4096,8192,0.0642,0.0644,0.0655,-,-
+max,by hand on slots neon,4096,16384,0.0573,0.0582,0.0586,-,-
+max,by hand on slots sve,4096,16384,0.0490,0.0492,0.0498,-,-
+max,by hand on slots native,4096,16384,0.0587,0.0596,0.0605,-,-
+max,C on own width neon,4096,8192,0.0598,0.0599,0.0606,-,-
+max,C on own width sve,4096,8192,0.0599,0.0599,0.0602,-,-
+max,C on own width native,4096,8192,0.0598,0.0598,0.0610,-,-
+max,by hand on own width neon,4096,16384,0.0315,0.0316,0.0320,-,-
+max,by hand on own width sve,4096,16384,0.0315,0.0317,0.0324,-,-
+max,by hand on own width native,4096,16384,0.0316,0.0319,0.0327,-,-
+max,plan step 6,100000,32,1.0280,1.0289,1.0365,-,-
+max,plan step 7,100000,128,0.2195,0.2198,0.2229,-,-
+max,C on slots neon,100000,256,0.0813,0.0816,0.0822,-,-
+max,C on slots sve,100000,128,0.2566,0.2571,0.2594,-,-
+max,C on slots native,100000,256,0.0812,0.0814,0.0820,-,-
+max,by hand on slots neon,100000,512,0.0810,0.0826,0.0832,-,-
+max,by hand on slots sve,100000,512,0.0808,0.0814,0.0830,-,-
+max,by hand on slots native,100000,512,0.0813,0.0825,0.0836,-,-
+max,C on own width neon,100000,512,0.0641,0.0643,0.0651,-,-
+max,C on own width sve,100000,512,0.0641,0.0642,0.0664,-,-
+max,C on own width native,100000,512,0.0641,0.0642,0.0648,-,-
+max,by hand on own width neon,100000,512,0.0359,0.0399,0.0402,-,-
+max,by hand on own width sve,100000,512,0.0364,0.0403,0.0405,-,-
+max,by hand on own width native,100000,512,0.0399,0.0405,0.0409,-,-
+max,plan step 6,1000000,2,1.1492,1.1917,1.2400,-,-
+max,plan step 7,1000000,8,0.3389,0.4053,0.4360,-,-
+max,C on slots neon,1000000,16,0.1913,0.2244,0.2554,-,-
+max,C on slots sve,1000000,8,0.3464,0.3838,0.4503,-,-
+max,C on slots native,1000000,16,0.1665,0.1881,0.2285,-,-
+max,by hand on slots neon,1000000,16,0.1627,0.1851,0.2098,-,-
+max,by hand on slots sve,1000000,16,0.1604,0.1795,0.2021,-,-
+max,by hand on slots native,1000000,16,0.1589,0.1841,0.2056,-,-
+max,C on own width neon,1000000,32,0.0952,0.1121,0.1477,-,-
+max,C on own width sve,1000000,32,0.0650,0.0672,0.1156,-,-
+max,C on own width native,1000000,32,0.0643,0.0657,0.0725,-,-
+max,by hand on own width neon,1000000,64,0.0460,0.0522,0.0549,-,-
+max,by hand on own width sve,1000000,64,0.0461,0.0499,0.0527,-,-
+max,by hand on own width native,1000000,64,0.0460,0.0493,0.0502,-,-
+max,plan step 6,10000000,1,1.1598,1.2015,1.3362,-,-
+max,plan step 7,10000000,1,0.3713,0.4657,0.6127,-,-
+max,C on slots neon,10000000,1,0.3489,0.3999,0.5438,-,-
+max,C on slots sve,10000000,1,0.3619,0.4580,0.5803,-,-
+max,C on slots native,10000000,1,0.3372,0.3967,0.4910,-,-
+max,by hand on slots neon,10000000,1,0.3276,0.3981,0.5359,-,-
+max,by hand on slots sve,10000000,1,0.3201,0.3890,0.4516,-,-
+max,by hand on slots native,10000000,1,0.3170,0.3930,0.5010,-,-
+max,C on own width neon,10000000,2,0.1677,0.2026,0.2648,-,-
+max,C on own width sve,10000000,1,0.1583,0.2013,0.2601,-,-
+max,C on own width native,10000000,1,0.1624,0.1942,0.2515,-,-
+max,by hand on own width neon,10000000,1,0.1649,0.2008,0.2282,-,-
+max,by hand on own width sve,10000000,2,0.1555,0.1918,0.2439,-,-
+max,by hand on own width native,10000000,2,0.1539,0.1913,0.2300,-,-
+sum,plan step 6,1000,8192,0.4714,0.4720,0.4762,-,-
+sum,plan step 7,1000,32768,0.0763,0.0765,0.0787,-,-
+sum,C on slots neon,1000,16384,0.1244,0.1247,0.1287,-,-
+sum,C on slots sve,1000,32768,0.1188,0.1192,0.1206,-,-
+sum,C on slots native,1000,16384,0.1245,0.1248,0.1281,-,-
+sum,by hand on slots neon,1000,65536,0.0498,0.0500,0.0513,-,-
+sum,by hand on slots sve,1000,65536,0.0510,0.0516,0.0527,-,-
+sum,by hand on slots native,1000,65536,0.0506,0.0509,0.0522,-,-
+sum,C on own width neon,1000,65536,0.0580,0.0582,0.0604,-,-
+sum,C on own width sve,1000,32768,0.1093,0.1096,0.1104,-,-
+sum,C on own width native,1000,65536,0.0581,0.0582,0.0586,-,-
+sum,by hand on own width neon,1000,65536,0.0343,0.0344,0.0351,-,-
+sum,by hand on own width sve,1000,65536,0.0349,0.0350,0.0353,-,-
+sum,by hand on own width native,1000,65536,0.0343,0.0343,0.0351,-,-
+sum,plan step 6,4096,1024,0.5032,0.5037,0.5141,-,-
+sum,plan step 7,4096,8192,0.0730,0.0732,0.0747,-,-
+sum,C on slots neon,4096,4096,0.1274,0.1300,0.1333,-,-
+sum,C on slots sve,4096,4096,0.1261,0.1265,0.1282,-,-
+sum,C on slots native,4096,4096,0.1274,0.1282,0.1354,-,-
+sum,by hand on slots neon,4096,16384,0.0482,0.0489,0.0507,-,-
+sum,by hand on slots sve,4096,16384,0.0486,0.0490,0.0505,-,-
+sum,by hand on slots native,4096,16384,0.0489,0.0492,0.0503,-,-
+sum,C on own width neon,4096,8192,0.0631,0.0640,0.0653,-,-
+sum,C on own width sve,4096,4096,0.1240,0.1242,0.1255,-,-
+sum,C on own width native,4096,8192,0.0630,0.0631,0.0642,-,-
+sum,by hand on own width neon,4096,16384,0.0364,0.0364,0.0367,-,-
+sum,by hand on own width sve,4096,16384,0.0364,0.0365,0.0368,-,-
+sum,by hand on own width native,4096,16384,0.0364,0.0365,0.0371,-,-
+sum,plan step 6,100000,64,0.5131,0.5147,0.5215,-,-
+sum,plan step 7,100000,256,0.0876,0.0884,0.0934,-,-
+sum,C on slots neon,100000,256,0.1285,0.1295,0.1325,-,-
+sum,C on slots sve,100000,256,0.1284,0.1289,0.1317,-,-
+sum,C on slots native,100000,256,0.1284,0.1292,0.1313,-,-
+sum,by hand on slots neon,100000,256,0.0802,0.0805,0.0840,-,-
+sum,by hand on slots sve,100000,512,0.0802,0.0806,0.0836,-,-
+sum,by hand on slots native,100000,256,0.0802,0.0805,0.0833,-,-
+sum,C on own width neon,100000,512,0.0643,0.0645,0.0664,-,-
+sum,C on own width sve,100000,256,0.1283,0.1287,0.1326,-,-
+sum,C on own width native,100000,512,0.0642,0.0645,0.0660,-,-
+sum,by hand on own width neon,100000,512,0.0403,0.0405,0.0412,-,-
+sum,by hand on own width sve,100000,512,0.0403,0.0405,0.0414,-,-
+sum,by hand on own width native,100000,512,0.0403,0.0405,0.0413,-,-
+sum,plan step 6,1000000,4,0.6416,0.6975,0.8717,-,-
+sum,plan step 7,1000000,16,0.2036,0.2516,0.2927,-,-
+sum,C on slots neon,1000000,8,0.1733,0.2647,0.3182,-,-
+sum,C on slots sve,1000000,8,0.2103,0.2499,0.3026,-,-
+sum,C on slots native,1000000,8,0.2474,0.2711,0.3347,-,-
+sum,by hand on slots neon,1000000,16,0.1372,0.2058,0.2386,-,-
+sum,by hand on slots sve,1000000,16,0.1741,0.2006,0.2536,-,-
+sum,by hand on slots native,1000000,16,0.1431,0.1958,0.2070,-,-
+sum,C on own width neon,1000000,32,0.1088,0.1327,0.1609,-,-
+sum,C on own width sve,1000000,16,0.1296,0.1453,0.2290,-,-
+sum,C on own width native,1000000,32,0.0647,0.0702,0.0926,-,-
+sum,by hand on own width neon,1000000,64,0.0465,0.0523,0.0550,-,-
+sum,by hand on own width sve,1000000,64,0.0472,0.0504,0.0544,-,-
+sum,by hand on own width native,1000000,64,0.0471,0.0503,0.0522,-,-
+sum,plan step 6,10000000,1,0.6365,0.6870,0.7120,-,-
+sum,plan step 7,10000000,1,0.3075,0.4564,0.5337,-,-
+sum,C on slots neon,10000000,1,0.3682,0.4769,0.5722,-,-
+sum,C on slots sve,10000000,1,0.3574,0.4591,0.5463,-,-
+sum,C on slots native,10000000,1,0.4504,0.4776,0.5804,-,-
+sum,by hand on slots neon,10000000,1,0.3400,0.4376,0.5192,-,-
+sum,by hand on slots sve,10000000,1,0.2675,0.4315,0.4820,-,-
+sum,by hand on slots native,10000000,1,0.3882,0.4246,0.5925,-,-
+sum,C on own width neon,10000000,2,0.1628,0.2371,0.2834,-,-
+sum,C on own width sve,10000000,1,0.1813,0.2465,0.2894,-,-
+sum,C on own width native,10000000,1,0.1555,0.2335,0.2805,-,-
+sum,by hand on own width neon,10000000,1,0.1282,0.2229,0.2500,-,-
+sum,by hand on own width sve,10000000,1,0.1515,0.2244,0.2717,-,-
+sum,by hand on own width native,10000000,1,0.2036,0.2238,0.2687,-,-
+xor,plan step 6,1000,8192,0.4715,0.4721,0.4757,-,-
+xor,plan step 7,1000,32768,0.0642,0.0644,0.0651,-,-
+xor,C on slots neon,1000,32768,0.0613,0.0615,0.0630,-,-
+xor,C on slots sve,1000,32768,0.1191,0.1196,0.1212,-,-
+xor,C on slots native,1000,32768,0.0614,0.0616,0.0630,-,-
+xor,by hand on slots neon,1000,65536,0.0505,0.0511,0.0518,-,-
+xor,by hand on slots sve,1000,65536,0.0518,0.0520,0.0531,-,-
+xor,by hand on slots native,1000,65536,0.0510,0.0513,0.0533,-,-
+xor,C on own width neon,1000,65536,0.0481,0.0481,0.0485,-,-
+xor,C on own width sve,1000,65536,0.0481,0.0482,0.0491,-,-
+xor,C on own width native,1000,65536,0.0481,0.0482,0.0486,-,-
+xor,by hand on own width neon,1000,65536,0.0325,0.0326,0.0332,-,-
+xor,by hand on own width sve,1000,65536,0.0326,0.0328,0.0331,-,-
+xor,by hand on own width native,1000,65536,0.0326,0.0330,0.0333,-,-
+xor,plan step 6,4096,1024,0.5033,0.5043,0.5319,-,-
+xor,plan step 7,4096,8192,0.0637,0.0639,0.0651,-,-
+xor,C on slots neon,4096,8192,0.0646,0.0657,0.0679,-,-
+xor,C on slots sve,4096,4096,0.1262,0.1275,0.1306,-,-
+xor,C on slots native,4096,8192,0.0645,0.0653,0.0664,-,-
+xor,by hand on slots neon,4096,16384,0.0484,0.0492,0.0499,-,-
+xor,by hand on slots sve,4096,16384,0.0489,0.0494,0.0498,-,-
+xor,by hand on slots native,4096,16384,0.0489,0.0491,0.0498,-,-
+xor,C on own width neon,4096,8192,0.0598,0.0602,0.0607,-,-
+xor,C on own width sve,4096,8192,0.0597,0.0598,0.0612,-,-
+xor,C on own width native,4096,8192,0.0601,0.0602,0.0610,-,-
+xor,by hand on own width neon,4096,16384,0.0314,0.0317,0.0319,-,-
+xor,by hand on own width sve,4096,16384,0.0317,0.0321,0.0326,-,-
+xor,by hand on own width native,4096,16384,0.0319,0.0322,0.0323,-,-
+xor,plan step 6,100000,64,0.5134,0.5137,0.5164,-,-
+xor,plan step 7,100000,256,0.0813,0.0815,0.0827,-,-
+xor,C on slots neon,100000,256,0.0813,0.0816,0.0832,-,-
+xor,C on slots sve,100000,256,0.1284,0.1286,0.1311,-,-
+xor,C on slots native,100000,512,0.0815,0.0820,0.0829,-,-
+xor,by hand on slots neon,100000,256,0.0801,0.0806,0.0823,-,-
+xor,by hand on slots sve,100000,256,0.0727,0.0802,0.0829,-,-
+xor,by hand on slots native,100000,256,0.0716,0.0802,0.0807,-,-
+xor,C on own width neon,100000,512,0.0641,0.0641,0.0646,-,-
+xor,C on own width sve,100000,512,0.0641,0.0641,0.0666,-,-
+xor,C on own width native,100000,512,0.0641,0.0641,0.0644,-,-
+xor,by hand on own width neon,100000,512,0.0397,0.0398,0.0401,-,-
+xor,by hand on own width sve,100000,1024,0.0398,0.0400,0.0404,-,-
+xor,by hand on own width native,100000,512,0.0399,0.0403,0.0405,-,-
+xor,plan step 6,1000000,4,0.5391,0.6553,0.7344,-,-
+xor,plan step 7,1000000,16,0.1386,0.2141,0.3033,-,-
+xor,C on slots neon,1000000,16,0.1299,0.1789,0.2290,-,-
+xor,C on slots sve,1000000,16,0.1615,0.2129,0.2364,-,-
+xor,C on slots native,1000000,16,0.1304,0.1792,0.1995,-,-
+xor,by hand on slots neon,1000000,16,0.1278,0.1750,0.1935,-,-
+xor,by hand on slots sve,1000000,16,0.1262,0.1746,0.1865,-,-
+xor,by hand on slots native,1000000,16,0.1241,0.1763,0.1842,-,-
+xor,C on own width neon,1000000,32,0.0762,0.1071,0.1322,-,-
+xor,C on own width sve,1000000,32,0.0653,0.0693,0.1280,-,-
+xor,C on own width native,1000000,32,0.0645,0.0662,0.0831,-,-
+xor,by hand on own width neon,1000000,64,0.0461,0.0513,0.0539,-,-
+xor,by hand on own width sve,1000000,64,0.0458,0.0497,0.0534,-,-
+xor,by hand on own width native,1000000,64,0.0462,0.0491,0.0508,-,-
+xor,plan step 6,10000000,1,0.5673,0.6660,0.7129,-,-
+xor,plan step 7,10000000,1,0.2572,0.3997,0.5161,-,-
+xor,C on slots neon,10000000,1,0.2553,0.3884,0.5492,-,-
+xor,C on slots sve,10000000,1,0.2706,0.4121,0.5240,-,-
+xor,C on slots native,10000000,1,0.2581,0.4012,0.5057,-,-
+xor,by hand on slots neon,10000000,1,0.2606,0.3871,0.5051,-,-
+xor,by hand on slots sve,10000000,1,0.2531,0.3775,0.4972,-,-
+xor,by hand on slots native,10000000,1,0.2555,0.3885,0.4579,-,-
+xor,C on own width neon,10000000,2,0.1732,0.2044,0.2521,-,-
+xor,C on own width sve,10000000,1,0.1323,0.1999,0.2580,-,-
+xor,C on own width native,10000000,2,0.1362,0.1987,0.2566,-,-
+xor,by hand on own width neon,10000000,2,0.1485,0.1941,0.2417,-,-
+xor,by hand on own width sve,10000000,2,0.1695,0.1902,0.2250,-,-
+xor,by hand on own width native,10000000,1,0.1190,0.1866,0.2393,-,-
+map,plan step 6,1000,4096,0.4998,0.5010,0.5048,-,-
+map,plan step 7,1000,32768,0.0879,0.0881,0.0897,-,-
+map,C on slots neon,1000,32768,0.1057,0.1066,0.1076,-,-
+map,C on slots sve,1000,32768,0.1061,0.1067,0.1075,-,-
+map,C on slots native,1000,32768,0.1068,0.1072,0.1081,-,-
+map,by hand on slots neon,1000,32768,0.0725,0.0729,0.0739,-,-
+map,by hand on slots sve,1000,32768,0.0718,0.0722,0.0753,-,-
+map,by hand on slots native,1000,32768,0.0718,0.0720,0.0723,-,-
+map,C on own width neon,1000,65536,0.0377,0.0379,0.0380,-,-
+map,C on own width sve,1000,65536,0.0398,0.0400,0.0406,-,-
+map,C on own width native,1000,65536,0.0370,0.0371,0.0378,-,-
+map,by hand on own width neon,1000,65536,0.0357,0.0357,0.0365,-,-
+map,by hand on own width sve,1000,65536,0.0357,0.0357,0.0362,-,-
+map,by hand on own width native,1000,65536,0.0353,0.0354,0.0356,-,-
+map,plan step 6,4096,1024,0.4927,0.4935,0.5043,-,-
+map,plan step 7,4096,8192,0.0826,0.0830,0.0850,-,-
+map,C on slots neon,4096,8192,0.1017,0.1030,0.1038,-,-
+map,C on slots sve,4096,8192,0.1023,0.1034,0.1040,-,-
+map,C on slots native,4096,8192,0.1030,0.1034,0.1088,-,-
+map,by hand on slots neon,4096,8192,0.0738,0.0743,0.0759,-,-
+map,by hand on slots sve,4096,8192,0.0745,0.0751,0.0756,-,-
+map,by hand on slots native,4096,8192,0.0750,0.0756,0.0764,-,-
+map,C on own width neon,4096,16384,0.0361,0.0366,0.0370,-,-
+map,C on own width sve,4096,16384,0.0389,0.0392,0.0396,-,-
+map,C on own width native,4096,16384,0.0361,0.0363,0.0368,-,-
+map,by hand on own width neon,4096,16384,0.0363,0.0364,0.0366,-,-
+map,by hand on own width sve,4096,16384,0.0361,0.0363,0.0367,-,-
+map,by hand on own width native,4096,16384,0.0362,0.0363,0.0368,-,-
+map,plan step 6,100000,64,0.4963,0.4983,0.5056,-,-
+map,plan step 7,100000,256,0.0866,0.0918,0.0978,-,-
+map,C on slots neon,100000,256,0.1023,0.1058,0.1084,-,-
+map,C on slots sve,100000,256,0.1032,0.1073,0.1109,-,-
+map,C on slots native,100000,256,0.1023,0.1051,0.1083,-,-
+map,by hand on slots neon,100000,256,0.0828,0.0880,0.0941,-,-
+map,by hand on slots sve,100000,256,0.0758,0.0837,0.0919,-,-
+map,by hand on slots native,100000,256,0.0787,0.0856,0.0957,-,-
+map,C on own width neon,100000,512,0.0388,0.0433,0.0466,-,-
+map,C on own width sve,100000,512,0.0401,0.0466,0.0484,-,-
+map,C on own width native,100000,512,0.0384,0.0458,0.0464,-,-
+map,by hand on own width neon,100000,1024,0.0381,0.0465,0.0467,-,-
+map,by hand on own width sve,100000,1024,0.0382,0.0467,0.0469,-,-
+map,by hand on own width native,100000,1024,0.0381,0.0466,0.0467,-,-
+map,plan step 6,1000000,4,0.6272,0.7696,1.1254,-,-
+map,plan step 7,1000000,8,0.2943,0.3966,0.5207,-,-
+map,C on slots neon,1000000,16,0.2591,0.3616,0.5142,-,-
+map,C on slots sve,1000000,16,0.2404,0.3349,0.4638,-,-
+map,C on slots native,1000000,4,0.2369,0.3516,0.6083,-,-
+map,by hand on slots neon,1000000,4,0.2339,0.3456,0.6464,-,-
+map,by hand on slots sve,1000000,8,0.2149,0.3304,0.5225,-,-
+map,by hand on slots native,1000000,4,0.2251,0.3410,0.4748,-,-
+map,C on own width neon,1000000,32,0.1163,0.1424,0.1867,-,-
+map,C on own width sve,1000000,16,0.0836,0.1011,0.1814,-,-
+map,C on own width native,1000000,32,0.0778,0.0868,0.1637,-,-
+map,by hand on own width neon,1000000,32,0.0790,0.0871,0.1107,-,-
+map,by hand on own width sve,1000000,32,0.0774,0.0848,0.1202,-,-
+map,by hand on own width native,1000000,32,0.0811,0.0843,0.1029,-,-
+map,plan step 6,10000000,1,0.6056,0.6238,0.8533,-,-
+map,plan step 7,10000000,1,0.3349,0.3453,0.5418,-,-
+map,C on slots neon,10000000,1,0.3344,0.3466,0.5892,-,-
+map,C on slots sve,10000000,1,0.3370,0.3469,0.6357,-,-
+map,C on slots native,10000000,1,0.3375,0.3502,0.5623,-,-
+map,by hand on slots neon,10000000,1,0.3296,0.3508,0.5592,-,-
+map,by hand on slots sve,10000000,1,0.3292,0.3487,0.5360,-,-
+map,by hand on slots native,10000000,1,0.3312,0.3493,0.5152,-,-
+map,C on own width neon,10000000,1,0.1661,0.1723,0.2830,-,-
+map,C on own width sve,10000000,1,0.1660,0.1702,0.3154,-,-
+map,C on own width native,10000000,1,0.1635,0.1686,0.3242,-,-
+map,by hand on own width neon,10000000,1,0.1622,0.1694,0.3460,-,-
+map,by hand on own width sve,10000000,1,0.1607,0.1694,0.3219,-,-
+map,by hand on own width native,10000000,1,0.1609,0.1686,0.2724,-,-
+bytes,plan step 6,1000,8192,0.4716,0.4723,0.4813,-,-
+bytes,plan step 7,1000,32768,0.0763,0.0765,0.0779,-,-
+bytes,C on slots neon,1000,32768,0.0613,0.0615,0.0624,-,-
+bytes,C on slots sve,1000,16384,0.1273,0.1275,0.1309,-,-
+bytes,C on slots native,1000,32768,0.0614,0.0617,0.0635,-,-
+bytes,by hand on slots neon,1000,65536,0.0501,0.0503,0.0511,-,-
+bytes,by hand on slots sve,1000,65536,0.0508,0.0509,0.0514,-,-
+bytes,by hand on slots native,1000,65536,0.0501,0.0502,0.0514,-,-
+bytes,C on own width neon,1000,131072,0.0225,0.0227,0.0232,-,-
+bytes,C on own width sve,1000,65536,0.0476,0.0477,0.0484,-,-
+bytes,C on own width native,1000,131072,0.0224,0.0225,0.0231,-,-
+bytes,by hand on own width neon,1000,262144,0.0147,0.0149,0.0152,-,-
+bytes,by hand on own width sve,1000,262144,0.0143,0.0145,0.0147,-,-
+bytes,by hand on own width native,1000,262144,0.0147,0.0149,0.0151,-,-
+bytes,plan step 6,4096,1024,0.5034,0.5043,0.5102,-,-
+bytes,plan step 7,4096,8192,0.0729,0.0731,0.0745,-,-
+bytes,C on slots neon,4096,8192,0.0644,0.0645,0.0652,-,-
+bytes,C on slots sve,4096,4096,0.1345,0.1347,0.1364,-,-
+bytes,C on slots native,4096,8192,0.0643,0.0645,0.0659,-,-
+bytes,by hand on slots neon,4096,16384,0.0480,0.0480,0.0486,-,-
+bytes,by hand on slots sve,4096,16384,0.0480,0.0481,0.0489,-,-
+bytes,by hand on slots native,4096,16384,0.0480,0.0481,0.0490,-,-
+bytes,C on own width neon,4096,32768,0.0193,0.0193,0.0195,-,-
+bytes,C on own width sve,4096,8192,0.0596,0.0597,0.0607,-,-
+bytes,C on own width native,4096,32768,0.0192,0.0192,0.0196,-,-
+bytes,by hand on own width neon,4096,65536,0.0094,0.0094,0.0096,-,-
+bytes,by hand on own width sve,4096,65536,0.0092,0.0092,0.0093,-,-
+bytes,by hand on own width native,4096,65536,0.0092,0.0093,0.0094,-,-
+bytes,plan step 6,100000,64,0.5131,0.5139,0.5311,-,-
+bytes,plan step 7,100000,512,0.0760,0.0767,0.0772,-,-
+bytes,C on slots neon,100000,512,0.0714,0.0715,0.0721,-,-
+bytes,C on slots sve,100000,256,0.1365,0.1366,0.1382,-,-
+bytes,C on slots native,100000,512,0.0714,0.0716,0.0727,-,-
+bytes,by hand on slots neon,100000,512,0.0706,0.0708,0.0715,-,-
+bytes,by hand on slots sve,100000,512,0.0706,0.0707,0.0716,-,-
+bytes,by hand on slots native,100000,256,0.0707,0.0708,0.0718,-,-
+bytes,C on own width neon,100000,2048,0.0190,0.0191,0.0193,-,-
+bytes,C on own width sve,100000,512,0.0640,0.0641,0.0644,-,-
+bytes,C on own width native,100000,2048,0.0190,0.0190,0.0192,-,-
+bytes,by hand on own width neon,100000,4096,0.0093,0.0094,0.0096,-,-
+bytes,by hand on own width sve,100000,4096,0.0093,0.0094,0.0095,-,-
+bytes,by hand on own width native,100000,4096,0.0094,0.0094,0.0095,-,-
+bytes,plan step 6,1000000,4,0.5285,0.5345,0.5579,-,-
+bytes,plan step 7,1000000,32,0.1260,0.1367,0.1456,-,-
+bytes,C on slots neon,1000000,32,0.1175,0.1251,0.1332,-,-
+bytes,C on slots sve,1000000,16,0.1600,0.1665,0.1684,-,-
+bytes,C on slots native,1000000,32,0.1174,0.1256,0.1296,-,-
+bytes,by hand on slots neon,1000000,32,0.1162,0.1223,0.1265,-,-
+bytes,by hand on slots sve,1000000,32,0.1159,0.1222,0.1308,-,-
+bytes,by hand on slots native,1000000,32,0.1162,0.1229,0.1270,-,-
+bytes,C on own width neon,1000000,128,0.0194,0.0195,0.0199,-,-
+bytes,C on own width sve,1000000,32,0.0643,0.0644,0.0651,-,-
+bytes,C on own width native,1000000,128,0.0191,0.0192,0.0194,-,-
+bytes,by hand on own width neon,1000000,256,0.0096,0.0096,0.0098,-,-
+bytes,by hand on own width sve,1000000,256,0.0095,0.0096,0.0098,-,-
+bytes,by hand on own width native,1000000,256,0.0095,0.0096,0.0099,-,-
+bytes,plan step 6,10000000,1,0.5574,0.5674,0.9057,-,-
+bytes,plan step 7,10000000,1,0.2663,0.2722,0.7614,-,-
+bytes,C on slots neon,10000000,1,0.2564,0.2619,0.6621,-,-
+bytes,C on slots sve,10000000,1,0.2651,0.2690,0.6379,-,-
+bytes,C on slots native,10000000,1,0.2543,0.2593,0.5624,-,-
+bytes,by hand on slots neon,10000000,1,0.2482,0.2519,0.6999,-,-
+bytes,by hand on slots sve,10000000,1,0.2450,0.2497,0.6927,-,-
+bytes,by hand on slots native,10000000,1,0.2439,0.2482,0.6844,-,-
+bytes,C on own width neon,10000000,8,0.0291,0.0320,0.0800,-,-
+bytes,C on own width sve,10000000,4,0.0670,0.0681,0.1229,-,-
+bytes,C on own width native,10000000,8,0.0244,0.0261,0.0770,-,-
+bytes,by hand on own width neon,10000000,16,0.0196,0.0211,0.0519,-,-
+bytes,by hand on own width sve,10000000,16,0.0190,0.0204,0.0500,-,-
+bytes,by hand on own width native,10000000,16,0.0188,0.0197,0.0481,-,-
+squares,plan step 6,1000,8192,0.3910,0.3925,0.3972,-,-
+squares,plan step 7,1000,8192,0.3279,0.3282,0.3455,-,-
+squares,C on slots neon,1000,8192,0.2385,0.2523,0.2562,-,-
+squares,C on slots sve,1000,16384,0.1328,0.1332,0.1351,-,-
+squares,C on slots native,1000,16384,0.2381,0.2391,0.2417,-,-
+squares,C on own width neon,1000,32768,0.0675,0.0676,0.0699,-,-
+squares,C on own width sve,1000,16384,0.1274,0.1275,0.1278,-,-
+squares,C on own width native,1000,32768,0.0675,0.0676,0.0684,-,-
+squares,plan step 6,4096,2048,0.3866,0.3875,0.3914,-,-
+squares,plan step 7,4096,2048,0.3286,0.3290,0.3327,-,-
+squares,C on slots neon,4096,2048,0.2436,0.2449,0.2514,-,-
+squares,C on slots sve,4096,4096,0.1336,0.1338,0.1388,-,-
+squares,C on slots native,4096,4096,0.2338,0.2342,0.2381,-,-
+squares,C on own width neon,4096,8192,0.0706,0.0709,0.0719,-,-
+squares,C on own width sve,4096,4096,0.1345,0.1348,0.1395,-,-
+squares,C on own width native,4096,8192,0.0706,0.0707,0.0723,-,-
+squares,plan step 6,100000,64,0.3905,0.3914,0.4064,-,-
+squares,plan step 7,100000,64,0.3289,0.3300,0.3335,-,-
+squares,C on slots neon,100000,128,0.2378,0.2384,0.2509,-,-
+squares,C on slots sve,100000,256,0.1336,0.1339,0.1362,-,-
+squares,C on slots native,100000,128,0.2383,0.2389,0.2407,-,-
+squares,C on own width neon,100000,512,0.0708,0.0709,0.0724,-,-
+squares,C on own width sve,100000,256,0.1366,0.1367,0.1390,-,-
+squares,C on own width native,100000,512,0.0708,0.0709,0.0714,-,-
+squares,plan step 6,1000000,8,0.4308,0.4416,0.4514,-,-
+squares,plan step 7,1000000,8,0.3570,0.3716,0.3777,-,-
+squares,C on slots neon,1000000,8,0.2779,0.2951,0.3093,-,-
+squares,C on slots sve,1000000,16,0.1576,0.1763,0.1815,-,-
+squares,C on slots native,1000000,8,0.2765,0.2940,0.3056,-,-
+squares,C on own width neon,1000000,32,0.0818,0.0936,0.1002,-,-
+squares,C on own width sve,1000000,16,0.1366,0.1473,0.1674,-,-
+squares,C on own width native,1000000,32,0.0710,0.0758,0.0905,-,-
+squares,plan step 6,10000000,1,0.4718,0.4791,0.4909,-,-
+squares,plan step 7,10000000,1,0.3927,0.3958,0.4049,-,-
+squares,C on slots neon,10000000,1,0.3118,0.3158,0.3219,-,-
+squares,C on slots sve,10000000,1,0.2637,0.2686,0.2780,-,-
+squares,C on slots native,10000000,1,0.3117,0.3150,0.3239,-,-
+squares,C on own width neon,10000000,2,0.1302,0.1358,0.1422,-,-
+squares,C on own width sve,10000000,2,0.1636,0.1659,0.1681,-,-
+squares,C on own width native,10000000,2,0.1279,0.1317,0.1399,-,-
+tenths,plan step 6,1000,4096,0.5434,0.5443,0.5515,-,-
+tenths,plan step 7,1000,8192,0.3310,0.3313,0.3354,-,-
+tenths,C on slots neon,1000,8192,0.2610,0.2613,0.2629,-,-
+tenths,C on slots sve,1000,16384,0.1356,0.1360,0.1380,-,-
+tenths,C on slots native,1000,8192,0.2616,0.2622,0.2631,-,-
+tenths,C on own width neon,1000,32768,0.0840,0.0841,0.0845,-,-
+tenths,C on own width sve,1000,32768,0.1199,0.1202,0.1210,-,-
+tenths,C on own width native,1000,32768,0.0848,0.0850,0.0874,-,-
+tenths,plan step 6,4096,1024,0.5377,0.5381,0.5446,-,-
+tenths,plan step 7,4096,2048,0.3295,0.3298,0.3305,-,-
+tenths,C on slots neon,4096,2048,0.2578,0.2580,0.2606,-,-
+tenths,C on slots sve,4096,4096,0.1335,0.1338,0.1350,-,-
+tenths,C on slots native,4096,2048,0.2581,0.2583,0.2602,-,-
+tenths,C on own width neon,4096,8192,0.0835,0.0837,0.0847,-,-
+tenths,C on own width sve,4096,4096,0.1244,0.1245,0.1267,-,-
+tenths,C on own width native,4096,8192,0.0842,0.0844,0.0879,-,-
+tenths,plan step 6,100000,64,0.5359,0.5365,0.5445,-,-
+tenths,plan step 7,100000,64,0.3293,0.3296,0.3380,-,-
+tenths,C on slots neon,100000,128,0.2577,0.2589,0.2614,-,-
+tenths,C on slots sve,100000,256,0.1334,0.1336,0.1345,-,-
+tenths,C on slots native,100000,128,0.2583,0.2593,0.2617,-,-
+tenths,C on own width neon,100000,256,0.0833,0.0835,0.0840,-,-
+tenths,C on own width sve,100000,256,0.1261,0.1263,0.1275,-,-
+tenths,C on own width native,100000,256,0.0840,0.0841,0.0853,-,-
+tenths,plan step 6,1000000,4,0.5894,0.5964,0.6064,-,-
+tenths,plan step 7,1000000,8,0.3540,0.3695,0.3745,-,-
+tenths,C on slots neon,1000000,8,0.2922,0.3057,0.3101,-,-
+tenths,C on slots sve,1000000,16,0.1771,0.1797,0.1830,-,-
+tenths,C on slots native,1000000,8,0.2984,0.3073,0.3186,-,-
+tenths,C on own width neon,1000000,32,0.0924,0.1049,0.1187,-,-
+tenths,C on own width sve,1000000,16,0.1263,0.1332,0.1559,-,-
+tenths,C on own width native,1000000,32,0.0839,0.0858,0.1086,-,-
+tenths,plan step 6,10000000,1,0.6227,0.6300,0.6398,-,-
+tenths,plan step 7,10000000,1,0.3869,0.3919,0.3974,-,-
+tenths,C on slots neon,10000000,1,0.3243,0.3294,0.3338,-,-
+tenths,C on slots sve,10000000,1,0.2641,0.2680,0.2735,-,-
+tenths,C on slots native,10000000,1,0.3216,0.3262,0.3314,-,-
+tenths,C on own width neon,10000000,2,0.1312,0.1352,0.1393,-,-
+tenths,C on own width sve,10000000,2,0.1506,0.1522,0.1548,-,-
+tenths,C on own width native,10000000,2,0.1297,0.1321,0.1472,-,-
+thirds,plan step 6,1000,4096,0.7769,0.7777,0.7856,-,-
+thirds,plan step 7,1000,8192,0.3552,0.3557,0.3589,-,-
+thirds,C on slots neon,1000,16384,0.2142,0.2144,0.2167,-,-
+thirds,C on slots sve,1000,16384,0.1654,0.1656,0.1695,-,-
+thirds,C on slots native,1000,16384,0.2135,0.2139,0.2163,-,-
+thirds,C on own width neon,1000,32768,0.0706,0.0707,0.0714,-,-
+thirds,C on own width sve,1000,16384,0.1460,0.1463,0.1474,-,-
+thirds,C on own width native,1000,32768,0.0706,0.0707,0.0716,-,-
+thirds,plan step 6,4096,1024,0.7715,0.7721,0.7751,-,-
+thirds,plan step 7,4096,2048,0.3502,0.3506,0.3538,-,-
+thirds,C on slots neon,4096,4096,0.2130,0.2133,0.2147,-,-
+thirds,C on slots sve,4096,4096,0.1620,0.1623,0.1638,-,-
+thirds,C on slots native,4096,4096,0.2106,0.2130,0.2149,-,-
+thirds,C on own width neon,4096,8192,0.0699,0.0700,0.0706,-,-
+thirds,C on own width sve,4096,4096,0.1421,0.1424,0.1426,-,-
+thirds,C on own width native,4096,8192,0.0699,0.0700,0.0704,-,-
+thirds,plan step 6,100000,32,0.7703,0.7715,0.7760,-,-
+thirds,plan step 7,100000,64,0.3521,0.3524,0.3703,-,-
+thirds,C on slots neon,100000,128,0.2132,0.2135,0.2140,-,-
+thirds,C on slots sve,100000,128,0.1620,0.1622,0.1635,-,-
+thirds,C on slots native,100000,128,0.2112,0.2117,0.2144,-,-
+thirds,C on own width neon,100000,512,0.0697,0.0699,0.0707,-,-
+thirds,C on own width sve,100000,256,0.1412,0.1413,0.1428,-,-
+thirds,C on own width native,100000,512,0.0697,0.0698,0.0709,-,-
+thirds,plan step 6,1000000,4,0.8280,0.8373,0.8539,-,-
+thirds,plan step 7,1000000,8,0.3789,0.3861,0.3913,-,-
+thirds,C on slots neon,1000000,16,0.2463,0.2535,0.2583,-,-
+thirds,C on slots sve,1000000,16,0.2024,0.2050,0.2154,-,-
+thirds,C on slots native,1000000,16,0.2499,0.2544,0.2647,-,-
+thirds,C on own width neon,1000000,32,0.0801,0.0974,0.1046,-,-
+thirds,C on own width sve,1000000,16,0.1416,0.1555,0.1795,-,-
+thirds,C on own width native,1000000,32,0.0697,0.0758,0.0901,-,-
+thirds,plan step 6,10000000,1,0.8649,0.8722,0.8816,-,-
+thirds,plan step 7,10000000,1,0.4096,0.4166,0.4197,-,-
+thirds,C on slots neon,10000000,1,0.2853,0.2884,0.2933,-,-
+thirds,C on slots sve,10000000,1,0.2738,0.2773,0.3173,-,-
+thirds,C on slots native,10000000,1,0.2843,0.2873,0.3835,-,-
+thirds,C on own width neon,10000000,2,0.1317,0.1363,0.1856,-,-
+thirds,C on own width sve,10000000,2,0.1734,0.1766,0.1807,-,-
+thirds,C on own width native,10000000,2,0.1293,0.1325,0.1358,-,-
+odd,plan step 6,1000,4096,0.8326,0.8332,0.8356,-,-
+odd,plan step 7,1000,4096,0.5587,0.5593,0.5631,-,-
+odd,plan step 7 without SVE,1000,4096,0.5658,0.5664,0.5775,-,-
+odd,C on slots neon,1000,8192,0.4352,0.4730,0.5165,-,-
+odd,C on slots sve,1000,8192,0.4251,0.4869,0.5184,-,-
+odd,C on slots native,1000,8192,0.4389,0.4802,0.5152,-,-
+odd,C on own width neon,1000,8192,0.4412,0.4828,0.5371,-,-
+odd,C on own width sve,1000,8192,0.4397,0.4648,0.5018,-,-
+odd,C on own width native,1000,8192,0.4278,0.4793,0.5116,-,-
+odd,plan step 6,4096,1024,0.8252,0.8265,0.8285,-,-
+odd,plan step 7,4096,1024,0.5461,0.5469,0.5524,-,-
+odd,plan step 7 without SVE,4096,1024,0.5683,0.5691,0.5763,-,-
+odd,C on slots neon,4096,1024,0.4872,0.4957,0.5182,-,-
+odd,C on slots sve,4096,1024,0.4940,0.5094,0.5341,-,-
+odd,C on slots native,4096,1024,0.4943,0.5068,0.5396,-,-
+odd,C on own width neon,4096,1024,0.4937,0.5068,0.5279,-,-
+odd,C on own width sve,4096,1024,0.4912,0.4964,0.5016,-,-
+odd,C on own width native,4096,1024,0.4793,0.4819,0.5114,-,-
+odd,plan step 6,100000,32,0.8261,0.8282,0.8393,-,-
+odd,plan step 7,100000,64,0.5470,0.5481,0.5530,-,-
+odd,plan step 7 without SVE,100000,64,0.5683,0.5781,0.5896,-,-
+odd,C on slots neon,100000,16,1.7110,1.7318,1.7593,-,-
+odd,C on slots sve,100000,16,1.7227,1.7453,1.7650,-,-
+odd,C on slots native,100000,16,1.6954,1.7204,1.7529,-,-
+odd,C on own width neon,100000,16,1.7024,1.7316,1.7860,-,-
+odd,C on own width sve,100000,16,1.7107,1.7261,1.7613,-,-
+odd,C on own width native,100000,16,1.6973,1.7206,1.7518,-,-
+odd,plan step 6,1000000,4,0.9130,0.9248,0.9463,-,-
+odd,plan step 7,1000000,4,0.6124,0.6231,0.6476,-,-
+odd,plan step 7 without SVE,1000000,4,0.6269,0.6327,0.6403,-,-
+odd,C on slots neon,1000000,2,1.7775,1.7965,1.8143,-,-
+odd,C on slots sve,1000000,2,1.7701,1.7842,1.8101,-,-
+odd,C on slots native,1000000,2,1.8098,1.8201,1.8343,-,-
+odd,C on own width neon,1000000,2,1.7698,1.7872,1.8064,-,-
+odd,C on own width sve,1000000,2,1.8024,1.8113,1.8341,-,-
+odd,C on own width native,1000000,2,1.7548,1.7678,1.8148,-,-
+odd,plan step 6,10000000,1,0.9398,0.9478,0.9604,-,-
+odd,plan step 7,10000000,1,0.6655,0.6727,0.6810,-,-
+odd,plan step 7 without SVE,10000000,1,0.6615,0.6729,0.6846,-,-
+odd,C on slots neon,10000000,1,1.8070,1.8121,1.8266,-,-
+odd,C on slots sve,10000000,1,1.7979,1.8083,1.8155,-,-
+odd,C on slots native,10000000,1,1.8379,1.8451,1.8537,-,-
+odd,C on own width neon,10000000,1,1.7636,1.7791,1.8001,-,-
+odd,C on own width sve,10000000,1,1.8172,1.8222,1.8312,-,-
+odd,C on own width native,10000000,1,1.7671,1.7743,1.7841,-,-
