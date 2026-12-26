@@ -2,7 +2,7 @@
 
 Measurements of lean-native commits that are **not** on its `main`. They never count as accepted; production results are in the folder above.
 
-Except for the `main-d918b01`, `int-15`, `int-16` and `mc-arm-1` files, all files here and above were measured with an older `accept.py` (before `c37da12` on 2026-12-25). They do not record the lean-native binary or its switches, so the judge now also calls them not usable; the verdicts of the cases are unchanged. Cells that were tried but never finished, mostly on 8 cores of a lean.ci VM, are missing from many of the `x86-*` files, together with their discarded runs: a later step of the same run dropped them. They count as not measured, as before.
+Except for the `main-d918b01`, `int-15`, `int-16`, `mc-arm-1` and `mc-arm-2` files, all files here and above were measured with an older `accept.py` (before `c37da12` on 2026-12-25). They do not record the lean-native binary or its switches, so the judge now also calls them not usable; the verdicts of the cases are unchanged. Cells that were tried but never finished, mostly on 8 cores of a lean.ci VM, are missing from many of the `x86-*` files, together with their discarded runs: a later step of the same run dropped them. They count as not measured, as before.
 
 ## `spark-e2-r3-dcd49f2.json`
 
@@ -334,6 +334,19 @@ Branch `exp/mc-arm-1`, commit `c8f75ec` (lean-native#386), on the DGX Spark. It 
 - **Result for `pipeline`:** as slow as with `int-16`. Two cases fail and the large one on one core is undecided (85.4%, 83.9 to 112): two slow runs of expert C make the range wide, lean-native was not faster.
 - **Not fully proved:** no single theorem covers the wrapper, the choice between the two versions and the bytes. The pull request lists this and other missing steps.
 - **Not ready to merge:** `lean-native lint` fails.
+
+## `spark-mc-arm-2-2d59336.json`, `spark-mc-arm-2-2d59336-old-expert.json`
+
+Branch `exp/mc-arm-2`, commit `2d59336` (lean-native#393), on the DGX Spark, `compaction` only, 31 rounds, `--all`. It is `mc-arm-1` with a shorter loop: 16 instructions for 4 numbers instead of 32.
+
+- **The expert C changed because of this prototype.** Against the expert C of all earlier files the prototype reached 151% (small) and 111.8% (large) on one core. That expert C read the input twice and did not use the SVE instruction `COMPACT`. The new one reads it once and uses `COMPACT`; on one core it is 2.6 and 2.2 times faster. Both files time the same lean-native binary.
+- **Result with the new expert C:** no case passes. One core reaches 58.2% (small, 11.3 µs against 19.4 µs) and 50.2% (large, 2.68 ms against 5.32 ms). 10 cores reach 22.1%, because these bytes use one thread. The GPU case ran on the CPU.
+- **Result with the old expert C** (`-old-expert.json`): the two one-core cases pass, the other two fail. Do not count these passes.
+- **Older files:** their `compaction` percentages on ARM are against the old expert C, so they are too high for one core. With 10 cores the two versions take the same time.
+- **A difference that remains:** the result here is an ordinary `Array UInt32`, with 8 bytes per number; the expert C writes 4.
+- **Checks outside the files:** all 13 programs agree with naive C; all 218 instruction forms agree with the hardware on a Cortex-X925 and a Cortex-A725; the build reported the proved bytes and refused a program with one changed bit. They are reported in [a comment on #7](https://github.com/Th0rgal/native-benchmarks/pull/7#issuecomment-8084826951).
+- **Switches:** as for `int-16`, recorded in the files.
+- **Not ready to merge:** `lean-native lint` fails, and the missing proof steps of `mc-arm-1` are still missing.
 
 ## Not measured
 
