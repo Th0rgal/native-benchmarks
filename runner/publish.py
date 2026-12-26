@@ -84,8 +84,8 @@ def absent(p, cell, impl, x86):
     naive = PROGRAMS[p][2]
     if impl == "rattle" and not x86: return "Rattle only makes x86-64 programs"
     if impl == "cuda": return "this machine has no GPU" if x86 else "no CUDA version of this program" if p not in CUDA else "runs on the GPU only"
-    if impl == "python": return "Python would take too long at this size"
     if cell == "large-gpu": return "does not use the GPU"
+    if impl == "python": return "Python would take too long at this size"
     if not cell.endswith("-1core"): return "uses one core only"
     return "the simple algorithm would take too long at this size" if not naive else None
 def published(key, file, r, now):
