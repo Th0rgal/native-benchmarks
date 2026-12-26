@@ -49,7 +49,7 @@ class Publish(unittest.TestCase):
     def test_write_then_check(self):
         self.cli("write"); self.cli("check"); d = json.loads((self.d / "results/dataset.json").read_text()); c = d["machines"]["x86"]["programs"]["matmul"]
         t = c["small-1core"]["times"]; self.assertEqual(t["c_naive"]["ns"], [100.0] * 3); self.assertEqual(t["rust"]["vs_naive"], [2.0] * 3); self.assertEqual(t["c_expert"]["vs_expert"], [1.0] * 3)
-        self.assertIn("too long", c["large-1core"]["missing"]["c_naive"]); self.assertEqual([d["machines"][k]["lanes"]["lean_native_hybrid"]["commit"][:7] for k in ("x86", "arm")], ["3ec051d", "2d59336"])
+        self.assertIn("too long", c["large-1core"]["missing"]["c_naive"]); self.assertEqual([d["machines"][k]["lanes"]["lean_native_hybrid"]["commit"] for k in ("x86", "arm")], [next(l["commit"] for l in lanes_on(a) if l["id"] == "lean_native_hybrid") for a in ("x86_64", "aarch64")])
         self.assertIn("ran on the CPU", d["machines"]["arm"]["programs"]["matmul"]["large-gpu"]["missing"]["lean_native"])
         (self.d / "results/dataset.json").write_text("{}")
         with self.assertRaises(SystemExit) as e: self.cli("check")
@@ -64,7 +64,7 @@ class Publish(unittest.TestCase):
         self.good = copy.deepcopy(self.r["x86"])
         for why, f in (("10 rounds", lambda r: r.update(rounds=10)), ("suite was changed", lambda r: r.update(suite=self.head + "-dirty")), ("not part of this history", lambda r: r.update(suite="0" * 40)),
                        ("incomplete: divisor_sum/small-1core", lambda r: r["cells"][0].update(complete=False)), ("was not measured", lambda r: (r["cells"].pop(0), r["planned"].pop(0))), ("does not have 11 rounds", lambda r: r["cells"][0]["results"]["rust"]["samples_ns"].pop()),
-                       ("impossible times", lambda r: r["cells"][0]["results"]["rust"]["samples_ns"].__setitem__(0, 0)), ("and 8954f5bd48bd is a prototype build", lambda r: r["lanes"]["lean_native"].update(switches={"LEAN_NATIVE_E2": "1"})),
+                       ("impossible times", lambda r: r["cells"][0]["results"]["rust"]["samples_ns"].__setitem__(0, 0)), (f"and {LANES[0]['commit'][:12]} is a prototype build", lambda r: r["lanes"]["lean_native"].update(switches={"LEAN_NATIVE_E2": "1"})),
                        ("lean_native_kernels is called production", lambda r: r["lanes"]["lean_native_kernels"].update(kind="production")), ("TARGET_CPU", lambda r: r.update(target_cpu="native")), ("did not compile", lambda r: r.update(failed={"a/b": "x"})), ("loose limit", lambda r: r["probe"].update(limit=9)),
                        ("lean_native is called specialised", lambda r: (r["lanes"]["lean_native"].update(r["lanes"]["lean_native_kernels"]), r["versions"].update({"lean-native": r["lanes"]["lean_native"]["commit"]}))),
                        ("built with switches", lambda r: r["lean_native"].update(switches={"LEAN_NATIVE_E2": "1"})), ("two different compilers", lambda r: r["lean_native"].update(sha256=h("x"))), ("without -DNDEBUG", lambda r: r["commands"].update({"matmul/lean_stock": ["cc"]})),
