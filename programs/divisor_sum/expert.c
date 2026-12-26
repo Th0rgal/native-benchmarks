@@ -19,6 +19,7 @@ static inline u64 mul(u64 a, u64 b, u64 n, u64 ni) { // a * b / 2^64 mod n, for 
     u128 t = (u128)a * b; u64 h = (u64)(t >> 64), q = (u64)(((u128)((u64)t * ni) * n) >> 64);
     return h - q + (h < q ? n : 0);
 }
+static inline u64 next(u64 y, u64 c, u64 n, u64 ni) { y = mul(y, y, n, ni); return y >= n - c ? y - (n - c) : y + c; } // y^2 + c mod n
 static inline u64 inverse(u64 n) { return I4(n); }
 static u64 gcd(u64 a, u64 b) { // b odd
     if (!a) return b;
@@ -45,14 +46,14 @@ static u64 split(u64 n, u64 ni) { // a proper factor of a composite odd n
     for (u64 c = 1;; c++) {
         u64 y = 2, x = y, z = y, q = -n % n, g = 1;
         for (u64 len = 1; g == 1; len *= 2) {
-            x = y; for (u64 i = 0; i < len; i++) { y = mul(y, y, n, ni) + c; y -= y >= n ? n : 0; }
+            x = y; for (u64 i = 0; i < len; i++) { y = next(y, c, n, ni); }
             for (u64 k = 0; k < len && g == 1; k += 64) {
                 z = y;
-                for (u64 i = 0; i < 64 && i < len - k; i++) { y = mul(y, y, n, ni) + c; y -= y >= n ? n : 0; q = mul(q, x > y ? x - y : y - x, n, ni); }
+                for (u64 i = 0; i < 64 && i < len - k; i++) { y = next(y, c, n, ni); q = mul(q, x > y ? x - y : y - x, n, ni); }
                 g = gcd(q, n);
             }
         }
-        if (g == n) do { z = mul(z, z, n, ni) + c; z -= z >= n ? n : 0; g = gcd(x > z ? x - z : z - x, n); } while (g == 1);
+        if (g == n) do { z = next(z, c, n, ni); g = gcd(x > z ? x - z : z - x, n); } while (g == 1);
         if (g != n) return g;
     }
 }

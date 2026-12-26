@@ -68,5 +68,6 @@ static void run(void) {
     W = N / 64; if (!W) return;
     NTASK = NT == 1 ? 1 : umin(N / 64, 2 * (u64)NT);
     EDGE = (u64 *)xmalloc(NTASK * 2 * GENS * (W + 16) * 8);
+    memset(EDGE, 0, NTASK * 2 * GENS * (W + 16) * 8); // whole vectors also read the spare words
     par_for(NTASK, edges); par_for(NTASK, strip); free(EDGE);
 }
