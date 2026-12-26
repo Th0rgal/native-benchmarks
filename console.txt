@@ -1,0 +1,30 @@
+Sat Dec 26 10:42:30 PM UTC 2026
+Lean (version 4.37.1, aarch64-unknown-linux-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+✔ [150/152] Built ArmLower.FormsProof (2.3s)
+Build completed successfully (152 jobs).
+LAKE 0
+2263
+Sat Dec 26 10:43:21 PM UTC 2026
+arm64: ok. 
+188 forms, 41 of them in cases.py, 2528 new snippets, 0 missing
+core 9: MIDR 0x410fd851, part 0xd85 Cortex-X925, implementer 0x41
+74 snippets 0 cases
+126620 cases of 2528 snippets
+188 forms, 188 agree; 126620 cases, 126620 equal
+planted fault found
+passed
+X925 exit 0
+Sat Dec 26 10:48:26 PM UTC 2026
+arm64: ok. 
+188 forms, 41 of them in cases.py, 2528 new snippets, 0 missing
+core 4: MIDR 0x410fd871, part 0xd87 Cortex-A725, implementer 0x41
+74 snippets 0 cases
+126620 cases of 2528 snippets
+188 forms, 188 agree; 126620 cases, 126620 equal
+planted fault found
+passed
+A725 exit 0
+Sat Dec 26 10:53:29 PM UTC 2026
+A  test/evidence.sh
+?? evidence/
+DONE
