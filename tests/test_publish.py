@@ -5,7 +5,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "runner")); sys.dont_write_bytecode = True
 import accept, host, publish
-from suite import LANES, PROGRAMS, contents, lanes
+from suite import LANES, PROGRAMS, contents, lanes, lanes_on
 def run(key, suite, date="2026-12-26T00:00:00Z"):
     """A complete run in which every version is twice as slow as the one before it."""
     x86 = key == "x86"; ids = lanes("x86_64" if x86 else "aarch64"); cells = []; bins = {}
@@ -16,7 +16,7 @@ def run(key, suite, date="2026-12-26T00:00:00Z"):
         for i in impls: bins[f"{p}/{i}"] = f"{p}{i}"
     main = LANES[0]["commit"]
     return {"schema": "native-benchmarks.v2", "date": date, "rounds": 11, "host": {"machine": publish.MACHINES[key][0], "cpu": "cpu"}, "planned": [f"{c['program']}/{c['cell']}" for c in cells], "suite": suite, "target_cpu": "default", "failed": {},
-            "probe": {"limit": 1.1, "best_ns": {"1": 1}}, "versions": {"lean-native": main, "clang": "1"}, "lanes": {l["id"]: {"commit": l["commit"], "kind": l["kind"], "switches": l["switches"], "sha256": "0"} for l in LANES if l["id"] in ids},
+            "probe": {"limit": 1.1, "best_ns": {"1": 1}}, "versions": {"lean-native": main, "clang": "1"}, "lanes": {l["id"]: {"commit": l["commit"], "kind": l["kind"], "switches": l["switches"], "sha256": "0"} for l in lanes_on("x86_64" if x86 else "aarch64") if l["id"] in ids},
             "binaries": bins, "commands": {k: [f"cc {k}"] for k in bins}, "cells": cells}
 class Publish(unittest.TestCase):
     @classmethod
@@ -41,7 +41,7 @@ class Publish(unittest.TestCase):
     def test_write_then_check(self):
         self.cli("write"); self.cli("check"); d = json.loads((self.d / "results/dataset.json").read_text()); c = d["machines"]["x86"]["programs"]["matmul"]
         t = c["small-1core"]["times"]; self.assertEqual(t["c_naive"]["ns"], [100.0] * 3); self.assertEqual(t["rust"]["vs_naive"], [2.0] * 3); self.assertEqual(t["c_expert"]["vs_expert"], [1.0] * 3)
-        self.assertIn("too long", c["large-1core"]["missing"]["c_naive"]); self.assertIn("cannot" if False else "no x86-64 version", c["small-1core"]["missing"]["lean_native_hybrid"])
+        self.assertIn("too long", c["large-1core"]["missing"]["c_naive"]); self.assertEqual([d["machines"][k]["lanes"]["lean_native_hybrid"]["commit"][:7] for k in ("x86", "arm")], ["3ec051d", "2d59336"])
         self.assertIn("ran on the CPU", d["machines"]["arm"]["programs"]["matmul"]["large-gpu"]["missing"]["lean_native"])
         (self.d / "results/dataset.json").write_text("{}")
         with self.assertRaises(SystemExit) as e: self.cli("check")

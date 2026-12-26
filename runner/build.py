@@ -73,7 +73,7 @@ def all_commands(p, t):
     yield "rust", [[t["rustc"], "-C", "opt-level=3", "-C", f"target-cpu={CPU}", "-C", "codegen-units=1", "-o", B / f"{p}.rust", d / "naive.rs"]]
     yield "zig", [[t["zig"], "build-exe", "-O", "ReleaseFast", f"-mcpu={CPU.replace(chr(45), chr(95))}", "-lc", "--dep", "harness", f"-Mroot={d}/naive.zig", f"-Mharness={ROOT}/common/harness.zig", f"-femit-bin={B}/{p}.zig"]]
     src = lean_source(p)
-    yield "lean_stock", [[t["lean"], "-c", f"{src}.c", src], [t["leanc"], "-O3", f"-march={CPU}" if X86 else f"-mcpu={CPU}", "-o", B / f"{p}.lean_stock", f"{src}.c"]]
+    yield "lean_stock", [[t["lean"], "-c", f"{src}.c", src], [t["leanc"], "-O3", "-DNDEBUG", f"-march={CPU}" if X86 else f"-mcpu={CPU}", "-o", B / f"{p}.lean_stock", f"{src}.c"]]
     yield "lean_native", [[t["lean_native"], "build-exe", src, "-o", B / f"{p}.lean_native", "--backend=hybrid", "--lto=thin", "--enable-dataflow", "--backend-receipt", B / f"{p}.receipt.json"]]
     for i in MORE: yield i, [[compiler(i), "build-exe", src, "-o", B / f"{p}.{i}", "--backend=hybrid", "--lto=thin", "--enable-dataflow", "--backend-receipt", B / f"{p}.{i}.receipt.json"]]
     if USE_RATTLE:

@@ -16,7 +16,7 @@ Needs the whole history of this repository, and a lean-native clone at LEAN_NATI
 import argparse, contextlib, datetime, io, json, math, os, re, subprocess, sys
 from pathlib import Path
 import accept, bench, host, report
-from suite import CUDA, LANES, PROGRAMS, contents, lanes
+from suite import CUDA, LANES, PROGRAMS, contents, lanes_on
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = "native-benchmarks.dataset.v4"
 MACHINES = {"x86": (host.LEAN_CI, "x86_64"), "arm": (host.SPARK, "aarch64")}
@@ -102,7 +102,7 @@ def published(key, file, r, now):
                 for name, ref in (("vs_naive", "c_naive"), ("vs_expert", exp)):
                     if ref in res and not (ref == exp and exp in outdated.get(p, [])): t[name] = interval([a / b for a, b in zip(s, res[ref]["samples_ns"], strict=True)], 5)
             elif j in c.get("unmeasured", {}): missing[i] = c["unmeasured"][j]
-            elif i.startswith("lean_native"): missing[i] = next((l.get("missing", {}).get(MACHINES[key][1]) for l in LANES if l["id"] == i), None) or "not in this run"
+            elif i.startswith("lean_native"): missing[i] = next((l.get("missing", {}).get(MACHINES[key][1]) for l in lanes_on(MACHINES[key][1]) if l["id"] == i), None) or "not in this run"
             elif why := absent(p, cell, i, x86): missing[i] = why
             else: missing[i] = "not in this run"
         programs.setdefault(p, {})[cell] = {"n": c["n"], "threads": c["threads"], "aa_noise": c["aa_noise"], "discarded_runs": len(c["dropped"]), **({"noisy": True} if c["aa_noise"] > NOISY else {}), "expert": exp, "times": times, "missing": missing}
@@ -112,7 +112,7 @@ def published(key, file, r, now):
             if i < j and (s := [p for p in PROGRAMS if r["binaries"].get(f"{p}/{i}") == r["binaries"].get(f"{p}/{j}") is not None]): same.setdefault(j, {})[i] = s
     flags = {i: re.sub(r"\bmax_subarray\b", "<program>", " && ".join(c)) for k, c in r["commands"].items() for q, i in [k.split("/")] if q == "max_subarray"} | {i: re.sub(r"\bmatmul\b", "<program>", " && ".join(c)) for k, c in r["commands"].items() for q, i in [k.split("/")] if (q, i) == ("matmul", "cuda")}
     return {"file": file, "date": r["date"], "rounds": r["rounds"], "suite": r["suite"], "host": r["host"], "versions": r["versions"], "commands": flags,
-            "lanes": {i: {**{k: v for k, v in next((l for l in LANES if l["id"] == i), {}).items() if k in ("label", "branch", "note")}, **l, **({"same_program_as": same[i]} if i in same else {})} for i, l in have.items()},
+            "lanes": {i: {**{k: v for k, v in next((l for l in lanes_on(MACHINES[key][1]) if l["id"] == i), {}).items() if k in ("label", "branch", "note")}, **l, **({"same_program_as": same[i]} if i in same else {})} for i, l in have.items()},
             "outdated": outdated, "programs": {p: programs[p] for p in PROGRAMS}}
 def past(files_):
     """One entry per run with a production compiler, oldest first. Times of one entry come from one run."""
@@ -147,7 +147,7 @@ def make():
         for b in {b for x in where[k].values() for b in x.values()}: blobs[b] = git("cat-file", "blob", b).stdout.strip()
     data = {"schema": SCHEMA, "repository": "https://github.com/Th0rgal/native-benchmarks",
             "statistics": "ns is the median time of one run in nanoseconds; vs_naive and vs_expert are the median over rounds of the time divided by that of naive C and of the expert version in the same round, so below 1 is faster. Each is [median, low, high] with a sign-test interval of at least 95%.",
-            "configurations": [{k: l[k] for k in ("id", "label", "kind", "note")} for l in LANES], "machines": machines,
+            "configurations": [{k: l[k] for k in ("id", "label", "kind", "note")} for l in lanes_on(None)], "machines": machines,
             "history": past(old + [name for k in runs for _, name, _ in runs[k]])}
     with contextlib.redirect_stdout(io.StringIO()) as md: report.main([str(ROOT / newest[k][1]) for k in MACHINES], [newest[k][1] for k in MACHINES])
     text = lambda d: json.dumps(d, indent=None, separators=(",", ":"), ensure_ascii=False)
@@ -159,7 +159,7 @@ def stale(data, days, now=None):
         age = (now - datetime.datetime.fromisoformat(m["date"])).days
         if age > days: yield f"{m['file']} is {age} days old, at most {days} are allowed"
         for p, i in m["outdated"].items(): yield f"{k}: {p} has changed since it was measured ({', '.join(i)})"
-        for l in LANES:
+        for l in lanes_on(MACHINES[k][1]):
             if l["id"] in m["lanes"] and m["lanes"][l["id"]]["commit"] != l["commit"]: yield f"{k}: {l['id']} was measured at {m['lanes'][l['id']]['commit'][:12]}, and lanes.json names {l['commit'][:12]}"
             if MACHINES[k][1] in l["arch"] and l["id"] not in m["lanes"]: yield f"{k}: {l['id']} was not measured"
 def main():

@@ -33,7 +33,9 @@ CUDA = ["chacha20", "matmul", "life", "histogram", "compaction"]
 GPU = [] if X86 else CUDA
 # The configurations of lean-native that are published side by side. The first is the production compiler; build.py takes
 # it from LEAN_NATIVE_DIR and the others from LANES_DIR/<id>, and refuses any other commit or settings than these.
-LANES = json.loads((Path(__file__).parent / "lanes.json").read_text())
+# An entry can hold fields that differ per architecture, such as the commit.
+def lanes_on(arch): return [{**{k: v for k, v in l.items() if k not in ("x86_64", "aarch64")}, **l.get(arch, {})} for l in json.loads((Path(__file__).parent / "lanes.json").read_text())]
+LANES = lanes_on(platform.machine())
 # PUBLISH=1 builds and times all of them, in every cell, for a run that can be published (runner/publish.py).
 PUBLISH = os.environ.get("PUBLISH", "") not in ("", "0")
 def lanes(arch=platform.machine()): return [l["id"] for l in LANES if arch in l["arch"]]
