@@ -106,7 +106,7 @@ def main(only):
     if unknown := set(only) - set(PROGRAMS): raise SystemExit(f"no such program: {', '.join(sorted(unknown))}")
     if wanted("lean_native") or wanted("lean_stock"): check_lean(t)
     if PUBLISH: check_lanes(git)
-    if wanted("lean_native"): check_fresh(t)
+    if wanted("lean_native"): check_fresh(t, LEAN_NATIVE, *([LANES[0]["build"], LANES[0].get("files", [])] if PUBLISH else []))
     for i in MORE:
         if (a := (checkout(i) / "lean-toolchain").read_text()) != (b := (LEAN_NATIVE / "lean-toolchain").read_text()): raise SystemExit(f"{i} needs {a.strip()} and lean_native {b.strip()}: they cannot share one run")
         check_fresh(t, checkout(i), MORE[i]["build"], MORE[i].get("files", []))

@@ -16,7 +16,7 @@ Exits with 1 unless every planned cell is complete. The file lists what was plan
 import argparse, functools, hashlib, json, os, resource, statistics as st, subprocess, sys, tempfile, time
 from pathlib import Path
 import host
-from suite import PROGRAMS, PUBLISH, RESULTS, cells, FAST, X86
+from suite import NO_RATTLE, ONLY, PROGRAMS, PUBLISH, RESULTS, cells, FAST, X86
 ALL = os.sched_getaffinity(0)
 def away():
     """CPUs for the runner itself: not the pinned ones, nor the other hardware threads of their cores if there is a choice."""
@@ -182,7 +182,7 @@ def main():
     if not a.out:
         if why := host.problem({"host": here, "target_cpu": info.get("target_cpu")}): ap.error(f"give --out: {RESULTS} is for the published machine, and this is {why}")
         if len(FAST) != (many := 8 if X86 else 10): ap.error(f"give --out: {RESULTS} is measured on {many} cores, and this machine has {len(FAST)} for it")
-        if PUBLISH and (a.rounds < 11 or a.programs or a.cell or a.no_gpu or os.environ.get("ONLY")): ap.error(f"give --out: {RESULTS} is for a whole run of at least 11 rounds")
+        if PUBLISH and (a.rounds < 11 or a.programs or a.cell or a.no_gpu or ONLY or (X86 and NO_RATTLE)): ap.error(f"give --out: {RESULTS} is for a whole run of every version and at least 11 rounds")
         if (ROOT / RESULTS).exists() and not a.resume: ap.error(f"{RESULTS} exists: give --resume or another --out")
         a.out = RESULTS
     check_binaries(info, plan); os.sched_setaffinity(0, away())

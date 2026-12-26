@@ -9,7 +9,7 @@ import bench, host
 SUITE = f"""X86 = True
 GPU = []; NO_RATTLE = True; RATTLE_COMMIT = ""; FAST = [{CPU}]; RESULTS = "results/results.json"
 def wanted(i): return True
-LANES = [{{"id": "lean_native", "commit": "x", "kind": "production", "switches": {{}}, "arch": []}}]; PUBLISH = False
+LANES = [{{"id": "lean_native", "commit": "x", "kind": "production", "switches": {{}}, "arch": []}}]; PUBLISH = False; ONLY = set()
 def lanes(): return ["lean_native"]
 PROGRAMS = {{"p": (5, 9, True)}}
 def cells():
@@ -35,6 +35,14 @@ class Base(unittest.TestCase):
         self.assertEqual(r.returncode == 0, ok, r.stdout + r.stderr); return r.stdout + r.stderr
     def read(self, f="results/results.json"): return json.loads((self.d / f).read_text())
 class Runner(Base):
+    def test_only_whole_runs_go_to_the_published_results_by_default(self):
+        (self.d / "runner/host.py").write_text(f"exec(open({str(ROOT / 'runner/host.py')!r}).read()); problem = lambda *a: None\n")
+        def go(*a, publish=True, rattle=True):
+            (self.d / "runner/suite.py").write_text(SUITE.replace("PUBLISH = False", f"PUBLISH = {publish}").replace("NO_RATTLE = True", f"NO_RATTLE = {not rattle}").replace(f"FAST = [{CPU}]", f"FAST = [{CPU}] * 8"))
+            return subprocess.run([sys.executable, "runner/bench.py", *a], cwd=self.d, capture_output=True, text=True, timeout=100).stderr
+        for a in (("p",), ("--rounds", "3"), ("--cell", "small-1core"), ("--no-gpu",)): self.assertIn("is for a whole run", go(*a))
+        self.assertIn("is for a whole run", go(rattle=False)); (self.d / "results/results.json").write_text("{}")
+        for publish in (True, False): self.assertIn("exists: give --resume", go(publish=publish))
     def test_a_run_records_its_binaries_and_a_repeat_agrees(self):
         self.run_("bench", RETRIES="50"); r = self.read()
         self.assertEqual([c["complete"] for c in r["cells"]], [True, True]); self.assertEqual(r["binaries"], self.info["binaries"])
