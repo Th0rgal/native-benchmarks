@@ -77,9 +77,12 @@ def all_commands(p, t):
                           *[f"{c}={RATTLE}/bazel-bin/library/{c}/{c}.rti" for c in libs], f"{p}={rattle_source(p)},core,std"]]
     if p in GPU:
         yield "cuda", [[t["nvcc"], "-O3", "-std=c++17", "--extended-lambda", "-arch=sm_121", "-Xcompiler", "-Wno-unused-function", "-o", B / f"{p}.cuda", d / "expert.cu"]]
+NON_SWITCH_ENV = ("LEAN_NATIVE_DIR", "LEAN_NATIVE_TELEMETRY", "LEAN_NATIVE_CACHE_DISABLE", "LEAN_NATIVE_CACHE_DIR", "LEAN_NATIVE_REMOTE_READONLY")
+SECRET_SUFFIXES = ("_TOKEN", "_SECRET", "_PASSWORD", "_API_KEY")
 def switches():
     """Settings that change what lean-native generates. A build with any of them is not the default one."""
-    return {k: v for k, v in sorted(os.environ.items()) if k.startswith("LEAN_NATIVE_") and k not in ("LEAN_NATIVE_DIR", "LEAN_NATIVE_TELEMETRY", "LEAN_NATIVE_CACHE_DISABLE")}
+    return {k: ("<redacted>" if k.endswith(SECRET_SUFFIXES) else v) for k, v in sorted(os.environ.items())
+            if k.startswith("LEAN_NATIVE_") and k not in NON_SWITCH_ENV and not k.startswith("LEAN_NATIVE_COLAB_")}
 def check_fresh(t):
     """The compiler has to come from the commit that is recorded, not from what was checked out before."""
     r = subprocess.run([str(Path(t["lean"]).parent / "lake"), "build", "--no-build", "lean-native"], cwd=LEAN_NATIVE, capture_output=True, text=True, env={**os.environ, "PATH": f"{Path(t['lean']).parent}:{os.environ['PATH']}"})
