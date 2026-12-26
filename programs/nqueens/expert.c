@@ -1,5 +1,6 @@
 #include "../../common/par.h"
 #include "io.h"
+// Bitmask search over the free columns; the last row is counted without a call. Only one half of the mirror images is searched.
 static u64 go(u32 rem, u32 l, u32 r) {
     if (!(rem & (rem - 1))) return (rem & ~(l | r)) != 0;
     u64 acc = 0;
@@ -10,7 +11,7 @@ static u64 go(u32 rem, u32 l, u32 r) {
     return acc;
 }
 typedef struct { u32 rem, l, r; } Job;
-static Job jobs[2048]; static u64 part[2048], njobs;
+static Job jobs[16384]; static u64 part[16384], njobs; // enough for three rows at N = 32
 static void task(u64 t) { Job x = jobs[t]; part[t] = 2 * (x.rem ? go(x.rem, x.l, x.r) : 1); }
 static void run(void) {
     if (N < 2) { OUT = 1; return; } // naive.c returns 1 for N=0 and N=1
