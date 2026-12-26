@@ -1,5 +1,5 @@
 """What is measured. Sizes: small runs in every version, large only where it is practical."""
-import os, platform
+import json, os, platform, time
 from pathlib import Path
 X86 = platform.machine() == "x86_64"
 def one_per_core(limit):
@@ -31,21 +31,23 @@ PROGRAMS = {
 }
 CUDA = ["chacha20", "matmul", "life", "histogram", "compaction"]
 GPU = [] if X86 else CUDA
-# lean-native compiles these programs at the speed of naive code, on one thread. Extend the lists as it improves.
-NATIVE_LARGE = [p for p, (_, _, naive) in PROGRAMS.items() if naive]
-NATIVE_THREADS, NATIVE_GPU = [], []
+# The configurations of lean-native that are published side by side. The first is the production compiler; build.py takes
+# it from LEAN_NATIVE_DIR and the others from LANES_DIR/<id>, and refuses any other commit or settings than these.
+LANES = json.loads((Path(__file__).parent / "lanes.json").read_text())
+# PUBLISH=1 builds and times all of them, in every cell, for a run that can be published (runner/publish.py).
+PUBLISH = os.environ.get("PUBLISH", "") not in ("", "0")
+def lanes(arch=platform.machine()): return [l["id"] for l in LANES if arch in l["arch"]]
 # Rattle only makes x86-64 Linux programs. NO_RATTLE=1 skips it, for machines without a Rattle build.
 NO_RATTLE = os.environ.get("NO_RATTLE", "") not in ("", "0")
 # ONLY=c_naive,rust,rattle builds, checks and times just these versions, for example on a CPU without AVX-512.
 ONLY = set(filter(None, os.environ.get("ONLY", "").split(",")))
-VERSIONS = {"c_naive", "c_expert", "rust", "zig", "lean_stock", "lean_native", "rattle", "cuda", "python"}
+VERSIONS = {"c_naive", "c_expert", "rust", "zig", "lean_stock", "rattle", "cuda", "python", *(l["id"] for l in LANES)}
 if unknown := ONLY - VERSIONS: raise SystemExit(f"ONLY: no such version: {', '.join(sorted(unknown))}")
 if ONLY and "c_naive" not in ONLY: raise SystemExit("ONLY needs c_naive: the answers are compared with it")
 def wanted(impl): return not ONLY or impl.removesuffix("_gpu") in ONLY
 RATTLE_COMMIT = "3237c1496bb7566637d2bacf51c67d8c984d4e56"
-RATTLE = [("rattle", 8)] if X86 and not NO_RATTLE else []
 
-RESULTS = "results/results.json" if X86 else "results/spark.json"  # of the published machine of each kind
+RESULTS = f"results/runs/{time.strftime('%Y-%m-%d', time.gmtime())}-{'lean-ci' if X86 else 'spark'}.json"  # of a run that can be published
 
 def cells():
     """(program, cell, n, cpus, [(implementation, iterations)])"""
@@ -65,12 +67,16 @@ def accept_cells():
     for p, cell, expert, native in applicable():
         small, one = cell.startswith("small"), cell.endswith("-1core")
         yield p, cell, PROGRAMS[p][0 if small else 1], ONE if one else FAST, [(i, 8 if small else 3 if one else 6) for i in (expert, native)]
+def contents(x86, native, rattle=True):
+    """(program, cell, versions) of a whole run. Without PUBLISH, lean-native only runs where the naive algorithm is practical."""
+    many = f"large-{8 if x86 else 10}core"; every = len(native) > 1
+    for p, (_, _, naive) in PROGRAMS.items():
+        simple = ["c_naive", "rust", "zig", "lean_stock"]; r = ["rattle"] if x86 and rattle else []
+        yield p, "small-1core", simple + native + ["c_expert"] + r + ["python"]
+        yield p, "large-1core", (simple + r if naive else []) + (native if naive or every else []) + ["c_expert"]
+        yield p, many, ["c_expert"] + (native if every else [])
+        if not x86 and p in CUDA: yield p, "large-gpu", ["cuda"] + ([f"{i}_gpu" for i in native] if every else [])
 def all_cells():
-    for p, (small, large, naive) in PROGRAMS.items():
-        yield p, "small-1core", small, ONE, [(i, 8) for i in ("c_naive", "rust", "zig", "lean_stock", "lean_native", "c_expert")] + RATTLE + [("python", 2)]
-        slow = ["c_naive", "rust", "zig", "lean_stock"] + [i for i, _ in RATTLE] if naive else []
-        native = ["lean_native"] if p in NATIVE_LARGE else []
-        yield p, "large-1core", large, ONE, [(i, 3) for i in slow + native + ["c_expert"]]
-        yield p, MANY, large, FAST, [(i, 6) for i in ["c_expert"] + (["lean_native"] if p in NATIVE_THREADS else [])]
-        if p in GPU:
-            yield p, "large-gpu", large, FAST, [(i, 6) for i in ["cuda"] + (["lean_native_gpu"] if p in NATIVE_GPU else [])]
+    for p, cell, impls in contents(X86, lanes() if PUBLISH else ["lean_native"], not NO_RATTLE):
+        small, one = cell.startswith("small"), cell.endswith("-1core")
+        yield p, cell if one or cell.endswith("gpu") else MANY, PROGRAMS[p][0 if small else 1], ONE if one else FAST, [(i, 2 if i == "python" else 8 if small else 3 if one else 6) for i in impls]

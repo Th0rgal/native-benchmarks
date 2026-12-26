@@ -1,0 +1,14 @@
+[
+ {"id": "lean_native", "label": "lean-native, LLVM only", "kind": "production",
+  "commit": "7cec9879ad575728a0670be82cf22500086230d2", "switches": {}, "arch": ["x86_64", "aarch64"],
+  "note": "A commit on lean-native's main, built with its default settings. No loop is replaced by a prepared kernel."},
+ {"id": "lean_native_hybrid", "label": "lean-native hybrid, LLVM + proved machine code", "kind": "experimental",
+  "commit": "2d593361cf101daf302665d761154ceb61ed3c90", "branch": "exp/mc-arm-2", "arch": ["aarch64"],
+  "switches": {"LEAN_NATIVE_E2": "1", "LEAN_NATIVE_MARCH": "native", "LEAN_NATIVE_RULES": "1"},
+  "missing": {"x86_64": "no x86-64 version that this suite can build yet"},
+  "note": "The specialised kernels, plus machine code that is not made by LLVM for the filter loop of compaction."},
+ {"id": "lean_native_kernels", "label": "lean-native, LLVM + specialised kernels", "kind": "specialised",
+  "commit": "6c4d90d8921e802ff4393a420f35535a8129e852", "branch": "exp/int-16", "arch": ["x86_64", "aarch64"],
+  "switches": {"LEAN_NATIVE_E2": "1", "LEAN_NATIVE_MARCH": "native", "LEAN_NATIVE_RULES": "1"},
+  "note": "A prototype that recognises some loops and replaces them by prepared kernels. Its gains are not general compiler gains."}
+]

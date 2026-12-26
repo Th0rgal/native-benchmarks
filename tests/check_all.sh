@@ -1,8 +1,10 @@
 #!/bin/bash
 # Compares every built version with naive C on edge-case sizes, and expert C also on several threads.
 # Run runner/build.py first, then this from the repo root, with the same ONLY if any. Works on any machine; missing versions are reported.
-IFS=, read -ra only <<< "${ONLY:-}"; for i in "${only[@]}"; do case $i in ""|c_naive|c_expert|rust|zig|lean_stock|lean_native|rattle|cuda|python) ;; *) echo "ONLY: no such version: '$i'" >&2; exit 1;; esac; done
+IFS=, read -ra only <<< "${ONLY:-}"; for i in "${only[@]}"; do case $i in ""|c_naive|c_expert|rust|zig|lean_stock|lean_native|rattle|cuda|python) ;; lean_native_*) ;; *) echo "ONLY: no such version: '$i'" >&2; exit 1;; esac; done
 [ -z "${ONLY:-}" ] || [[ ",$ONLY," = *,c_naive,* ]] || { echo "ONLY needs c_naive: the answers are compared with it" >&2; exit 1; }
+# With PUBLISH=1 also the other configurations of lean-native, on one and on several threads.
+export LANES=$(python3 -c 'import sys; sys.path.insert(0, "runner"); import suite; print(*[i for i in suite.lanes()[1:] if suite.PUBLISH and suite.wanted(i)])')
 export BIN=${BUILD:-build} THREADS_MANY=${THREADS_MANY:-$(python3 -c 'import sys; sys.path.insert(0, "runner"); import suite; print(len(suite.FAST))')}
 one(){ p=$1 n=$2; a=($($BIN/$p.c_naive $n 3)); bad=""
   [ ${#a[@]} = 4 ] || bad=" c_naive:no-answer"
@@ -11,12 +13,13 @@ one(){ p=$1 n=$2; a=($($BIN/$p.c_naive $n 3)); bad=""
   # run <expected> <label> <command...>: tells a wrong answer from a crash or a timeout
   run(){ want=$1 label=$2; shift 2; r=($(timeout 120 "$@" 2>/dev/null; echo "exit=$?")); s=${r[-1]#exit=}
     if [ "$s" != 0 ]; then bad="$bad $label:$([ $s = 124 ] && echo TIMEOUT || echo "CRASH($s)")"; elif [ "$want" != "${r[*]:0:3}" ]; then bad="$bad $label:MISMATCH"; fi; }
-  for i in c_expert rust zig lean_stock lean_native $r; do
+  for i in c_expert rust zig lean_stock lean_native $LANES $r; do
     only $i || continue
     [ -x $BIN/$p.$i ] || { bad="$bad $i:not-built"; continue; }
     LEAN_NATIVE_GPU=off LEAN_NUM_THREADS=1 run "${a[*]:0:3}" $i $BIN/$p.$i $n 3
   done
   if only c_expert && [ -x $BIN/$p.c_expert ]; then THREADS=$THREADS_MANY run "${a[*]:0:3}" c_expert-threads $BIN/$p.c_expert $n 3; fi
+  for i in $LANES; do LEAN_NATIVE_GPU=off LEAN_NUM_THREADS=$THREADS_MANY run "${a[*]:0:3}" $i-threads $BIN/$p.$i $n 3; done
   echo "$p n=$n ${bad:-ok}"; [ -z "$bad" ]; }
 export -f one
 sizes(){ p=$1; shift; for n in "$@"; do echo "$p $n"; done; }

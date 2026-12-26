@@ -18,11 +18,11 @@ How close does a naive program get to expert machine code? Thirteen small progra
 | `nqueens` | bitmasks and symmetry |
 | `expr_trees` | compose the passes, reuse nodes in place |
 
-The published times (`results/`, `RESULTS.md`, `GAPS.md`) are older than the current expert C, which is faster in 12 of the 13 programs on the DGX Spark and in 9 on lean.ci. Their ratios to expert C are therefore too favourable to lean-native until everything is measured again.
+The latest validated results are in [`results/dataset.json`](results/dataset.json), the only source of the [web page](https://veritylabs.dev/lean-native-benchmark), and as tables in [`RESULTS.md`](RESULTS.md). lean-native is measured in three configurations, which [`runner/lanes.json`](runner/lanes.json) fixes: the production compiler (LLVM only), a hybrid with proved machine code, and a prototype with specialised kernels. The last two are not on its main branch.
 
 The suite runs on two machines: a [lean.ci](https://lean.ci) virtual machine (AMD Ryzen 9 9950X, x86-64), which gives the main results, and a DGX Spark (ARM), which also has the CUDA versions. The expert C is written for each machine's vector instructions, in `expert_x86.c` where the two differ.
 
-Results: [`RESULTS.md`](RESULTS.md). What lean-native is missing: [`GAPS.md`](GAPS.md).
+What lean-native was missing on 2026-12-23: [`GAPS.md`](GAPS.md).
 
 ## Rules
 
@@ -31,9 +31,9 @@ Results: [`RESULTS.md`](RESULTS.md). What lean-native is missing: [`GAPS.md`](GA
 - Only the computation is timed. Building the input and hashing the answer are not. CUDA times are host memory to host memory; kernel-only times are in the raw results.
 - The *small* size runs in every version. The *large* size runs where the version is fast enough.
 - Rattle builds the Rust source at `-O3` with `--unproved`, so nothing is proved about these programs. In this mode Rattle checks every integer operation for overflow at run time; the Rust build checks array bounds but not overflow. With overflow checks on, `rustc` is 22 times slower on `histogram` and 1.9 times on `matmul`, and within 12% elsewhere ([data](results/checks/lean-ci-rust-overflow-checks.json)).
-- C, Rust, Zig and stock Lean are built for the exact CPU. lean-native and Rattle have no option for that: lean-native builds for a generic CPU of the architecture, and Rattle's ordinary code uses AVX2 at most. Rattle only runs on x86-64 Linux, so it has no DGX Spark times.
+- C, Rust, Zig, stock Lean and the lean-native prototypes are built for the exact CPU. lean-native's default settings, used for the production configuration, build for a generic CPU of the architecture, and Rattle's ordinary code uses AVX2 at most. Rattle only runs on x86-64 Linux, so it has no DGX Spark times.
 - Each of the 11 rounds runs every version once, in rotating order, on pinned cores (the Cortex-X925 ones on the DGX Spark). One version runs twice per round to show the noise. All versions get huge pages.
-- A run disturbed by other work on the machine is discarded and repeated. On one core, other work only counts if the kernel had to take the program off its core for it. On several cores a run is discarded if tasks waited more than 2% of it on one core while other work ran that long on the pinned cores, because one late thread delays the others. For a GPU run, other work may take 2% of the pinned cores on average, because the driver's own threads run there too. On the DGX Spark that includes GPU work above 10% during large CPU cells, because the GPU shares its memory with the CPU. On the virtual machine it includes time taken by the host, and runs next to a neighbour that slows the pinned cores: a lean.ci VM has no cores of its own, so a small probe is timed before and after each run. It is compared with the fastest single CPU of the VM at any time of the run, so a neighbour that is there from the start is found too, unless it slows every CPU for the whole run; `compare.py` finds that if the repeat was quieter. The results published on 2026-12-23 were measured before that probe existed. `MAX_OTHER_CORES`, `GPU_SHARE` and `RETRIES` change the limits; discarded runs are in the result files.
+- A run disturbed by other work on the machine is discarded and repeated. On one core, other work only counts if the kernel had to take the program off its core for it. On several cores a run is discarded if tasks waited more than 2% of it on one core while other work ran that long on the pinned cores, because one late thread delays the others. For a GPU run, other work may take 2% of the pinned cores on average, because the driver's own threads run there too. On the DGX Spark that includes GPU work above 10% during large CPU cells, because the GPU shares its memory with the CPU. On the virtual machine it includes time taken by the host, and runs next to a neighbour that slows the pinned cores: a lean.ci VM has no cores of its own, so a small probe is timed before and after each run. It is compared with the fastest single CPU of the VM at any time of the run, so a neighbour that is there from the start is found too, unless it slows every CPU for the whole run; `compare.py` finds that if the repeat was quieter. The results of 2026-12-23 were measured before that probe existed. `MAX_OTHER_CORES`, `GPU_SHARE` and `RETRIES` change the limits; discarded runs are in the result files.
 - Times on the two machines are not comparable with each other.
 
 ## Run it
@@ -44,15 +44,15 @@ On a lean.ci VM with 16 cores (or another x86-64 Linux machine with AVX-512). Th
 JOBS=11 runner/setup_rattle.sh <rattle folder>                               # once; skip it with NO_RATTLE=1 below
 RATTLE_DIR=<rattle folder>/src/rattle runner/setup_lean_ci.sh <work folder>
 . <work folder>/env.sh
-python3 runner/bench.py                                                      # results/results.json
+python3 runner/bench.py                                                      # results/runs/<date>-lean-ci.json
 python3 runner/bench.py --out results/checks/lean-ci-repeat.json
-python3 runner/compare.py results/results.json results/checks/lean-ci-repeat.json
-python3 runner/pack.py <folder to keep> results/results.json results/checks/lean-ci-repeat.json <work folder>/logs/check.log
+python3 runner/compare.py results/runs/<date>-lean-ci.json results/checks/lean-ci-repeat.json
+python3 runner/pack.py <folder to keep> results/runs/<date>-lean-ci.json results/checks/lean-ci-repeat.json <work folder>/logs/check.log
 ```
 
 - `setup_rattle.sh` builds the pinned commit `3237c14` from source, because Rattle has no binary release. It took 1 h 40 min and 24 GB of memory on that VM. A finished stage is kept. A second build from scratch on another lean.ci VM gave the same compiler; [its record](results/checks/rattle-rebuild/README.md) also has two measured runs, which do not fully agree.
 - `build.py` deletes the binaries of earlier builds. If a version does not compile it builds the others, lists the failure in `build.json` and fails.
-- `bench.py` measures nothing if a version is missing or changed since `build.py` recorded its hash. It fails if an answer is wrong or a planned cell stays incomplete. It writes to `results/results.json` only on a lean.ci VM, and to `results/spark.json` only on a DGX Spark; anywhere else, give `--out`.
+- `bench.py` measures nothing if a version is missing or changed since `build.py` recorded its hash. It fails if an answer is wrong or a planned cell stays incomplete. It writes to `results/runs/` only on a lean.ci VM or a DGX Spark; anywhere else, give `--out`.
 - `compare.py` fails if either run is incomplete, or if the repeat gives another answer or a median that moved by more than 5%, or if a cell ran next to a neighbour judged by the quieter of the two runs. Files from before 2026-12-24 need `--legacy`.
 - `pack.py` keeps the measured binaries, their hashes and the logs, in parts small enough to copy off a VM. Do this before the VM goes away.
 
@@ -66,16 +66,27 @@ On a DGX Spark (or an aarch64 Linux machine with an NVIDIA GPU), with Nix, `rust
 ```bash
 (cd ../lean-native && lake build lean-native)   # with the lake of that Lean
 python3 runner/build.py
-python3 runner/bench.py          # results/spark.json
+python3 runner/bench.py          # results/runs/<date>-spark.json
 tests/check_all.sh; tests/check_cuda.sh
 ```
 
-Then write the tables and the website data:
+### Publish a run
+
+A published run times every version and all lean-native configurations in the same rounds. Put the commits that `runner/lanes.json` names in `LEAN_NATIVE_DIR` (the first) and `LANES_DIR/<id>` (the others), with lean-native built in each, commit everything, and on each of the two machines:
 
 ```bash
-python3 runner/report.py results/results.json results/spark.json > RESULTS.md
-python3 runner/export_site.py <site data directory>
+export PUBLISH=1 LEAN_NATIVE_DIR=<production checkout> LANES_DIR=<folder with the others>
+python3 runner/build.py && tests/check_all.sh
+RETRIES=60 python3 runner/bench.py            # results/runs/<date>-lean-ci.json or results/runs/<date>-spark.json
+python3 runner/publish.py write               # results/dataset.json, results/sources.json and RESULTS.md
 ```
+
+- One file per machine is published, the newest in `results/runs/`. Times from two files are never combined.
+- `publish.py` refuses a run that is incomplete, was made with a changed suite, has fewer than 11 rounds, or calls a commit production that is not on lean-native's main.
+- A lean-native configuration without a time in a cell has the reason instead: no answer within `RUN_LIMIT` seconds (20), or it ran on the CPU when asked for the GPU.
+- If a program changes after it was measured, the dataset lists it under `outdated` and gives no ratio to an expert version that no longer exists. CI on main then fails until it is measured again, or when a run is older than 30 days.
+- Older runs stay in `results/history/`, `results/acceptance/` and `results/runs/`, and in the `history` of the dataset.
+- The website copies the dataset with an hourly job in its own repository, which opens a pull request when it has changed.
 
 `--no-gpu` skips the GPU cells and `--resume` keeps finished ones, for machines that are shared. Compiler versions, exact commands, threads, machine load, discarded rounds and every sample are in the result files.
 
@@ -87,7 +98,7 @@ lean-native is accepted when a commit on its `main` reaches 99% of the expert's 
 ONLY=c_naive,c_expert,lean_native,cuda python3 runner/build.py     # LEAN_NATIVE_DIR=<checkout with a built lean-native>
 python3 runner/accept.py run --out results/acceptance/<name>.json  # [--rounds 31] [--all] [program ...]
 python3 runner/accept.py judge results/acceptance/<name>.json      # judge again without measuring
-python3 tests/test_accept.py
+python3 tests/test_accept.py; python3 tests/test_publish.py
 ```
 
 A case passes only if the whole confidence interval is at 99% or above. Commits that are not on `main` are reported as prototypes and are never accepted. A GPU version that runs on the CPU fails, and a file that lacks evidence (hashes, input size, threads, use of the GPU, a quiet probe) counts as not measured. `build.py` refuses a lean-native that is not built from the files checked out, and records its hash and any `LEAN_NATIVE_*` switches; a build with switches is a prototype. Looser limits for noise are not accepted. The benchmark programs stay naive, and speed says nothing about proofs: lean-native's own lint and trust checks have to pass as well.

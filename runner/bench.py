@@ -16,7 +16,7 @@ Exits with 1 unless every planned cell is complete. The file lists what was plan
 import argparse, hashlib, json, os, resource, statistics as st, subprocess, sys, tempfile, time
 from pathlib import Path
 import host
-from suite import PROGRAMS, RESULTS, cells, FAST, X86
+from suite import PROGRAMS, PUBLISH, RESULTS, cells, FAST, X86
 ALL = os.sched_getaffinity(0)
 def away():
     """CPUs for the runner itself: not the pinned ones, nor the other hardware threads of their cores if there is a choice."""
@@ -134,6 +134,22 @@ def execute(p, impl, n, it, cpus):
     elif (s := stolen(cpus) - s0) > 0.02 * wall * len(cpus) + 0.01: why = f"the hypervisor took {100 * s / wall / len(cpus):.0f}% of the pinned cores"
     elif total > MAX_OTHER * wall + 0.1: why = f"other work used {total / wall:.1f} cores"
     return out.split(), why
+def cannot(p, cell, n, cpus, native, limit):
+    """Why this version cannot be measured, or None. One short run, watched for use of the GPU."""
+    gpu = native.endswith("_gpu"); used = False; end = time.monotonic() + limit
+    with tempfile.TemporaryFile("w+") as err:
+        q = subprocess.Popen(command(p, native, n, 2), stdout=subprocess.DEVNULL, stderr=err, preexec_fn=lambda: os.sched_setaffinity(0, cpus),
+                             env={**ENV, "THREADS": str(len(cpus)), "LEAN_NUM_THREADS": str(len(cpus)), "LEAN_NATIVE_GPU": "require" if gpu else "off"})
+        while q.poll() is None:
+            if gpu and not used:
+                try: used = any("nvidia-uvm" in os.readlink(f) for f in Path(f"/proc/{q.pid}/fd").iterdir())
+                except OSError: pass
+            if time.monotonic() > end: q.kill(); q.wait(); return f"no answer within {limit:g} s"
+            time.sleep(0.002)
+        err.seek(0)
+        if q.returncode: return f"exit {q.returncode}: {err.read()[-200:].strip()}"
+    if gpu and not used: return "did not open the GPU: it ran on the CPU"
+LIMIT = float(os.environ.get("RUN_LIMIT", 20))  # seconds for two iterations of lean-native, in a run to be published
 def check_binaries(info, plan):
     """Every version that the plan needs was built, and is the file that build.py recorded."""
     if "failed" not in info: raise SystemExit("build.json is from an older build.py: run runner/build.py again")
@@ -183,8 +199,12 @@ def main():
         if probe:
             probe.calibrate(); probe.recheck(res)
             if res["cells"]: save(o, res)
-        gpu = cell.endswith("gpu"); want = {}
-        for it in {i for _, i in impls}:
+        gpu = cell.endswith("gpu"); want = {}; unmeasured = {}
+        if PUBLISH:  # say why a configuration of lean-native has no time here, instead of leaving it out
+            unmeasured = {i: why for i, _ in impls if i.startswith("lean_native") and (why := cannot(p, cell, n, cpus, i, LIMIT))}
+            impls = [(i, k) for i, k in impls if i not in unmeasured]
+            for i, why in unmeasured.items(): print(f"{p:15} {cell:13} {i}: {why}", flush=True)
+        for it in sorted({i for _, i in impls}):
             want[it] = execute(p, reference(p, cell), n, it, cpus)[0][:3]
         order = [impls[0]] + impls; names = ["A/A"] + [i for i, _ in impls]
         t = {k: [] for k in names}; dev = {k: [] for k in names}; dropped = []; load = []; probes = []
@@ -224,7 +244,7 @@ def main():
         med = {q: st.median(v) for q, v in t.items()}; first = impls[0][0]
         noise = abs(med["A/A"] - med[first]) / min(med["A/A"], med[first])
         res["cells"].append({"program": p, "cell": cell, "n": n, "cpus": cpus, "threads": len(cpus), "complete": full, "max_other_cores": MAX_OTHER, "aa_noise": round(noise, 4), "digest": want[impls[0][1]][2],
-            "dropped": dropped, "load1": [round(x, 2) for x in load], **({"probe_max_ns": max(probes)} if probe else {}),
+            **({"unmeasured": unmeasured} if unmeasured else {}), "dropped": dropped, "load1": [round(x, 2) for x in load], **({"probe_max_ns": max(probes)} if probe else {}),
             "results": {i: {"median_ns": med[i], "samples_ns": t[i], **({"kernel_median_ns": st.median(dev[i]), "kernel_samples_ns": dev[i]} if dev[i] else {})} for i, _ in impls}})
         print(f"{p:15} {cell:13} noise {100 * noise:4.1f}% dropped {len(dropped):2}{'' if full else ' INCOMPLETE'}  " + "  ".join(f"{i}={med[i] / 1e3:.1f}us" for i, _ in impls), flush=True)
         if probe: probe.recheck(res)

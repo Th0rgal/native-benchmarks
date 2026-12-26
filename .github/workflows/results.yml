@@ -1,0 +1,35 @@
+name: Results
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      LEAN_NATIVE_DIR: ${{ github.workspace }}/../lean-native
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # results name the commit that they were measured with
+      - name: Clone the history of lean-native, to tell its main branch from prototypes
+        run: git clone -q --filter=tree:0 --no-checkout https://github.com/lfglabs-dev/lean-native "$LEAN_NATIVE_DIR"
+      - name: Tests of the runner, the acceptance gate and the publisher
+        run: |
+          pids=(); for t in runner accept publish; do python3 tests/test_$t.py > $t.log 2>&1 & pids+=($!); done
+          bad=0; for p in "${pids[@]}"; do wait "$p" || bad=1; done; tail -n 25 runner.log accept.log publish.log; exit $bad
+      - name: The dataset is what the measured files give
+        run: python3 runner/publish.py check
+      # On main and every week: also fail when a program changed after it was measured, or the results are old.
+      - name: The results are fresh
+        if: github.event_name != 'pull_request'
+        run: python3 runner/publish.py check --fresh 30

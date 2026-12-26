@@ -9,6 +9,8 @@ import bench, host
 SUITE = f"""X86 = True
 GPU = []; NO_RATTLE = True; RATTLE_COMMIT = ""; FAST = [{CPU}]; RESULTS = "results/results.json"
 def wanted(i): return True
+LANES = [{{"id": "lean_native", "commit": "x", "kind": "production", "switches": {{}}, "arch": []}}]; PUBLISH = False
+def lanes(): return ["lean_native"]
 PROGRAMS = {{"p": (5, 9, True)}}
 def cells():
     yield "p", "small-1core", 5, FAST, [("c_naive", 8), ("rust", 8)]
@@ -172,7 +174,7 @@ class Host(unittest.TestCase):
         self.assertTrue(host.problem(ok, host.SPARK)); self.assertTrue(host.problem({**ok, "target_cpu": "native"}))
         why = host.problem({"host": {"machine": "other x86_64 machine"}, "target_cpu": "native"}); self.assertIn("other x86_64", why); self.assertIn("TARGET_CPU=native", why)
     def test_the_published_files_are_of_the_published_machines(self):
-        for f, m in (("results.json", host.LEAN_CI), ("spark.json", host.SPARK)): self.assertIsNone(host.problem(json.loads((ROOT / "results" / f).read_text()), m))
+        for f, m in (("2026-12-23-lean-ci.json", host.LEAN_CI), ("2026-12-23-spark.json", host.SPARK)): self.assertIsNone(host.problem(json.loads((ROOT / "results/history" / f).read_text()), m))
 TOOL = """#!/bin/sh
 case "$*" in *version*) echo "Lean (version 4.9.1, fake)"; exit;; *"$BREAK"*) echo "x.c:1: error: unsupported"; seq 2000; echo "18 errors generated."; exit 1;; esac
 while [ $# -gt 0 ]; do case $1 in -o|-c) o=$2;; -femit-bin=*) o=${1#*=};; esac; shift; done
