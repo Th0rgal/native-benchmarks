@@ -2,7 +2,7 @@
 
 Measurements of lean-native commits that are **not** on its `main`. They never count as accepted; production results are in the folder above.
 
-Except for the `main-d918b01`, `int-15` and `int-16` files, all files here and above were measured with an older `accept.py` (before `c37da12` on 2026-12-25). They do not record the lean-native binary or its switches, so the judge now also calls them not usable; the verdicts of the cases are unchanged. Cells that were tried but never finished, mostly on 8 cores of a lean.ci VM, are missing from many of the `x86-*` files, together with their discarded runs: a later step of the same run dropped them. They count as not measured, as before.
+Except for the `main-d918b01`, `int-15`, `int-16` and `mc-arm-1` files, all files here and above were measured with an older `accept.py` (before `c37da12` on 2026-12-25). They do not record the lean-native binary or its switches, so the judge now also calls them not usable; the verdicts of the cases are unchanged. Cells that were tried but never finished, mostly on 8 cores of a lean.ci VM, are missing from many of the `x86-*` files, together with their discarded runs: a later step of the same run dropped them. They count as not measured, as before.
 
 ## `spark-e2-r3-dcd49f2.json`
 
@@ -318,6 +318,21 @@ Branch `exp/int-16`, commit `6c4d90d`, 11 rounds, all 13 programs with `--all`. 
 - **`life` small on lean.ci** passes, but lean-native takes 34% longer than with `int-12` (expert C: 9%, with the same source).
 - **Threads:** no 10-core or 8-core case passes. The suite builds with `--lto=thin` and without `--dataflow-workers`, so the kernels for threads are not used.
 - **GPU:** all five cases ran on the CPU.
+- **Not ready to merge:** `lean-native lint` fails.
+
+## `spark-mc-arm-1-c8f75ec.json`, `spark-mc-arm-1-c8f75ec-31.json`, `spark-mc-arm-1-c8f75ec-pipeline.json`
+
+Branch `exp/mc-arm-1`, commit `c8f75ec` (lean-native#386), on the DGX Spark. It is `int-16` with one main addition: for some single filters over `Array UInt32`, such as `x % 3 == 0` in `compaction`, `build-exe` links ARM64 bytes made by lean-native's proved ARM64 compiler. With `int-16` such a filter kept the user's own code on ARM64, because clang translates the LLVM version wrongly for SVE. The wrapper and the function that picks one of two versions still go through clang.
+
+- **What was timed:** of the 13 lean-native binaries only `compaction` and `pipeline` differ from `int-16`, so only these two were timed, with `--all`: `compaction` with 11 rounds and again with 31 (`-31.json`), `pipeline` with 11. The C binaries are the same; the five CUDA binaries have other hashes. Why the `pipeline` binary changed was not examined.
+- **Answers:** all 13 programs agree with naive C.
+- **Before the timing:** all 188 instruction forms agree with the hardware on a Cortex-X925 and a Cortex-A725 (126471 cases on each). The build reported the proved bytes in the finished `compaction`, and refused a program with one changed bit.
+- **Where these checks are:** the answers, the hardware test and the two build checks are not in the result files. They are reported in [a comment on #7](https://github.com/Th0rgal/native-benchmarks/pull/7#issuecomment-8079412624).
+- **Build:** the modules named in lean-native#386, with Lean 4.37.1. The suite was at `9744702`.
+- **Switches:** as for `int-16`, recorded in the files.
+- **Result for `compaction`:** no case passes. On one core it reaches 74.2% (small) and 69.1% (large) of expert C with 31 rounds (74.7% and 68.6% with 11); `int-16` reached 11.4% and 13.0%. The program is 6.5 and 5.3 times faster than with `int-16`. The case with 10 cores reaches 13.4%, because these bytes use one thread. The GPU case ran on the CPU.
+- **Result for `pipeline`:** as slow as with `int-16`. Two cases fail and the large one on one core is undecided (85.4%, 83.9 to 112): two slow runs of expert C make the range wide, lean-native was not faster.
+- **Not fully proved:** no single theorem covers the wrapper, the choice between the two versions and the bytes. The pull request lists this and other missing steps.
 - **Not ready to merge:** `lean-native lint` fails.
 
 ## Not measured
