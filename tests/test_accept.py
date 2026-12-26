@@ -112,13 +112,17 @@ class Probe(unittest.TestCase):
     def setUp(self): self.d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, self.d); self.b, bench.B = bench.B, self.d
     def tearDown(self): bench.B = self.b
     def probe(self, body, native="lean_native"):
-        f = self.d / "matmul.lean_native"; f.write_text("#!/bin/sh\n" + body + "\n"); f.chmod(0o755)
+        bench.answer.cache_clear()
+        for i, b in (("c_expert", "echo 5 2 7 100 100"), ("lean_native", body)): f = self.d / f"matmul.{i}"; f.write_text("#!/bin/sh\n" + b + "\n"); f.chmod(0o755)
         return accept.probe("matmul", "large-gpu", 5, [min(os.sched_getaffinity(0))], native)
     def test_answers_crashes_and_timeouts(self):
         old, accept.LIMIT = accept.LIMIT, 0.5
-        try: self.assertIsNone(self.probe("echo 1")); self.assertIn("exit 3: boom", self.probe("echo boom >&2; exit 3")); self.assertIn("no answer within 0.5 s", self.probe("exec sleep 5"))
+        try: self.assertIsNone(self.probe("echo 5 2 7 9 9")); self.assertIn("exit 3: boom", self.probe("echo boom >&2; exit 3")); self.assertIn("no answer within 0.5 s", self.probe("exec sleep 5"))
         finally: accept.LIMIT = old
+    def test_a_wrong_answer_stops_everything(self):
+        for i in ("lean_native", "lean_native_gpu"):
+            with self.assertRaisesRegex(SystemExit, f"WRONG ANSWER matmul/{i} n=5"): self.probe("echo 5 2 8 9 9", i)
     def test_a_gpu_version_that_runs_on_the_cpu_fails(self):
-        self.assertIn("ran on the CPU", self.probe("sleep 0.1", "lean_native_gpu"))
-        g = self.d / "nvidia-uvm"; g.touch(); self.assertIsNone(self.probe(f"exec 7< {g}; sleep 0.2", "lean_native_gpu"))
+        self.assertIn("ran on the CPU", self.probe("sleep 0.1; echo 5 2 7 9 9", "lean_native_gpu"))
+        g = self.d / "nvidia-uvm"; g.touch(); self.assertIsNone(self.probe(f"exec 7< {g}; sleep 0.2; echo 5 2 7 9 9", "lean_native_gpu"))
 if __name__ == "__main__": unittest.main()

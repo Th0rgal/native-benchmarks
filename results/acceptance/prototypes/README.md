@@ -2,6 +2,8 @@
 
 Measurements of lean-native commits that are **not** on its `main`. They never count as accepted; production results are in the folder above.
 
+**The passes in all files but the two `*-new-experts.json` are against weaker expert C.** On 26 December 2026 (#17) most expert versions became faster, and the one of `divisor_sum` got a better algorithm. A pass measured before that says nothing about the current expert versions.
+
 Except for the `main-d918b01`, `int-15`, `int-16`, `mc-arm-1` and `mc-arm-2` files, all files here and above were measured with an older `accept.py` (before `c37da12` on 2026-12-25). They do not record the lean-native binary or its switches, so the judge now also calls them not usable; the verdicts of the cases are unchanged. Cells that were tried but never finished, mostly on 8 cores of a lean.ci VM, are missing from many of the `x86-*` files, together with their discarded runs: a later step of the same run dropped them. They count as not measured, as before.
 
 ## `spark-e2-r3-dcd49f2.json`
@@ -347,6 +349,15 @@ Branch `exp/mc-arm-2`, commit `2d59336` (lean-native#393), on the DGX Spark, `co
 - **Checks outside the files:** all 13 programs agree with naive C; all 218 instruction forms agree with the hardware on a Cortex-X925 and a Cortex-A725; the build reported the proved bytes and refused a program with one changed bit. They are reported in [a comment on #7](https://github.com/Th0rgal/native-benchmarks/pull/7#issuecomment-8084826951).
 - **Switches:** as for `int-16`, recorded in the files.
 - **Not ready to merge:** `lean-native lint` fails, and the missing proof steps of `mc-arm-1` are still missing.
+
+## `spark-int-16-6c4d90d-new-experts.json`, `x86-int-16-6c4d90d-new-experts.json`
+
+The same `int-16` (commit `6c4d90d`, "LLVM + specialised kernels") against the expert C of #17, 11 rounds, all cases with `--all`. The answers agree with naive C on both machines.
+
+- **DGX Spark:** 3 of 44 pass: `histogram` on one core (small 111.9%, large 107.8%) and large `expr_trees` on one core (112.3%). The other 41 fail. The five GPU cases ran on the CPU. `divisor_sum` reaches 51.7% on the small input and 0.6% on the large one, because expert C now factors the number.
+- **lean.ci (9950X3D):** 12 of 39 pass, 15 fail, 3 are undecided and 9 have no complete measurement, all on 8 cores: other work on the host disturbed too many rounds. Passes: small `divisor_sum`, `max_subarray`, `histogram`, `nqueens` and `expr_trees`; large `walsh_hadamard`, `chacha20`, `histogram`, `compaction`, `crc32c`, `nqueens` and `expr_trees`; all on one core.
+- **Several cores:** no case passes. The build command of the suite does not make lean-native use several threads.
+- **Switches:** as for `int-16`, recorded in the files.
 
 ## Not measured
 

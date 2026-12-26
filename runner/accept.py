@@ -19,7 +19,7 @@ MISSING    not measured, or without the evidence that makes it count: hashes of 
 LEAN_NATIVE_* switches. Everything else is a "prototype" and never counts as accepted. Nor does a file from another
 machine than the published ones, with TARGET_CPU, fewer than 11 rounds, looser limits for noise, changed suite files,
 or no record of the compiler and its switches. A file is judged by the machine that it names. Exits with 0 only if a production build passes every case."""
-import argparse, json, math, os, subprocess, sys, tempfile, time
+import argparse, json, math, os, subprocess, sys
 from pathlib import Path
 import bench, host
 from suite import PROGRAMS, CUDA, accept_cells, applicable
@@ -84,21 +84,7 @@ def judge(path, repo):
     for b in bad: print(f"  NOT USABLE: {b}")
     print(f"  {k}: {count.get('PASS', 0)} of {total} pass, " + ", ".join(f"{count.get(v, 0)} {v.lower()}" for v in ("FAIL", "UNDECIDED", "MISSING")) + f" -> {'ACCEPTED' if ok else 'NOT ACCEPTED'}")
     return ok
-def probe(p, cell, n, cpus, native):
-    """Why this version cannot be measured, or None. One short run, watched for use of the GPU."""
-    gpu = native.endswith("_gpu"); used = False; end = time.monotonic() + LIMIT
-    with tempfile.TemporaryFile("w+") as err:
-        q = subprocess.Popen(bench.command(p, native, n, 2), stdout=subprocess.DEVNULL, stderr=err, preexec_fn=lambda: os.sched_setaffinity(0, cpus),
-                             env={**bench.ENV, "THREADS": str(len(cpus)), "LEAN_NUM_THREADS": str(len(cpus)), "LEAN_NATIVE_GPU": "require" if gpu else "off"})
-        while q.poll() is None:
-            if gpu and not used:
-                try: used = any("nvidia-uvm" in os.readlink(f) for f in Path(f"/proc/{q.pid}/fd").iterdir())
-                except OSError: pass
-            if time.monotonic() > end: q.kill(); q.wait(); return f"no answer within {LIMIT:g} s"
-            time.sleep(0.002)
-        err.seek(0)
-        if q.returncode: return f"exit {q.returncode}: {err.read()[-200:].strip()}"
-    if gpu and not used: return "did not open the GPU: it ran on the CPU"
+def probe(p, cell, n, cpus, native): return bench.cannot(p, cell, n, cpus, native, LIMIT)
 def run(a):
     out = ROOT / a.out; failed = {}; built = {}; info = json.loads((ROOT / "build/build.json").read_text()); opened = set()
     for k in info.get("binaries", {}): built.setdefault(k.split("/")[0], set()).add(k.split("/")[1])
