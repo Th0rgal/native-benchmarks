@@ -18,6 +18,8 @@ How close does a naive program get to expert machine code? Thirteen small progra
 | `nqueens` | bitmasks and symmetry |
 | `expr_trees` | compose the passes, reuse nodes in place |
 
+The published DGX Spark times (`results/spark.json`, `RESULTS.md`) are older than the one-pass expert C for `compaction`, which is 2.2 to 2.6 times faster on one core.
+
 The suite runs on two machines: a [lean.ci](https://lean.ci) virtual machine (AMD Ryzen 9 9950X, x86-64), which gives the main results, and a DGX Spark (ARM), which also has the CUDA versions. The expert C is written for each machine's vector instructions, in `expert_x86.c` where the two differ.
 
 Results: [`RESULTS.md`](RESULTS.md). What lean-native is missing: [`GAPS.md`](GAPS.md).
@@ -71,7 +73,7 @@ tests/check_all.sh; tests/check_cuda.sh
 Then write the tables and the website data:
 
 ```bash
-python3 runner/report.py results/results.json results/spark.json > RESULTS.md Its `compaction` times for expert C are from before the one-pass version of 26 December 2026, which is about 2.2 to 2.6 times faster on one core.
+python3 runner/report.py results/results.json results/spark.json > RESULTS.md
 python3 runner/export_site.py <site data directory>
 ```
 
