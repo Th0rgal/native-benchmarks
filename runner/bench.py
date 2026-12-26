@@ -247,7 +247,7 @@ def main():
             for q, v in got.items(): t[q].append(v[0]); dev[q] += v[1:]
         if watch: watch.stop()
         full = len(t["A/A"]) >= a.rounds
-        if not t["A/A"]: print(f"{p:15} {cell:13} NO CLEAN ROUNDS: {dropped[-1]}", flush=True); res["cells"].append({"program": p, "cell": cell, "n": n, "complete": False, "dropped": dropped}); save(o, res); continue
+        if not t["A/A"]: print(f"{p:15} {cell:13} NO CLEAN ROUNDS: {dropped[-1]}", flush=True); res["cells"].append({"program": p, "cell": cell, "n": n, "complete": False, **({"unmeasured": unmeasured} if unmeasured else {}), "dropped": dropped}); save(o, res); continue
         med = {q: st.median(v) for q, v in t.items()}; first = impls[0][0]
         noise = abs(med["A/A"] - med[first]) / min(med["A/A"], med[first])
         res["cells"].append({"program": p, "cell": cell, "n": n, "cpus": cpus, "threads": len(cpus), "complete": full, "max_other_cores": MAX_OTHER, "aa_noise": round(noise, 4), "digest": want[impls[0][1]][2],

@@ -73,12 +73,13 @@ tests/check_all.sh; tests/check_cuda.sh
 
 ### Publish a run
 
-A published run times every version and all lean-native configurations in the same rounds. Put the commits that `runner/lanes.json` names in `LEAN_NATIVE_DIR` (the first) and `LANES_DIR/<id>` (the others), with lean-native built in each, commit everything, and on each of the two machines:
+A published run times every version and all lean-native configurations in the same rounds. Put the commits that `runner/lanes.json` names in `LEAN_NATIVE_DIR` (the first) and `LANES_DIR/<id>` (the others), build them as below (`build.py` refuses one that is not complete), commit everything, and on each of the two machines:
 
 ```bash
-# configurations with LEAN_NATIVE_E2=1 also need these modules, or they compile nothing
-(cd <lanes>/lean_native_kernels && lake build lean-native LeanNative.Roadmap.Loop.WrapUser LeanNative.Roadmap.Loop.WrapUserMatmul)
-# x86-64 only: the hybrid configuration also needs its helper; without it, it silently leaves everything to LLVM
+# in each configuration's folder, what `build` lists for it in runner/lanes.json; the prototypes read some of these modules when they run
+targets(){ python3 -c 'import platform, sys; sys.path.insert(0, "runner"); import suite; print(*next(l["build"] for l in suite.lanes_on(platform.machine()) if l["id"] == sys.argv[1]))' $1; }
+for i in lean_native_hybrid lean_native_kernels; do t=$(targets $i); (cd <lanes>/$i && lake build $t); done
+# x86-64 only: the hybrid configuration also needs its helper
 (cd <lanes>/lean_native_hybrid/verification/machine-code/x86-64 && bash fetch.sh && cd entry && lake build x86-entry)
 export PUBLISH=1 LEAN_NATIVE_DIR=<production checkout> LANES_DIR=<folder with the others>
 python3 runner/build.py && tests/check_all.sh

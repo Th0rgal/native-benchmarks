@@ -1,7 +1,7 @@
 """Markdown tables from one result file per machine; runner/publish.py writes RESULTS.md with it. Usage: runner/report.py FILE.json [...]"""
 import json, statistics, sys
 from pathlib import Path
-from suite import LANES
+from suite import LANES, PROGRAMS
 SHORT = {"lean_native": "lean-native LLVM only", "lean_native_hybrid": "hybrid (experimental)", "lean_native_kernels": "special kernels (prototype)"}
 COLS = [("c_naive", "C"), ("rust", "Rust"), ("zig", "Zig"), ("rattle", "Rattle"), ("lean_stock", "Lean"), *((l["id"], SHORT.get(l["id"], l["id"])) for l in LANES), ("python", "Python"), ("c_expert", "expert C"), ("cuda", "CUDA C")]
 def us(ns): return "–" if ns is None else f"{ns / 1e3:,.2f}" if ns < 1e5 else f"{ns / 1e3:,.0f}"
@@ -14,7 +14,7 @@ def machine(path, name, outdated):
     print()
     for p, i in outdated.items(): print(f"**{p} has changed since this run** ({', '.join(i)}); its times are those of the old source, and there is no ratio to an expert version that changed.\n")
     for cell in dict.fromkeys(c for _, c in cells):
-        here = [p for p, c in cells if c == cell]; cols = [c for c in COLS if any(med(p, cell, c[0]) for p in here)]; expert = "cuda" if cell == "large-gpu" else "c_expert"
+        here = [p for p in PROGRAMS if (p, cell) in cells]; cols = [c for c in COLS if any(med(p, cell, c[0]) for p in here)]; expert = "cuda" if cell == "large-gpu" else "c_expert"
         size, where = cell.split("-"); print(f"### {size.capitalize()} inputs, {'GPU' if where == 'gpu' else where.replace('core', ' core' if where == '1core' else ' cores')}\n")
         ratio = lambda p: f"{med(p, cell, 'lean_native') / med(p, cell, expert):,.1f}x" if med(p, cell, "lean_native") and expert not in outdated.get(p, []) else "–"
         table(["Program", "n"] + [n for _, n in cols] + ["LLVM only / expert"], [[p, f"{cells[p, cell]['n']:,}"] + [us(med(p, cell, i)) for i, _ in cols] + [ratio(p)] for p in here])

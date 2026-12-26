@@ -94,10 +94,11 @@ def check_lanes(git):
     if switches(): raise SystemExit(f"PUBLISH=1 sets the switches itself: unset {', '.join(switches())}")
     for l in LANES:
         if (l["id"] in MORE or l is LANES[0]) and wanted(l["id"]) and (have := git(checkout(l["id"]))) != l["commit"]: raise SystemExit(f"{checkout(l['id'])} is at {have}, and lanes.json names {l['commit']} for {l['id']}")
-def check_fresh(t, LEAN_NATIVE=LEAN_NATIVE):
-    """The compiler has to come from the commit that is recorded, not from what was checked out before."""
-    r = subprocess.run([str(Path(t["lean"]).parent / "lake"), "build", "--no-build", "lean-native"], cwd=LEAN_NATIVE, capture_output=True, text=True, env={**os.environ, "PATH": f"{Path(t['lean']).parent}:{os.environ['PATH']}"})
-    if r.returncode: raise SystemExit(f"lean-native in {LEAN_NATIVE} is not built from the files checked out there: run `lake build lean-native`\n{(r.stdout + r.stderr)[-600:]}")
+def check_fresh(t, LEAN_NATIVE=LEAN_NATIVE, targets=("lean-native",), files=()):
+    """The compiler, and what it reads when it runs, has to come from the commit that is recorded, not from what was checked out before."""
+    if gone := [f for f in files if not (LEAN_NATIVE / f).exists()]: raise SystemExit(f"{LEAN_NATIVE} has no {', '.join(gone)}: see \"Publish a run\" in README.md")
+    r = subprocess.run([str(Path(t["lean"]).parent / "lake"), "build", "--no-build", *targets], cwd=LEAN_NATIVE, capture_output=True, text=True, env={**os.environ, "PATH": f"{Path(t['lean']).parent}:{os.environ['PATH']}"})
+    if r.returncode: raise SystemExit(f"lean-native in {LEAN_NATIVE} is not built from the files checked out there: run `lake build {' '.join(targets)}`\n{(r.stdout + r.stderr)[-600:]}")
 def main(only):
     B.mkdir(exist_ok=True); (ROOT / "results").mkdir(exist_ok=True)
     check_cpu(); t = tools(); git = lambda d: sh(["git", "-C", d, "describe", "--always", "--dirty", "--abbrev=40"]).strip()
@@ -108,7 +109,7 @@ def main(only):
     if wanted("lean_native"): check_fresh(t)
     for i in MORE:
         if (a := (checkout(i) / "lean-toolchain").read_text()) != (b := (LEAN_NATIVE / "lean-toolchain").read_text()): raise SystemExit(f"{i} needs {a.strip()} and lean_native {b.strip()}: they cannot share one run")
-        check_fresh(t, checkout(i))
+        check_fresh(t, checkout(i), MORE[i]["build"], MORE[i].get("files", []))
     env = {**os.environ, "LEAN_NATIVE_TELEMETRY": "off", "LEAN_NUM_THREADS": "1",
            "PATH": f"{Path(t['lean']).parent}:{os.environ['PATH']}", "ZIG_LOCAL_CACHE_DIR": str(B / "zig-cache"), "ZIG_GLOBAL_CACHE_DIR": str(B / "zig-cache")}
     for f in [B / "build.json", B / "probe"] + [B / f"{p}.{i}{x}" for p in PROGRAMS for i in (*IMPLS, *(l["id"] for l in LANES[1:])) for x in ("", ".receipt.json")]: f.unlink(missing_ok=True)

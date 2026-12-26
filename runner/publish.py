@@ -22,6 +22,7 @@ SCHEMA = "native-benchmarks.dataset.v4"
 MACHINES = {"x86": (host.LEAN_CI, "x86_64"), "arm": (host.SPARK, "aarch64")}
 FILES = {"lean": "naive.lean", "c": "naive.c", "rust": "naive.rs", "zig": "naive.zig", "python": "naive.py", "expert": "expert.c", "expert_x86": "expert_x86.c", "cuda": "expert.cu"}
 USED = {"c_naive": ["c", "io"], "c_expert": ["expert", "io"], "cuda": ["cuda", "io"], "rust": ["rust"], "rattle": ["rust"], "zig": ["zig"], "python": ["python"]}  # every lean version: lean
+HARNESS = {"c_naive": ["common.h"], "c_expert": ["common.h", "par.h"], "cuda": ["common.h", "gpu.h"], "rust": ["harness.rs"], "rattle": ["harness.rs"], "zig": ["harness.zig"], "python": ["harness.py"]}  # every lean version: harness.lean.*
 NOISY = 0.05  # A/A difference above which the page marks a cell
 OUT = ("results/dataset.json", "results/sources.json", "RESULTS.md")
 def git(*a, ok=(0,)):
@@ -41,23 +42,24 @@ def path(p, impl, x86):
 def files(p, impl, x86, t):
     fs = path(p, impl, x86)
     if fs is None: fs = [next(f for f in (f"programs/{p}/expert_x86.c", f"programs/{p}/expert.c") if f in t), f"programs/{p}/io.h"]
-    return {f: t.get(f) for f in fs + [f for f in t if f.startswith("common/")]}
-def build_kind(i, l):
-    """production or prototype. An experimental commit can be gone from lean-native; the production one has to be there."""
-    try: return accept.kind(l["commit"], os.environ.get("LEAN_NATIVE_DIR") or str(ROOT.parent / "lean-native"), l["switches"])
-    except SystemExit:
-        if i == "lean_native": raise
-        return "prototype"
+    return {f: t.get(f) for f in fs + [f"common/{h}" for h in HARNESS.get(base(impl), ["harness.lean.head", "harness.lean.tail"])]}
 def mislabelled(have):
-    """The lane lean_native is the production compiler, and no other one is."""
+    """The lane lean_native is the production compiler. No other one is called that, even if its commit is merged later."""
+    if "lean_native" not in have: yield "no production lean-native"
     for i, l in have.items():
-        k = build_kind(i, l)
-        if (l["kind"] == "production") != (k == "production"): yield f"{i} is called {l['kind']}, but {l['commit'][:12]} is a {k} build"
-        elif (i == "lean_native") != (k == "production"): yield f"{i} is a {k} build"
+        if i != "lean_native":
+            if l["kind"] == "production": yield f"{i} is called production"
+        elif (k := accept.kind(l["commit"], os.environ.get("LEAN_NATIVE_DIR") or str(ROOT.parent / "lean-native"), l["switches"])) != "production" or l["kind"] != k: yield f"{i} is called {l['kind']}, and {l['commit'][:12]} is a {k} build"
+def one_compiler(r):
+    """The file names one build of the production compiler everywhere, without switches."""
+    have = r["lanes"].get("lean_native", {}); one = r.get("lean_native", {})
+    if r["versions"].get("lean-native") != have.get("commit"): yield "two different commits for lean_native"
+    if one.get("switches") != {} or one.get("sha256") != have.get("sha256"): yield "lean_native was built with switches, or with two different compilers"
 def named(suite, arch):
     """The configurations that lanes.json asked for when the run was made."""
-    return {l["id"]: l for l in lanes_on(arch, git("show", f"{suite}:runner/lanes.json").stdout) if arch in l["arch"]}
-def ndebug(r): return all("-DNDEBUG" in " ".join(c) for k, c in r.get("commands", {}).items() if k.endswith("/lean_stock")) and "commands" in r
+    text = git("show", f"{suite}:runner/lanes.json", ok=(0, 128)).stdout  # nothing for a suite from before that file
+    return {l["id"]: l for l in lanes_on(arch, text) if arch in l["arch"]} if text else {}
+def ndebug(r, programs=PROGRAMS): return all("-DNDEBUG" in " ".join(r.get("commands", {}).get(f"{p}/lean_stock", [])) for p in programs)
 def sha(x): return isinstance(x, str) and re.fullmatch("[0-9a-f]{64}", x)
 def invalid(r, key):
     """Everything that keeps a run from being published."""
@@ -76,15 +78,15 @@ def invalid(r, key):
             if i not in got or i not in want: yield f"{i} was not measured" if i in want else f"{i} is not in lanes.json"
             elif x := [k for k in ("commit", "switches", "kind") if want[i][k] != got[i][k]]: yield f"{i} has another {' and '.join(x)} than lanes.json"
     have = r.get("lanes", {})
-    if "lean_native" not in have: yield "no production lean-native"
     yield from mislabelled(have)
-    one = r.get("lean_native", {})
-    if one.get("switches") != {} or one.get("sha256") != have.get("lean_native", {}).get("sha256"): yield "lean_native was built with switches, or with two different compilers"
+    yield from one_compiler({"lanes": {}, **r})
+    failed = set(r.get("failed", {}))
+    if x := failed & r["binaries"].keys(): yield f"did not compile, and has a binary: {', '.join(sorted(x))}"
+    if x := [i for i in have if all(f"{p}/{i}" in failed for p in PROGRAMS)]: yield f"compiled no program, so something it needs was not built: {', '.join(x)}"
     if x := [i for i, l in have.items() if not sha(l["sha256"])] + [k for k, h in r["binaries"].items() if not sha(h)]: yield f"no valid hash: {', '.join(x)}"
     if not ndebug(r): yield "stock Lean was built without -DNDEBUG"
-    if r.get("versions", {}).get("lean-native") != have.get("lean_native", {}).get("commit"): yield "two different commits for lean_native"
     best = {int(k): v for k, v in r.get("probe", {}).get("best_ns", {}).items()}
-    if x86 and (1 not in best or r["probe"].get("limit", math.inf) > accept.PROBE_LIMIT): yield "no probe for neighbours, or a loose limit for it"
+    if x86 and (1 not in best or not r["probe"].get("limit", math.inf) <= accept.PROBE_LIMIT or not all(0 < v < math.inf for v in best.values())): yield "no probe for neighbours, or a loose limit for it"
     cells = {(c["program"], c["cell"]): c for c in r["cells"]}; plan = list(contents(x86, list(have), every=True))
     if len(cells) != len(r["cells"]): yield "a case is in the file more than once"
     if x := cells.keys() - {(p, cell) for p, cell, _ in plan}: yield f"unexpected: {', '.join(sorted('/'.join(k) for k in x))}"
@@ -105,12 +107,14 @@ def invalid(r, key):
             continue
         if c["threads"] != (1 if cell.endswith("-1core") else 8 if x86 else 10): yield f"{name}: {c['threads']} threads"
         if not c.get("digest"): yield f"{name}: the answer was not recorded"
-        if c.get("max_other_cores", math.inf) > accept.MAX_OTHER: yield f"{name}: too much other work was allowed"
+        if not c.get("max_other_cores", math.inf) <= accept.MAX_OTHER: yield f"{name}: too much other work was allowed"
         if x86:
             if "probe_max_ns" not in c: yield f"{name}: no probe for neighbours"
-            elif 1 in best and (s := bench.slowdown(best, c["probe_max_ns"], c["threads"])) > accept.PROBE_LIMIT: yield f"{name}: the probe was {100 * (s - 1):.0f}% slow"
+            elif c["threads"] not in best: yield f"{name}: no probe on {c['threads']} cores"
+            elif 1 in best and not (s := bench.slowdown(best, c["probe_max_ns"], c["threads"])) <= accept.PROBE_LIMIT: yield f"{name}: the probe was {100 * (s - 1):.0f}% slow"
         for i in impls:
             if i in gone: continue
+            if f"{p}/{base(i)}" in failed: yield f"{name}: {i} did not compile, and the case does not say so"
             if len(c["results"].get(i, {}).get("samples_ns", [])) != r["rounds"]: yield f"{name}: {i} does not have {r['rounds']} rounds"
             elif not all(math.isfinite(x) and x > 0 for x in c["results"][i]["samples_ns"]): yield f"{name}: {i} has impossible times"
             elif c["results"][i]["median_ns"] != statistics.median(c["results"][i]["samples_ns"]): yield f"{name}: the median of {i} is not that of its samples"
@@ -132,7 +136,7 @@ def published(key, file, r, now):
     x86 = key == "x86"; then = tree(r["suite"]); have = r["lanes"]; programs = {}; outdated = {}
     known = ["c_naive", "rust", "zig", "rattle", "lean_stock", *(l["id"] for l in LANES), *(i for i in have if i not in {l["id"] for l in LANES}), "python", "c_expert", "cuda"]
     for p in PROGRAMS:
-        if old := [i for i in known if files(p, i, x86, then) != files(p, i, x86, now) and not (i == "cuda" and p not in CUDA)]: outdated[p] = old
+        if old := [i for i in known if files(p, i, x86, then) != files(p, i, x86, now) and not (i == "cuda" and (x86 or p not in CUDA)) and (x86 or i != "rattle")]: outdated[p] = old
     for c in r["cells"]:
         p, cell = c["program"], c["cell"]; res = c.get("results", {}) if c["complete"] else {}; exp = "cuda" if cell == "large-gpu" else "c_expert"; times = {}; missing = {}
         for i in known:
@@ -142,6 +146,7 @@ def published(key, file, r, now):
                 for name, ref in (("vs_naive", "c_naive"), ("vs_expert", exp)):
                     if ref in res and not (ref == exp and exp in outdated.get(p, [])): t[name] = interval([a / b for a, b in zip(s, res[ref]["samples_ns"], strict=True)], 5)
             elif j in c.get("unmeasured", {}): missing[i] = c["unmeasured"][j]
+            elif f"{p}/{i}" in r["failed"]: missing[i] = bench.uncompiled(r, p, i)
             elif not c["complete"] and i in have or not c["complete"] and i == exp: missing[i] = DISTURBED
             elif i.startswith("lean_native"): missing[i] = next((l.get("missing", {}).get(MACHINES[key][1]) for l in lanes_on(MACHINES[key][1]) if l["id"] == i), None) or "not in this run"
             elif why := absent(p, cell, i, x86): missing[i] = why
@@ -153,7 +158,7 @@ def published(key, file, r, now):
             if i < j and (s := [p for p in PROGRAMS if r["binaries"].get(f"{p}/{i}") == r["binaries"].get(f"{p}/{j}") is not None]): same.setdefault(j, {})[i] = s
     flags = {i: re.sub(r"\bmax_subarray\b", "<program>", " && ".join(c)) for k, c in r["commands"].items() for q, i in [k.split("/")] if q == "max_subarray"} | {i: re.sub(r"\bmatmul\b", "<program>", " && ".join(c)) for k, c in r["commands"].items() for q, i in [k.split("/")] if (q, i) == ("matmul", "cuda")}
     return {"file": file, "date": r["date"], "rounds": r["rounds"], "suite": r["suite"], "host": r["host"], "versions": r["versions"], "commands": flags,
-            "lanes": {i: {**{k: v for k, v in next((l for l in lanes_on(MACHINES[key][1]) if l["id"] == i), {}).items() if k in ("label", "branch", "note")}, **l, **({"same_program_as": same[i]} if i in same else {})} for i, l in have.items()},
+            "lanes": {i: {**{k: v for k, v in named(r["suite"], MACHINES[key][1])[i].items() if k in ("label", "branch", "note")}, **l, **({"same_program_as": same[i]} if i in same else {})} for i, l in have.items()},
             "outdated": outdated, "programs": {p: programs[p] for p in PROGRAMS}}
 def past(files_):
     """One entry per run with a production compiler, oldest first. Times of one entry come from one run."""
@@ -165,9 +170,9 @@ def past(files_):
         for c in r["cells"]:
             if c["complete"] and (t := {i: float(f"{statistics.median(v['samples_ns']):.5g}") for i, v in c["results"].items() if i in ("c_naive", "c_expert", "cuda", "lean_stock") or i.startswith("lean_native")}): cells.setdefault(c["program"], {})[c["cell"]] = t
         lanes = r.get("lanes") or {"lean_native": {"commit": r["versions"]["lean-native"], "switches": r.get("lean_native", {}).get("switches", {})}}
-        if not r.get("lanes"): lanes["lean_native"]["kind"] = build_kind("lean_native", lanes["lean_native"])
-        if bad := list(mislabelled(lanes)): raise SystemExit(f"{f}: {'; '.join(bad)}")
-        notes = ([] if clean else ["the suite had local changes, so its expert versions are not identified"]) + (["stock Lean was built without -DNDEBUG, which makes it slower than in later runs"] if not ndebug(r) and any("lean_stock" in t for x in cells.values() for t in x.values()) else [])
+        if not r.get("lanes"): lanes["lean_native"]["kind"] = "production"  # checked on the next line
+        if bad := list(mislabelled(lanes)) + (list(one_compiler(r)) if r.get("lanes") else []): raise SystemExit(f"{f}: {'; '.join(bad)}")
+        notes = ([] if clean else ["the suite had local changes, so its expert versions are not identified"]) + (["stock Lean was built without -DNDEBUG, which makes it slower than in later runs"] if not ndebug(r, [p for p, x in cells.items() if any("lean_stock" in t for t in x.values())]) else [])
         out.append({"file": f, "machine": key, "date": r["date"], "rounds": r["rounds"], "cpu": r["host"]["cpu"], "suite": r["suite"], **({"note": "; ".join(notes)} if notes else {}),
                     "compilers": {i: {k: l[k] for k in ("commit", "kind")} for i, l in lanes.items()},
                     "experts": {p: then.get(f"programs/{p}/expert_x86.c" if key == "x86" and f"programs/{p}/expert_x86.c" in then else f"programs/{p}/expert.c", "")[:12] for p in cells} if clean else {},

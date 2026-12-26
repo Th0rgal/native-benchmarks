@@ -17,9 +17,15 @@ def run(key, suite, date="2026-12-26T00:00:00Z"):
         for i in [*impls, *gone]: bins[f"{p}/{i.removesuffix('_gpu')}"] = h(p + i.removesuffix("_gpu"))
     main = LANES[0]["commit"]
     return {"schema": "native-benchmarks.v2", "date": date, "rounds": 11, "host": {"machine": publish.MACHINES[key][0], "cpu": "cpu"}, "planned": [f"{c['program']}/{c['cell']}" for c in cells], "suite": suite, "target_cpu": "default", "failed": {},
-            "probe": {"limit": 1.1, "best_ns": {"1": 1}}, "lean_native": {"sha256": h("lean_native"), "switches": {}}, "versions": {"lean-native": main, "clang": "1"}, "lanes": {l["id"]: {"commit": l["commit"], "kind": l["kind"], "switches": l["switches"], "sha256": h(l["id"])} for l in lanes_on("x86_64" if x86 else "aarch64") if l["id"] in ids},
+            "probe": {"limit": 1.1, "best_ns": {"1": 1, "8": 1}}, "lean_native": {"sha256": h("lean_native"), "switches": {}}, "versions": {"lean-native": main, "clang": "1"}, "lanes": {l["id"]: {"commit": l["commit"], "kind": l["kind"], "switches": l["switches"], "sha256": h(l["id"])} for l in lanes_on("x86_64" if x86 else "aarch64") if l["id"] in ids},
             "binaries": bins, "commands": {k: [f"cc -DNDEBUG {k}"] for k in bins}, "cells": cells}
 PROTOTYPES = {l["commit"] for a in ("x86_64", "aarch64") for l in lanes_on(a)[1:]} | {"1" * 40}
+def none(r):
+    """The kernels configuration compiled nothing."""
+    r["failed"] = {f"{p}/lean_native_kernels": "no library" for p in PROGRAMS}
+    for k in r["failed"]: del r["binaries"][k]
+    for c in r["cells"]:
+        if c["results"].pop("lean_native_kernels", None): c["unmeasured"]["lean_native_kernels"] = "did not compile: no library"
 class Publish(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -58,9 +64,9 @@ class Publish(unittest.TestCase):
         self.good = copy.deepcopy(self.r["x86"])
         for why, f in (("10 rounds", lambda r: r.update(rounds=10)), ("suite was changed", lambda r: r.update(suite=self.head + "-dirty")), ("not part of this history", lambda r: r.update(suite="0" * 40)),
                        ("incomplete: divisor_sum/small-1core", lambda r: r["cells"][0].update(complete=False)), ("was not measured", lambda r: (r["cells"].pop(0), r["planned"].pop(0))), ("does not have 11 rounds", lambda r: r["cells"][0]["results"]["rust"]["samples_ns"].pop()),
-                       ("impossible times", lambda r: r["cells"][0]["results"]["rust"]["samples_ns"].__setitem__(0, 0)), ("is called production, but", lambda r: r["lanes"]["lean_native"].update(switches={"LEAN_NATIVE_E2": "1"})),
-                       ("is called production, but", lambda r: r["lanes"]["lean_native_kernels"].update(kind="production")), ("TARGET_CPU", lambda r: r.update(target_cpu="native")), ("did not compile", lambda r: r.update(failed={"a/b": "x"})), ("loose limit", lambda r: r["probe"].update(limit=9)),
-                       ("lean_native is a prototype build", lambda r: (r["lanes"]["lean_native"].update(r["lanes"]["lean_native_kernels"]), r["versions"].update({"lean-native": r["lanes"]["lean_native"]["commit"]}))),
+                       ("impossible times", lambda r: r["cells"][0]["results"]["rust"]["samples_ns"].__setitem__(0, 0)), ("and 8954f5bd48bd is a prototype build", lambda r: r["lanes"]["lean_native"].update(switches={"LEAN_NATIVE_E2": "1"})),
+                       ("lean_native_kernels is called production", lambda r: r["lanes"]["lean_native_kernels"].update(kind="production")), ("TARGET_CPU", lambda r: r.update(target_cpu="native")), ("did not compile", lambda r: r.update(failed={"a/b": "x"})), ("loose limit", lambda r: r["probe"].update(limit=9)),
+                       ("lean_native is called specialised", lambda r: (r["lanes"]["lean_native"].update(r["lanes"]["lean_native_kernels"]), r["versions"].update({"lean-native": r["lanes"]["lean_native"]["commit"]}))),
                        ("built with switches", lambda r: r["lean_native"].update(switches={"LEAN_NATIVE_E2": "1"})), ("two different compilers", lambda r: r["lean_native"].update(sha256=h("x"))), ("without -DNDEBUG", lambda r: r["commands"].update({"matmul/lean_stock": ["cc"]})),
                        ("lean_native_hybrid was not measured", lambda r: r["lanes"].pop("lean_native_hybrid")), ("another commit than lanes.json", lambda r: r["lanes"]["lean_native_hybrid"].update(commit="1" * 40)), ("another switches than lanes.json", lambda r: r["lanes"]["lean_native_kernels"].update(switches={})),
                        ("impossible date", lambda r: r.update(date="2999-01-01T00:00:00Z")), ("impossible date", lambda r: r.update(date="2026-12-26T00:00:00")),
@@ -70,6 +76,8 @@ class Publish(unittest.TestCase):
                        ("no valid hash", lambda r: r["binaries"].update({"matmul/rust": ""})), ("not that of its samples", lambda r: r["cells"][0]["results"]["rust"].update(median_ns=1.0)),
                        ("more than once", lambda r: r["cells"].insert(0, {**r["cells"][0], "threads": 9})), ("unexpected: divisor_sum/small-9core", lambda r: r["cells"].append({**r["cells"][0], "cell": "small-9core"})),
                        ("nothing was discarded", lambda r: r["cells"][2].update(complete=False)), ("n is -1", lambda r: r["cells"][2].update(complete=False, dropped=["noise"], n=-1)),
+                       ("compiled no program", lambda r: none(r)), ("has a binary", lambda r: r.update(failed={"expr_trees/lean_native_hybrid": "x"})), ("the case does not say so", lambda r: r.update(failed={"expr_trees/lean_native_hybrid": "x"})),
+                       ("without -DNDEBUG", lambda r: r["commands"].pop("matmul/lean_stock")), ("no probe on 8", lambda r: r["probe"]["best_ns"].pop("8")), ("loose limit", lambda r: r["probe"].update(limit=float("nan"))),
                        ("no probe", lambda r: r["probe"].pop("best_ns")), ("no probe", lambda r: r["cells"][0].pop("probe_max_ns")), ("the probe was 50% slow", lambda r: r["cells"][0].update(probe_max_ns=1.5)), ("another answer", lambda r: r["cells"][2].update(digest="8")),
                        ("rust has no time", lambda r: (r["cells"][0]["results"].pop("rust"), r["cells"][0]["unmeasured"].update(rust="slow"))), ("another answer", lambda r: r["cells"][0].update(digest="8"))):
             with self.subTest(why): change(f); self.refused(why)
@@ -78,9 +86,20 @@ class Publish(unittest.TestCase):
         r["failed"] = {"expr_trees/lean_native_hybrid": "unexpected"}; del r["binaries"]["expr_trees/lean_native_hybrid"]
         for c in r["cells"]:
             if c["program"] == "expr_trees": del c["results"]["lean_native_hybrid"]; c["unmeasured"]["lean_native_hybrid"] = "did not compile: unexpected"
+        # Without one clean round an older bench.py did not write why a version was left out.
+        i = next(i for i, c in enumerate(r["cells"]) if (c["program"], c["cell"]) == ("expr_trees", "large-8core")); r["cells"][i] = {"program": "expr_trees", "cell": "large-8core", "n": PROGRAMS["expr_trees"][1], "complete": False, "dropped": ["noise"]}
         self.save(); self.cli("write"); self.cli("check"); m = json.loads((self.d / "results/dataset.json").read_text())["machines"]["x86"]["programs"]
         c = m["matmul"]["large-8core"]; self.assertEqual(c["times"], {}); self.assertEqual({c["missing"][i] for i in ("c_expert", "lean_native", "lean_native_hybrid")}, {publish.DISTURBED}); self.assertEqual(c["missing"]["rust"], "uses one core only")
-        self.assertEqual(m["expr_trees"]["small-1core"]["missing"]["lean_native_hybrid"], "did not compile: unexpected")
+        self.assertEqual(m["expr_trees"]["small-1core"]["missing"]["lean_native_hybrid"], "did not compile: unexpected"); self.assertEqual(m["expr_trees"]["large-8core"]["missing"]["lean_native_hybrid"], "did not compile: unexpected")
+    def test_a_prototype_that_is_merged_later_stays_what_it_was(self):
+        with mock.patch.object(accept, "kind", lambda *a: "production"): d = publish.make()[0]
+        self.assertEqual(d["machines"]["x86"]["lanes"]["lean_native_hybrid"]["kind"], "experimental")
+    def test_only_the_versions_that_use_a_file_are_outdated_by_it(self):
+        def outdated(f): t = self.d / f; old = t.read_text(); t.write_text(old + "\n"); m = publish.make()[0]["machines"]; t.write_text(old); return m["x86"]["outdated"], m["arm"]["outdated"]
+        self.assertEqual(outdated("programs/matmul/expert.cu"), ({}, {"matmul": ["cuda"]}))
+        x86, arm = outdated("common/harness.py"); self.assertEqual(x86, {p: ["python"] for p in PROGRAMS}); self.assertEqual(arm, x86)
+        x86, arm = outdated("common/harness.rs"); self.assertEqual((x86["life"], arm["life"]), (["rust", "rattle"], ["rust"]))
+        self.assertEqual(outdated("common/probe.c"), ({}, {}))
     def test_only_the_newest_run_counts_and_files_are_not_mixed(self):
         old = run("x86", self.head, "2026-12-24T00:00:00Z")
         for c in old["cells"]:
