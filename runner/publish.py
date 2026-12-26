@@ -48,11 +48,11 @@ def invalid(r, key):
     if why := host.problem(r, machine): yield why
     if r.get("schema") != "native-benchmarks.v2": yield f"schema {r.get('schema')}"
     if "target_cpu" not in r: yield "the target CPU was not recorded"
-    if r.get("failed"): yield f"did not compile: {', '.join(r['failed'])}"
+    if gone := [k for k in r.get("failed", {}) if not k.split("/")[1].startswith("lean_native_")]: yield f"did not compile: {', '.join(gone)}"
     if r["rounds"] < accept.ROUNDS: yield f"{r['rounds']} rounds, {accept.ROUNDS} are needed"
     if not re.fullmatch("[0-9a-f]{40}", r.get("suite", "")): yield f"the suite was changed, or its commit was not recorded: {r.get('suite')}"
     elif git("merge-base", "--is-ancestor", r["suite"], "HEAD", ok=(0, 1, 128)).returncode: yield f"the suite commit {r['suite'][:12]} is not part of this history"
-    if gone := host.missing(r): yield f"incomplete: {', '.join(gone)}"
+    if gone := [c for c in host.missing(r) if c.endswith("-1core") or not re.fullmatch(r"\w+/large-\w+", c) or c not in {f"{x['program']}/{x['cell']}" for x in r["cells"]}]: yield f"incomplete: {', '.join(gone)}"
     have = r.get("lanes", {})
     if "lean_native" not in have: yield "no production lean-native"
     repo = os.environ.get("LEAN_NATIVE_DIR") or str(ROOT.parent / "lean-native")
@@ -79,6 +79,7 @@ def invalid(r, key):
         if x := set(c["results"]) - set(impls): yield f"{name}: unexpected {', '.join(sorted(x))}"
 def interval(samples, digits):
     m, lo, hi = accept.interval(samples); return [float(f"{x:.{digits}g}") for x in (m, lo, hi)]
+DISTURBED = "other work on the machine disturbed too many runs"  # why a case on several cores or on the GPU has no times
 def absent(p, cell, impl, x86):
     """Why a version is not timed in a cell, by design."""
     naive = PROGRAMS[p][2]
@@ -94,7 +95,7 @@ def published(key, file, r, now):
     for p in PROGRAMS:
         if old := [i for i in known if files(p, i, x86, then) != files(p, i, x86, now) and not (i == "cuda" and p not in CUDA)]: outdated[p] = old
     for c in r["cells"]:
-        p, cell = c["program"], c["cell"]; res = c["results"]; exp = "cuda" if cell == "large-gpu" else "c_expert"; times = {}; missing = {}
+        p, cell = c["program"], c["cell"]; res = c.get("results", {}) if c["complete"] else {}; exp = "cuda" if cell == "large-gpu" else "c_expert"; times = {}; missing = {}
         for i in known:
             j = f"{i}_gpu" if cell == "large-gpu" and i.startswith("lean_native") else i
             if j in res:
@@ -102,10 +103,11 @@ def published(key, file, r, now):
                 for name, ref in (("vs_naive", "c_naive"), ("vs_expert", exp)):
                     if ref in res and not (ref == exp and exp in outdated.get(p, [])): t[name] = interval([a / b for a, b in zip(s, res[ref]["samples_ns"], strict=True)], 5)
             elif j in c.get("unmeasured", {}): missing[i] = c["unmeasured"][j]
+            elif not c["complete"] and i in have or not c["complete"] and i == exp: missing[i] = DISTURBED
             elif i.startswith("lean_native"): missing[i] = next((l.get("missing", {}).get(MACHINES[key][1]) for l in lanes_on(MACHINES[key][1]) if l["id"] == i), None) or "not in this run"
             elif why := absent(p, cell, i, x86): missing[i] = why
             else: missing[i] = "not in this run"
-        programs.setdefault(p, {})[cell] = {"n": c["n"], "threads": c["threads"], "aa_noise": c["aa_noise"], "discarded_runs": len(c["dropped"]), **({"noisy": True} if c["aa_noise"] > NOISY else {}), "expert": exp, "times": times, "missing": missing}
+        programs.setdefault(p, {})[cell] = {"n": c["n"], **({"threads": c["threads"], "aa_noise": c["aa_noise"]} if c["complete"] else {}), "discarded_runs": len(c["dropped"]), **({"noisy": True} if c["complete"] and c["aa_noise"] > NOISY else {}), "expert": exp, "times": times, "missing": missing}
     same = {}
     for i in have:
         for j in have:

@@ -60,6 +60,14 @@ class Publish(unittest.TestCase):
                        ("is called production, but", lambda r: r["lanes"]["lean_native_kernels"].update(kind="production")), ("TARGET_CPU", lambda r: r.update(target_cpu="native")), ("did not compile", lambda r: r.update(failed={"a/b": "x"})), ("loose limit", lambda r: r["probe"].update(limit=9)),
                        ("rust has no time", lambda r: (r["cells"][0]["results"].pop("rust"), r["cells"][0]["unmeasured"].update(rust="slow"))), ("another answer", lambda r: r["cells"][0].update(digest="8"))):
             with self.subTest(why): change(f); self.refused(why)
+    def test_a_disturbed_case_on_many_cores_and_an_uncompiled_prototype_have_reasons(self):
+        r = self.r["x86"]; c = next(c for c in r["cells"] if (c["program"], c["cell"]) == ("matmul", "large-8core")); c.clear(); c.update(program="matmul", cell="large-8core", n=PROGRAMS["matmul"][1], complete=False, dropped=["noise"])
+        r["failed"] = {"expr_trees/lean_native_hybrid": "unexpected"}; del r["binaries"]["expr_trees/lean_native_hybrid"]
+        for c in r["cells"]:
+            if c["program"] == "expr_trees": del c["results"]["lean_native_hybrid"]; c["unmeasured"]["lean_native_hybrid"] = "did not compile: unexpected"
+        self.save(); self.cli("write"); self.cli("check"); m = json.loads((self.d / "results/dataset.json").read_text())["machines"]["x86"]["programs"]
+        c = m["matmul"]["large-8core"]; self.assertEqual(c["times"], {}); self.assertEqual({c["missing"][i] for i in ("c_expert", "lean_native", "lean_native_hybrid")}, {publish.DISTURBED}); self.assertEqual(c["missing"]["rust"], "uses one core only")
+        self.assertEqual(m["expr_trees"]["small-1core"]["missing"]["lean_native_hybrid"], "did not compile: unexpected")
     def test_only_the_newest_run_counts_and_files_are_not_mixed(self):
         old = run("x86", self.head, "2026-12-24T00:00:00Z")
         for c in old["cells"]:

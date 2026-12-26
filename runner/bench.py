@@ -149,12 +149,13 @@ def cannot(p, cell, n, cpus, native, limit):
         err.seek(0)
         if q.returncode: return f"exit {q.returncode}: {err.read()[-200:].strip()}"
     if gpu and not used: return "did not open the GPU: it ran on the CPU"
+def uncompiled(info, p, i): return (why := info["failed"].get(f"{p}/{i.removesuffix('_gpu')}")) and f"did not compile: {why.splitlines()[0].strip()}"
 LIMIT = float(os.environ.get("RUN_LIMIT", 20))  # seconds for two iterations of lean-native, in a run to be published
 def check_binaries(info, plan):
     """Every version that the plan needs was built, and is the file that build.py recorded."""
     if "failed" not in info: raise SystemExit("build.json is from an older build.py: run runner/build.py again")
     need = {f"{p}/{i.removesuffix('_gpu')}" for p, cell, _, _, impls in plan for i in [i for i, _ in impls] + [reference(p, cell)] if i != "python"}
-    if gone := sorted(need - set(info["binaries"])): raise SystemExit("not built: " + ", ".join(k + (" (did not compile)" if k in info["failed"] else "") for k in gone) + ". Nothing was measured.")
+    if gone := sorted(k for k in need - set(info["binaries"]) if not (PUBLISH and k in info["failed"] and k.split("/")[1].startswith("lean_native_"))): raise SystemExit("not built: " + ", ".join(k + (" (did not compile)" if k in info["failed"] else "") for k in gone) + ". Nothing was measured.")
     unchanged(info)
 def unchanged(info):
     bad = [k for k, h in info["binaries"].items() if hashlib.sha256((B / k.replace("/", ".")).read_bytes()).hexdigest() != h]
@@ -201,7 +202,7 @@ def main():
             if res["cells"]: save(o, res)
         gpu = cell.endswith("gpu"); want = {}; unmeasured = {}
         if PUBLISH:  # say why a configuration of lean-native has no time here, instead of leaving it out
-            unmeasured = {i: why for i, _ in impls if i.startswith("lean_native") and (why := cannot(p, cell, n, cpus, i, LIMIT))}
+            unmeasured = {i: why for i, _ in impls if i.startswith("lean_native") and (why := uncompiled(info, p, i) or cannot(p, cell, n, cpus, i, LIMIT))}
             impls = [(i, k) for i, k in impls if i not in unmeasured]
             for i, why in unmeasured.items(): print(f"{p:15} {cell:13} {i}: {why}", flush=True)
         for it in sorted({i for _, i in impls}):

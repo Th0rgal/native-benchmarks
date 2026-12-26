@@ -95,6 +95,10 @@ class Runner(Base):
     def test_a_version_that_was_not_built_is_named_and_nothing_is_measured(self):
         del self.info["binaries"]["p/rust"]; self.info["failed"] = {"p/rust": "error"}; (self.d / "build/build.json").write_text(json.dumps(self.info)); (self.d / "build/p.rust").unlink()
         self.assertIn("not built: p/rust (did not compile)", self.run_("bench", ok=False)); self.assertFalse((self.d / "results").exists())
+    def test_a_prototype_that_does_not_compile_is_recorded_and_the_rest_is_measured(self):
+        f = self.d / "runner/suite.py"; s = f.read_text(); s = s.replace("PUBLISH = False", "PUBLISH = True").replace('("rust", 8)]', '("rust", 8), ("lean_native_x", 8)]'); f.write_text(s)
+        self.info["failed"] = {"p/lean_native_x": "bad thing\nmore"}; (self.d / "build/build.json").write_text(json.dumps(self.info)); self.run_("bench", RETRIES="50"); c = self.read()["cells"][0]
+        self.assertEqual(c["unmeasured"], {"lean_native_x": "did not compile: bad thing"}); self.assertEqual(sorted(c["results"]), ["c_naive", "rust"])
     def test_compare_finds_a_moved_median_and_a_different_answer(self):
         self.run_("bench", RETRIES="50"); r = self.read()
         r["cells"][0]["results"]["rust"]["median_ns"] *= 1.2; (self.d / "b.json").write_text(json.dumps(r)); self.assertIn("MOVED  20.0%  p/small-1core/rust", self.run_("compare", "results/results.json", "b.json", ok=False))

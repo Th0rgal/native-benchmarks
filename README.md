@@ -86,7 +86,8 @@ python3 runner/publish.py write               # results/dataset.json, results/so
 
 - One file per machine is published, the newest in `results/runs/`. Times from two files are never combined.
 - `publish.py` refuses a run that is incomplete, was made with a changed suite, has fewer than 11 rounds, or calls a commit production that is not on lean-native's main.
-- A lean-native configuration without a time in a cell has the reason instead: no answer within `RUN_LIMIT` seconds (20), or it ran on the CPU when asked for the GPU.
+- A lean-native configuration without a time in a cell has the reason instead: no answer within `RUN_LIMIT` seconds (20), it ran on the CPU when asked for the GPU, or, for the two prototypes, the program did not compile.
+- A case on several cores or on the GPU that other work disturbed too often stays without any time, with that reason. A case on one core has to be complete.
 - If a program changes after it was measured, the dataset lists it under `outdated` and gives no ratio to an expert version that no longer exists. CI on main then fails until it is measured again, or when a run is older than 30 days.
 - Older runs stay in `results/history/`, `results/acceptance/` and `results/runs/`, and in the `history` of the dataset.
 - The website copies the dataset with an hourly job in its own repository, which opens a pull request when it has changed.

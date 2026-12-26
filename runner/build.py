@@ -82,6 +82,9 @@ def all_commands(p, t):
                           *[f"{c}={RATTLE}/bazel-bin/library/{c}/{c}.rti" for c in libs], f"{p}={rattle_source(p)},core,std"]]
     if p in GPU:
         yield "cuda", [[t["nvcc"], "-O3", "-std=c++17", "--extended-lambda", "-arch=sm_121", "-Xcompiler", "-Wno-unused-function", "-o", B / f"{p}.cuda", d / "expert.cu"]]
+def may_fail(i):
+    """A prototype that cannot compile a program does not stop a run: the reason is recorded in place of a time."""
+    return i in MORE
 def switches():
     """Settings that change what lean-native generates. A build with any of them is not the default one."""
     return {k: v for k, v in sorted(os.environ.items()) if k.startswith("LEAN_NATIVE_") and k not in ("LEAN_NATIVE_DIR", "LEAN_NATIVE_TELEMETRY", "LEAN_NATIVE_CACHE_DISABLE")}
@@ -132,5 +135,5 @@ def main(only):
     (B / "build.json").write_text(json.dumps(info, indent=1))
     print(f"built {len(jobs) - len(failed)} of {len(jobs)} binaries"); print(json.dumps(info["versions"], indent=1))
     for k, why in sorted(failed.items()): print(f"NOT BUILT {k}: " + why.splitlines()[0].strip())
-    return bool(failed)
+    return any(not may_fail(k.split("/")[1]) for k in failed)
 if __name__ == "__main__": sys.exit(main(sys.argv[1:]))
