@@ -85,11 +85,11 @@ The main suite's large inputs are too large for some of the thirteen programs in
 - lean.ci (x86-64) and DGX Spark (ARM64), small and large input. Every process is pinned to one core and told to use one thread. Several cores and the GPU are not part of this suite. x86-64 gives the main result, as in the main suite.
 - Each version is linked in the normal order and in 8 random function orders (seeds 1 to 8 of lld's `--shuffle-sections`). Within a round, all orders of all versions of a program run in random order. There are 7 rounds for the small input and 3 for the large one. The time of an order is the median over the rounds. **The time of a version is the median over the 8 random orders**, which is the mean of the fourth and the fifth. The normal order is given too, but not used in a score.
 - Every answer is compared with the expected one.
-- Limits: 10 minutes and 16 GB of memory to compile; to run, 16 GB and 10 times the wall-clock time of the stock Lean process with the same arguments, and at least 10 s. After the first timeout a version is not run again on that input.
+- Limits: 10 minutes and 16 GB of memory to compile; to run, 16 GB and **10 times stock Lean's time** for one `run`. A version whose time is above that counts as a timeout. All versions of a program do the same number of iterations on an input. A process is stopped after 10 times the wall-clock time of the stock Lean process, but not before 10 s; that is a timeout too, and the version is not run again on that input. The 10 s are never used in a score.
 
 **Target CPU.** C and stock Lean are built for the exact CPU, as in the main suite. lean-native's default is a generic CPU of the architecture. That is its production setting, so it is kept, and it counts against lean-native. To separate the two effects, stock Lean is also built for the same target as each configuration of lean-native, and the speed against that build is given next to the main one.
 
-**Configurations of lean-native are never mixed.** Each has its own table: the production compiler (LLVM only) at the frozen commit, the same at the baseline commit, the hybrid with proved machine code, and the prototype with specialised kernels. If a receipt shows that a prepared kernel replaced a loop, or if there is no receipt, the program counts as failed in the tables of the production compiler. Telemetry and the build cache of lean-native are off.
+**Configurations of lean-native are never mixed.** Each has its own table: the production compiler (LLVM only) at the frozen commit, the same at the baseline commit, the hybrid with proved machine code, and the prototype with specialised kernels. If a receipt shows that a prepared kernel replaced a loop, or if there is no receipt, the program counts as one that does not compile in the tables of the production compiler. Telemetry and the build cache of lean-native are off.
 
 ## Scores
 
@@ -97,7 +97,7 @@ Per machine, input size and configuration. New programs and variants are scored 
 
 1. **Coverage:** how many programs compile, give the right answer and stay within the limits. The others are listed by name and kind: does not compile, wrong answer, crash, timeout. Wrong answers are reported before any time.
 2. **Speed** against stock Lean, naive C and expert C: the geometric mean of (time of the other) / (time of lean-native).
-   - *Over all programs:* a program that does not compile takes stock Lean's time, because that is what a user falls back to. A timeout takes the limit as its time. A crash or a wrong answer takes the limit too, because the user has a program that does not work and may not know it.
+   - *Over all programs:* a program that does not compile takes stock Lean's time, because that is what a user falls back to. A timeout takes 10 times stock Lean's time. So do a crash and a wrong answer, because the user has a program that does not work and may not know it.
    - *Over the programs that finished*, next to the coverage.
    - Machines and configurations are compared only over the programs that finished in all of those compared.
 3. **Confidence interval (95%):** the t-interval of the mean of the logarithms, with n − 1 degrees of freedom.
@@ -105,7 +105,7 @@ Per machine, input size and configuration. New programs and variants are scored 
 5. **Slower than stock Lean:** all finished programs with (time of lean-native) / (time of stock Lean) above 1.05, by name, with their number and their share of the finished programs. Each is marked "clear" or "unclear" by the rule below; the unclear ones are counted too, because a program whose time varies more with the code layout must not hide a loss.
 6. **Fallbacks:** from the receipts, how many of the program's own functions lean-native left to stock Lean's C. Functions of the precompiled Lean library and of the shared harness are not counted.
 
-**The main result** is the geometric mean over all new programs that passed review, production compiler at the frozen commit, x86-64, small input: against stock Lean and against naive C, with the same two numbers for the baseline commit next to it, and the ratio of the two commits with its own t-interval over the programs. All other tables are published in the same place. The mean against expert C is given too, but it mostly shows how often a better algorithm exists.
+**The main result** is the geometric mean over all new programs that passed review, production compiler at the frozen commit, x86-64, small input: against stock Lean and against naive C, with the same two numbers for the baseline commit next to it, and the ratio of these two means over the same programs, with failures treated as above and with its own t-interval over the programs. All other tables are published in the same place. The mean against expert C is given too, but it mostly shows how often a better algorithm exists.
 
 **Clear or unclear.** The ratio of the median times decides whether a program counts as within 2 times, at 99%, more than 5% slower, or surviving. An interval then says whether that is clear. The samples are the natural logarithms of the times of the 8 random orders of each version; orders of different versions are not paired. For the versions *i* in a comparison, with weights *wᵢ*, mean *mᵢ* and sample variance *sᵢ²*:
 
