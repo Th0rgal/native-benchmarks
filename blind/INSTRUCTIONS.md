@@ -8,7 +8,7 @@ All of them work in `/blind` on rented machines: an x86-64 one with AVX-512, and
 
 > Read `blind/PROTOCOL.md`; its rules bind you. You have not worked on the compiler lean-native. If you have, say so and stop. Do not look for information about what lean-native can or cannot optimize: not in its repository, not in `Th0rgal/native-benchmarks`, and not on the benchmark web page. What you need from there is in `/blind/known`: the rules, the harness, and the `naive.lean`, `naive.c` and `io.h` files of the thirteen known programs.
 >
-> The content of `/blind` is secret until the evaluation is over. Do not write names, descriptions or code of programs into your final answer, a commit, an issue, shared memory, a board or a message to another mission. In your final answer give only the counts that you are asked for. Do not install or run lean-native. The machine has the programs `lean-native` and `lean-native-core` in `/opt/orb/bin` and `/usr/local/bin`: do not start them, not even to see their help or version, and do not read them. All your commands are searched for that afterwards.
+> The content of `/blind` is secret until the evaluation is over. Do not write names, descriptions or code of programs into your final answer, a commit, an issue, shared memory, a board or a message to another mission. In your final answer give only the counts that you are asked for. Do not install or run lean-native. The machine has the programs `lean-native` and `lean-native-core` in `/opt/orb/bin` and `/usr/local/bin`: do not start them, not even to see their help or version, and do not read them. All your commands and files are searched for that afterwards.
 
 ## Authors
 
@@ -44,4 +44,4 @@ All of them work in `/blind` on rented machines: an x86-64 one with AVX-512, and
 > 2. Make a key with `age-keygen`. After each working day, and when the work is done, encrypt `/blind` for that key. Give the coordinator the encrypted archive and its SHA-256, never the key. The key stays on this machine and, encrypted with a passphrase, in one second place that you name in your log.
 > 3. When all reviews are done, check that every folder is complete, run the checks of step 3 on both kinds of machine, make the archive for the commitment as the rules say, and give the coordinator its SHA-256 and whether the minimum numbers are met.
 > 4. After the coordinator shows you that the frozen commits are merged in `blind/COMMITMENT.md`, run the evaluation. Decide about repeats as the rules say, without looking at times.
-> 5. Keep `/blind/LOG.md`: who had access, what happened when, and every message from the coordinator.
+> 5. Keep `/blind/LOG.md`: who had access, what happened when, and every message from the coordinator. Before the authors start, write into it the SHA-256 of the installed lean-native programs, and check that `lean` and `leanc` are the unchanged stock toolchain 4.37.1.
