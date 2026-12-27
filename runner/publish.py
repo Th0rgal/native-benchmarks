@@ -173,6 +173,7 @@ def past(files_):
         if not r.get("lanes"): lanes["lean_native"]["kind"] = "production"  # checked on the next line
         if bad := list(mislabelled(lanes)) + (list(one_compiler(r)) if r.get("lanes") else []): raise SystemExit(f"{f}: {'; '.join(bad)}")
         notes = ([] if clean else ["the suite had local changes, so its expert versions are not identified"]) + (["stock Lean was built without -DNDEBUG, which makes it slower than in later runs"] if not ndebug(r, [p for p, x in cells.items() if any("lean_stock" in t for t in x.values())]) else [])
+        if any(l["kind"] == "experimental" and l["switches"].get("LEAN_NATIVE_RULES") for l in lanes.values()): notes.append("the hybrid build also had the specialised kernels, so do not compare it with hybrid builds without them")
         out.append({"file": f, "machine": key, "date": r["date"], "rounds": r["rounds"], "cpu": r["host"]["cpu"], "suite": r["suite"], **({"note": "; ".join(notes)} if notes else {}),
                     "compilers": {i: {k: l[k] for k in ("commit", "kind")} for i, l in lanes.items()},
                     "experts": {p: then.get(f"programs/{p}/expert_x86.c" if key == "x86" and f"programs/{p}/expert_x86.c" in then else f"programs/{p}/expert.c", "")[:12] for p in cells} if clean else {},

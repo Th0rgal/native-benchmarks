@@ -81,7 +81,7 @@ A published run times every version and all lean-native configurations in the sa
 targets(){ python3 -c 'import platform, sys; sys.path.insert(0, "runner"); import suite; print(*next(l["build"] for l in suite.lanes_on(platform.machine()) if l["id"] == sys.argv[1]))' $1; }
 t=$(targets lean_native); (cd <production checkout> && lake build $t)
 for i in lean_native_hybrid lean_native_kernels; do t=$(targets $i); (cd <lanes>/$i && lake build $t); done
-# x86-64 only: the hybrid configuration also needs its helper
+# the hybrid configuration also needs its helper: x86-64 and x86-entry, or arm64 and arm64-entry
 (cd <lanes>/lean_native_hybrid/verification/machine-code/x86-64 && bash fetch.sh && cd entry && lake build x86-entry)
 export PUBLISH=1 LEAN_NATIVE_DIR=<production checkout> LANES_DIR=<folder with the others>
 python3 runner/build.py && tests/check_all.sh
