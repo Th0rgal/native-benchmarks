@@ -1,26 +1,24 @@
 # What lean-native is missing
 
-This page is from 2026-12-23. The expert C has become faster since; current numbers are in [`RESULTS.md`](RESULTS.md).
+Measured on 2026-12-27 with lean-native `e40691f` (LLVM only, no prepared kernels) on the DGX Spark. Gap = lean-native time / expert C time for the small input on one Cortex-X925 core, 11 rounds; every sample is in [`results/runs/2026-12-27-2-spark.json`](results/runs/2026-12-27-2-spark.json). lean-native still changes none of the 13 algorithms, so most of the gap is the algorithm, SIMD and memory layout. The column for 23 December is from lean-native `2c3b3bd` ([samples](results/history/2026-12-23-spark.json)); the expert C of several programs has become faster since, so a gap can grow although lean-native did not get slower.
 
-Measured with lean-native `2c3b3bd` on the DGX Spark. Gap = lean-native time / expert C time for the small input on one Cortex-X925 core, 11 rounds; every sample is in [`results/history/2026-12-23-spark.json`](results/history/2026-12-23-spark.json). lean-native compiled all 13 programs correctly and rewrote none of them, so these are the gaps of naive code. lean-native also has no option to build for the exact CPU, which the other compilers here do; part of the gaps may come from that.
+| Program | Gap | On 23 December | Time against stock Lean | Missing compiler feature |
+|:--|--:|--:|--:|:--|
+| divisor_sum | 10,688x | 4,330x | 0.96 | search for divisors only up to √n |
+| walsh_hadamard | 2,038x | 1,654x | 0.42 | factor the double loop into butterflies, n² → n log n |
+| max_subarray | 7,635x | 8,581x | 1.00 | replace all starts × all ends by one pass over segment summaries |
+| pipeline | 45x | 45x | 0.90 | fuse the four passes, then SIMD |
+| chacha20 | 34x | 56x | 0.75 | compute independent blocks side by side in SIMD |
+| matmul | 56x | 240x | 0.49 | tile and pack the triple loop, SIMD, GPU |
+| life | 1,040x | 1,069x | 0.45 | 64 cells per word with bit-sliced adders |
+| histogram | 49x | 636x | 0.07 | count all 256 values in one pass |
+| compaction | 22x | 9.6x | 0.99 | SIMD filter with packed writes |
+| lower_bound | 210x | 81x | 0.35 | use the sortedness proof to search by halving |
+| crc32c | 565x | 477x | 1.00 | fold many bytes at once with carry-less multiplication |
+| nqueens | 26x | 24x | 1.07 | represent attacked columns as bitmasks |
+| expr_trees | 25x | 14.3x | 0.97 | compose the eight passes into one |
 
-| Program | Gap | Missing compiler feature |
-|:--|--:|:--|
-| divisor_sum | 4,330x | search for divisors only up to √n |
-| walsh_hadamard | 1,654x | factor the double loop into butterflies, n² → n log n |
-| max_subarray | 8,581x | replace all starts × all ends by one pass over segment summaries |
-| pipeline | 45x | fuse the four passes, then SIMD |
-| chacha20 | 56x | compute independent blocks side by side in SIMD |
-| matmul | 240x | tile and pack the triple loop, SIMD, GPU |
-| life | 1,069x | 64 cells per word with bit-sliced adders |
-| histogram | 636x | count all 256 values in one pass |
-| compaction | 9.6x | SIMD filter with packed writes |
-| lower_bound | 81x | use the sortedness proof to search by halving |
-| crc32c | 477x | fold many bytes at once with carry-less multiplication |
-| nqueens | 24x | represent attacked columns as bitmasks |
-| expr_trees | 14.3x | compose the eight passes into one |
-
-On `expr_trees`, naive Lean is 4 to 7 times faster than naive C, Rust and Zig, probably because it reuses nodes in place where the others free and allocate. Against stock Lean, lean-native is within 10% everywhere except on `matmul`, where it was 18% slower.
+On `expr_trees`, naive Lean is 6 times as fast as naive C, probably because it reuses nodes in place where C frees and allocates. Against stock Lean, lean-native takes 0.61 of the time over all 13 programs (geometric mean); the gains are in `histogram` (0.07), `lower_bound` (0.35), `walsh_hadamard` (0.42), `life` (0.45), `matmul` (0.49), `chacha20` (0.75). Most of them came with loops over small numbers on machine words ([#433](https://github.com/lfglabs-dev/lean-native/pull/433)), which helps many programs a little to a lot but closes no gap: none of the features below is replaced by it.
 
 ## Features, by programs helped
 
