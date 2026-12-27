@@ -29,7 +29,7 @@ static inline __attribute__((always_inline)) void walkk(T **q, u32 ca, u32 cb, i
             if (far) {
                 uintptr_t a = (uintptr_t)t, p = a > last[k] ? a + AHEAD : a - AHEAD - 128; last[k] = a;
                 __builtin_prefetch((void *)p, 1); __builtin_prefetch((void *)(p + 64), 1); __builtin_prefetch((void *)(p + 128), 1);
-            } else __builtin_prefetch((char *)t + AHEAD, 1);
+            } else __builtin_prefetch((void *)((uintptr_t)t + AHEAD), 1);
             if (sp[k]) { q[k] = st[k][--sp[k]]; __builtin_prefetch(q[k]); } else { q[k] = 0; live--; }
         }
     }
