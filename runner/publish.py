@@ -17,7 +17,7 @@ than DAYS days, or if a program or the harness has changed since it was measured
 Needs the whole history of this repository, and a lean-native clone at LEAN_NATIVE_DIR to see which commits are on its main."""
 import argparse, contextlib, datetime, io, json, math, os, re, statistics, subprocess, sys
 from pathlib import Path
-import accept, bench, host, report
+import accept, bench, host, progress, report
 from suite import CUDA, LANES, PROGRAMS, contents, lanes_on
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = "native-benchmarks.dataset.v4"
@@ -26,7 +26,7 @@ FILES = {"lean": "naive.lean", "c": "naive.c", "rust": "naive.rs", "zig": "naive
 USED = {"c_naive": ["c", "io"], "c_expert": ["expert", "io"], "cuda": ["cuda", "io"], "rust": ["rust"], "rattle": ["rust"], "zig": ["zig"], "python": ["python"]}  # every lean version: lean
 HARNESS = {"c_naive": ["common.h"], "c_expert": ["common.h", "par.h"], "cuda": ["common.h", "gpu.h"], "rust": ["harness.rs"], "rattle": ["harness.rs"], "zig": ["harness.zig"], "python": ["harness.py"]}  # every lean version: harness.lean.*
 NOISY = 0.05  # A/A difference above which the page marks a cell
-OUT = ("results/dataset.json", "results/sources.json", "RESULTS.md")
+OUT = ("results/dataset.json", "results/sources.json", "RESULTS.md", "PROGRESS.md")
 def git(*a, ok=(0,)):
     r = subprocess.run(["git", "-C", ROOT, *a], capture_output=True, text=True)
     if r.returncode not in ok: raise SystemExit(f"git {' '.join(a)}: {r.stderr.strip()}")
@@ -188,6 +188,16 @@ def past(files_):
         if before.setdefault(e["machine"], e["cpu"]) != e["cpu"]:
             e["note"] = "; ".join([*([e["note"]] if "note" in e else []), f"another CPU than in the run before ({before[e['machine']]}), so compare ratios and not times"]); before[e["machine"]] = e["cpu"]
     return out
+def comparable(history):
+    """PROGRESS.md measures against naive C. Of each machine it takes the runs with the same naive C, Lean sources and clang as the newest one."""
+    def measure(h):
+        t = tree(h["suite"].removesuffix("-dirty")); clang = json.loads((ROOT / h["file"]).read_text())["versions"]["clang"].split(" (")[0]
+        return {p: (t.get(f"programs/{p}/naive.c"), t.get(f"programs/{p}/naive.lean"), clang) for p, cells in h["programs"].items() if any("c_naive" in c for c in cells.values())}
+    newest = {}; keep = []
+    for h in reversed(history):
+        m = measure(h); n = newest.setdefault(h["machine"], m) if m else {}
+        if all(n.get(p, x) == x for p, x in m.items()): keep.insert(0, h)
+    return keep
 def make():
     runs = {}; bad = []
     for f in sorted((ROOT / "results/runs").glob("*.json")):
@@ -213,7 +223,7 @@ def make():
     with contextlib.redirect_stdout(io.StringIO()) as md: report.main([str(ROOT / newest[k][1]) for k in MACHINES], [newest[k][1] for k in MACHINES], [machines[k]["outdated"] for k in MACHINES])
     text = lambda d: json.dumps(d, indent=None, separators=(",", ":"), ensure_ascii=False)
     lines = "{\n" + ",\n".join(f"{json.dumps(k)}:" + ("[\n" + ",\n".join(map(text, v)) + "\n]" if isinstance(v, list) else "{\n" + ",\n".join(f"{json.dumps(a)}:{text(b)}" for a, b in v.items()) + "\n}" if isinstance(v, dict) else text(v)) for k, v in data.items()) + "\n}\n"
-    return data, dict(zip(OUT, (lines, json.dumps({"schema": "native-benchmarks.sources.v2", "machines": where, "texts": dict(sorted(blobs.items()))}, indent=1, ensure_ascii=False) + "\n", md.getvalue().rstrip("\n") + "\n")))
+    return data, dict(zip(OUT, (lines, json.dumps({"schema": "native-benchmarks.sources.v2", "machines": where, "texts": dict(sorted(blobs.items()))}, indent=1, ensure_ascii=False) + "\n", md.getvalue().rstrip("\n") + "\n", progress.text(comparable(data["history"]), data["configurations"], [("x86", "lean.ci (x86-64)"), ("arm", "DGX Spark (ARM64)")], lambda f: json.loads((ROOT / f).read_text())))))
 def stale(data, days, now=None):
     now = now or datetime.datetime.now(datetime.timezone.utc)
     for k, m in data["machines"].items():
