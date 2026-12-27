@@ -1,4 +1,4 @@
-"""The published results. Usage: runner/publish.py write | check [--fresh DAYS]
+"""The published results. Usage: runner/publish.py write | check [--fresh DAYS] | skip FILE REASON
 
 One run file per machine is published: the newest one in results/runs/. Times of different files are never mixed. `write`
 checks every file there and derives from it, and from nothing else:
@@ -11,6 +11,8 @@ RESULTS.md             the same results as tables
 `check` fails if these three are not what `write` would make now. With --fresh it also fails if a published run is older
 than DAYS days, or if a program or the harness has changed since it was measured; the dataset names such programs in
 `outdated` and then gives no ratio to their expert version.
+
+`skip` adds to a run file the cases on several cores or on the GPU that the run never came to, each with REASON. They get no times.
 
 Needs the whole history of this repository, and a lean-native clone at LEAN_NATIVE_DIR to see which commits are on its main."""
 import argparse, contextlib, datetime, io, json, math, os, re, statistics, subprocess, sys
@@ -103,6 +105,9 @@ def invalid(r, key):
             elif not why.startswith("did not compile") and f"{p}/{base(i)}" not in r["binaries"]: yield f"{name}: the binary of {i} was not recorded"
         if not c["complete"]:
             if cell.endswith("-1core"): yield f"incomplete: {name}"
+            elif "not_measured" in c:
+                if not isinstance(c["not_measured"], str) or not c["not_measured"].strip(): yield f"{name} was not measured, and has no reason"
+                elif c.get("results") or c.get("dropped"): yield f"{name} was measured, and says that it was not"
             elif not (c.get("dropped") or c.get("rejected")): yield f"{name} is incomplete, and nothing was discarded"
             continue
         if c["threads"] != (1 if cell.endswith("-1core") else 8 if x86 else 10): yield f"{name}: {c['threads']} threads"
@@ -147,7 +152,7 @@ def published(key, file, r, now):
                     if ref in res and not (ref == exp and exp in outdated.get(p, [])): t[name] = interval([a / b for a, b in zip(s, res[ref]["samples_ns"], strict=True)], 5)
             elif j in c.get("unmeasured", {}): missing[i] = c["unmeasured"][j]
             elif f"{p}/{i}" in r["failed"]: missing[i] = bench.uncompiled(r, p, i)
-            elif not c["complete"] and i in have or not c["complete"] and i == exp: missing[i] = DISTURBED
+            elif not c["complete"] and i in have or not c["complete"] and i == exp: missing[i] = c.get("not_measured", DISTURBED)
             elif i.startswith("lean_native"): missing[i] = next((l.get("missing", {}).get(MACHINES[key][1]) for l in lanes_on(MACHINES[key][1]) if l["id"] == i), None) or "not in this run"
             elif why := absent(p, cell, i, x86): missing[i] = why
             else: missing[i] = "not in this run"
@@ -219,8 +224,19 @@ def stale(data, days, now=None):
             if l["id"] in m["lanes"] and m["lanes"][l["id"]]["switches"] != l["switches"]: yield f"{k}: {l['id']} was measured with other switches than lanes.json names"
             if l["id"] in m["lanes"] and m["lanes"][l["id"]]["commit"] != l["commit"]: yield f"{k}: {l['id']} was measured at {m['lanes'][l['id']]['commit'][:12]}, and lanes.json names {l['commit'][:12]}"
             if MACHINES[k][1] in l["arch"] and l["id"] not in m["lanes"]: yield f"{k}: {l['id']} was not measured"
+def skip(file, why):
+    """Adds the cases on several cores or on the GPU that a run never came to, with the reason. A case on one core cannot be left out."""
+    r = json.loads(file.read_text()); x86 = r["host"]["machine"] == MACHINES["x86"][0]; have = {(c["program"], c["cell"]) for c in r["cells"]}
+    gone = [(p, cell) for p, cell, _ in contents(x86, list(r["lanes"]), every=True) if (p, cell) not in have]
+    if not why.strip(): raise SystemExit("give a reason")
+    if bad := [f"{p}/{cell}" for p, cell in gone if cell.endswith("-1core")]: raise SystemExit(f"measure these first: {', '.join(bad)}")
+    r["cells"] += [{"program": p, "cell": cell, "n": PROGRAMS[p][1], "complete": False, "not_measured": why} for p, cell in gone]
+    r["planned"] = list(dict.fromkeys(r["planned"] + [f"{p}/{cell}" for p, cell in gone])); file.write_text(json.dumps(r, indent=1) + "\n")
+    print(f"not measured: {', '.join('/'.join(g) for g in gone) or 'nothing'}")
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument("mode", choices=["write", "check"]); ap.add_argument("--fresh", type=int, metavar="DAYS"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument("mode", choices=["write", "check", "skip"]); ap.add_argument("file", nargs="?", type=Path); ap.add_argument("reason", nargs="?"); ap.add_argument("--fresh", type=int, metavar="DAYS"); a = ap.parse_args()
+    if (a.mode == "skip") != bool(a.file and a.reason): ap.error("skip needs a run file and a reason, write and check take neither")
+    if a.mode == "skip": return skip(a.file, a.reason)
     data, texts = make(); bad = []
     for f, t in texts.items():
         if a.mode == "write": (ROOT / f).write_text(t)
