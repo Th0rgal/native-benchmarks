@@ -58,7 +58,7 @@ At least 8 of the 24, in at least four families, use what is particular to Lean:
 
 **Sizes.** With stock Lean on the lean.ci machine, one `run` takes 1 ms to 200 ms for the small input, and 0.2 s to 3 s for the large one, which takes at least 10 times as long as the small one. The custodian checks this on a lean.ci machine of the same CPU model, without lean-native.
 
-The main suite's large inputs are too large for some of the thirteen programs in stock Lean. So `blind/SIZES.json` gives a small and a large size for each of them within these limits. It is made in the rehearsal, before the authors start. An original and its two variants use the same sizes and seeds.
+The main suite's large inputs are too large for some of the thirteen programs in stock Lean. So `blind/SIZES.json` gives a small and a large size for each of them within these limits. It is merged before the authors start. An original and its two variants use the same sizes and seeds.
 
 **C.** Naive C uses the same algorithm as the Lean program, with one `malloc` per node where Lean has one object per node. Expert C is the fastest that its author can write for one core of each machine, with any algorithm that gives the same answer. It fails the review if a clearly faster one-core method is known, if it is slower than naive C, or if it does not run on both machines. The expert C for ARM64 is written and tested on a rented ARM64 machine and not on the DGX Spark. If that machine has no SVE2, the ARM64 code uses NEON only. So it may be less well tuned to the DGX Spark.
 
@@ -67,7 +67,7 @@ The main suite's large inputs are too large for some of the thirteen programs in
 ## Order of events
 
 1. This file and the instructions are reviewed and merged.
-2. **Rehearsal:** the runner and the script that computes the scores are merged here, with tests, and the whole evaluation runs on the thirteen known programs in the same form.
+2. **Rehearsal:** the runner and the script that computes the scores are merged here, with tests, and the whole evaluation runs on the thirteen known programs in the same form. This may overlap with step 3, but has to be finished before step 4.
 3. The authors, experts and reviewers do their work, on fresh machines without lean-native. The custodian then builds naive C, expert C and stock Lean on an x86-64 and an ARM64 machine, runs the C sanitizers, and compares all answers and the times with the limits.
 4. **Commitment.** The custodian packs one `tar` file with the programs (Lean, naive C, expert C, generators), sizes, seeds, expected answers, compiler flags, the harness, the reviews, all rejected versions, the runner, the script for the scores, the instructions, this file, and a file with 32 random bytes, so that nobody can guess the content. The SHA-256 of that file is merged into `blind/COMMITMENT.md`, with the statement that the minimum numbers are met and nothing more about the content.
 5. **Freeze.** The compiler team names a commit on `main` of lean-native. It is recorded in `blind/COMMITMENT.md` before anything runs, with the commits of the other configurations and, for each one, the build targets, command line and switches, as in `runner/lanes.json`. The production compiler has no switches and gets `--no-kernel`.
