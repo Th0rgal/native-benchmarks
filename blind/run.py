@@ -62,7 +62,10 @@ def build_c(suite, p, v, t):
     d = suite / "programs" / p; src = d / ("naive.c" if v == "c_naive" else "expert_x86.c" if X86 and (d / "expert_x86.c").exists() else "expert.c"); o = B / f"{p}.{v}.o"
     build.sh([t["clang"], "-O3", *build.CFLAGS, STRICT, "-ffunction-sections", "-pthread", "-c", src, "-o", o])
     orders(f"{p}.{v}", lambda opt, out: build.sh([t["clang"], "-fuse-ld=lld", f"-B{Path(t['lean']).parent}", f"-Wl,--dynamic-linker={LOADER}", "-pthread", o, "-lm", *[f"-Wl,{x}" for x in opt], "-o", out]))
-def source(suite, p): return "".join((suite / f).read_text() for f in ("common/harness.lean.head", f"programs/{p}/naive.lean", "common/harness.lean.tail"))
+def source(suite, p):
+    """The program between the two parts of the harness. Its imports go to the top, where Lean wants them."""
+    lines = (suite / f"programs/{p}/naive.lean").read_text().splitlines(True); top = [l for l in lines if re.match(r"import\s", l)]
+    return "".join([*top, (suite / "common/harness.lean.head").read_text(), *(l for l in lines if l not in top), (suite / "common/harness.lean.tail").read_text()])
 def build_stock(p, v, t):
     exact = f"-march={build.CPU}" if X86 else f"-mcpu={build.CPU}"; o = B / f"{p}.{v}.o"  # leanc's own default is the generic CPU
     build.sh([t["leanc"], "-O3", "-DNDEBUG", *([exact] if v == "lean_stock" else []), STRICT, "-ffunction-sections", "-c", B / f"{p}.c", "-o", o])

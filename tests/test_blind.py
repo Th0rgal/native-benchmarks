@@ -108,6 +108,10 @@ class Runs(unittest.TestCase):
         self.assertEqual(run.iterations(1e6, 0.004, 4, 1e6), 26); self.assertEqual(run.iterations(1e9, 4, 4, 1e9), 4)
         self.assertEqual(run.iterations(1000, 0.4, 4, 1e6), 51, "0.1 s to make each input: 5 s of them"); self.assertEqual(run.iterations(10, 4e-6, 4, 1e9), 61, "naive C has to check them")
 class Build(unittest.TestCase):
+    def test_imports_go_to_the_top(self):
+        with tempfile.TemporaryDirectory() as d:
+            for f, t in ("common/harness.lean.head", "/-! head -/\ndef mix := 1\n"), ("programs/p/naive.lean", "import Std.Data.HashMap\nimport Std.Data.TreeMap\nabbrev Input := Nat -- import x\n"), ("common/harness.lean.tail", "def main := 2\n"): (Path(d) / f).parent.mkdir(parents=True, exist_ok=True); (Path(d) / f).write_text(t)
+            self.assertEqual(run.source(Path(d), "p"), "import Std.Data.HashMap\nimport Std.Data.TreeMap\n/-! head -/\ndef mix := 1\nabbrev Input := Nat -- import x\ndef main := 2\n")
     def test_the_last_program_link_is_taken(self):
         with tempfile.TemporaryDirectory() as d:
             f = Path(d, "t"); q = lambda *a: f'7 execve("/x/ld.lld", [{", ".join(json.dumps(x) for x in a)}], ["A=1"])\n'
