@@ -178,7 +178,11 @@ def past(files_):
                     "compilers": {i: {k: l[k] for k in ("commit", "kind")} for i, l in lanes.items()},
                     "experts": {p: then.get(f"programs/{p}/expert_x86.c" if key == "x86" and f"programs/{p}/expert_x86.c" in then else f"programs/{p}/expert.c", "")[:12] for p in cells} if clean else {},
                     "programs": {p: cells[p] for p in PROGRAMS if p in cells}})
-    return sorted(out, key=lambda e: (e["date"], e["file"]))
+    out.sort(key=lambda e: (e["date"], e["file"])); before = {}
+    for e in out:  # lean.ci gives out machines with different CPUs
+        if before.setdefault(e["machine"], e["cpu"]) != e["cpu"]:
+            e["note"] = "; ".join([*([e["note"]] if "note" in e else []), f"another CPU than in the run before ({before[e['machine']]}), so compare ratios and not times"]); before[e["machine"]] = e["cpu"]
+    return out
 def make():
     runs = {}; bad = []
     for f in sorted((ROOT / "results/runs").glob("*.json")):

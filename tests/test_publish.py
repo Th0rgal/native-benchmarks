@@ -131,6 +131,11 @@ class Publish(unittest.TestCase):
         self.assertNotIn("hybrid", publish.past(["results/history/plain.json"])[0]["note"])  # the kernels of another configuration do not count
         with mock.patch.object(accept, "kind", lambda *a: "prototype"), self.assertRaises(SystemExit) as e: publish.past(["results/acceptance/spark-main-d918b01.json"])
         self.assertIn("is a prototype build", str(e.exception))
+    def test_the_history_says_when_the_cpu_changed(self):
+        f = "results/history/2026-12-26-spark-7cec987.json"; r = json.loads((publish.ROOT / f).read_text()); names = []
+        for day, cpu in ((27, "A"), (28, "B"), (29, "B")):
+            r["host"]["cpu"] = cpu; r["date"] = f"2026-12-{day}T00:00:00Z"; names.append(f"results/history/cpu{day}.json"); g = publish.ROOT / names[-1]; g.write_text(json.dumps(r)); self.addCleanup(g.unlink)
+        self.assertEqual(["another CPU than in the run before (A)" in h["note"] for h in publish.past(names[::-1])], [False, True, False])
     def test_an_old_run_is_stale(self):
         d = publish.make()[0]; day = lambda n: datetime.datetime(2026, 12, 26, 1, tzinfo=datetime.timezone.utc) + datetime.timedelta(n)
         self.assertEqual(list(publish.stale(d, 30, day(30))), []); self.assertEqual(len(list(publish.stale(d, 30, day(31)))), 2)
