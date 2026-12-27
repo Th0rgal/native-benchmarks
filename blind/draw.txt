@@ -1,0 +1,3 @@
+Draw of the four algorithms that get variants, see PROTOCOL.md.
+SHA-256 of the custodian's 32 secret bytes: 96c2870b7d1a0c78d4f7ba82d5db7467b153c53de9af0a6f1adf710a21c090bb
+drand quicknet round: 35233714 (2026-12-29 00:35:06 UTC)
