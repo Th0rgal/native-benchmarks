@@ -58,16 +58,16 @@ class Cell:
     def over(self, a, b, limit):
         """Whether time(a) / time(b) is above the limit, and whether that is clear."""
         above = self.time(a) / self.time(b) > limit; return above, clear([(1, self.orders(a)), (-1, self.orders(b))], math.log(limit), above)
-def speed(cells, v, other, finished=False):
-    """Geometric mean of time(other) / time(v). Programs on which the other one fails have no ratio; they are named."""
+def speed(cells, v, other, finished=False, target=False):
+    """Geometric mean of time(other) / time(v). With `target`, a program that does not compile takes the time of this other stock Lean. Programs on which the other one fails have no ratio; they are named."""
     use = [c for c in cells if c.ok(other) and (not finished or c.ok(v))]
-    r = mean([math.log(c.time(other) / c.counted(v)) for c in use]); gone = [c.p for c in cells if not c.ok(other)]
+    r = mean([math.log(c.time(other) / (c.time(other) * (PENALTY if c.failure(v)[0] != "does not compile" else 1) if target and not c.ok(v) else c.counted(v))) for c in use]); gone = [c.p for c in cells if not c.ok(other)]
     return r and {**r, **({"without": gone} if gone else {})}
-def table(cells, v):
+def table(cells, v, same=GENERIC):
     """Everything about one configuration on one machine and input."""
     done = [c for c in cells if c.ok(v)]; out = {"programs": len(cells), "finished": len(done), "failures": [{"program": c.p, "kind": c.failure(v)[0], "detail": c.failure(v)[1]} for c in cells if not c.ok(v)]}
     out["failures"].sort(key=lambda f: (f["kind"] != "wrong answer", f["kind"], f["program"]))
-    out["speed"] = {o: {"all": speed(cells, v, o), "finished": speed(cells, v, o, True)} for o in (STOCK, GENERIC, NAIVE, EXPERT)}
+    out["speed"] = {o: {"all": speed(cells, v, o), "finished": speed(cells, v, o, True)} for o in (STOCK, NAIVE, EXPERT)}; out["speed"]["same_target"] = {"all": speed(cells, v, same, target=True), "finished": speed(cells, v, same, True)}
     ref = [c for c in cells if c.ok(EXPERT)]; out["expert"] = {}
     for name, limit in ("within_2x", 2), ("99_percent", 1 / 0.99):
         got = [(c, *c.over(v, EXPERT, limit)) for c in ref if c.ok(v)]
@@ -95,25 +95,36 @@ def variants(cells, originals, v):
     return out
 def score(res):
     """All tables of one machine."""
+    same = {c["id"]: STOCK if c.get("cpu") == "exact" else GENERIC for c in res["configs"]}  # stock Lean for the CPU that the configuration compiles for
     ids = [c["id"] for c in res["configs"]]; sizes = [s for s in ("small", "large") if any(k.endswith("/" + s) for k in res["cells"])]
-    out = {"host": res["host"], "configs": res["configs"], "missing": sorted(f"{p}/{s}" for p in res["programs"] for s in ("small", "large") if f"{p}/{s}" not in res["cells"]), "sizes": {}}
+    out = {"host": res["host"], "configs": res["configs"], "again": [{"cell": x["cell"], "why": x["why"], "failures": sorted({f"{k}: {v} ({r['failed']})" for k, c in x["before"].items() for v, r in c["versions"].items() if "failed" in r} | {f"{x['cell']}: {v} (does not compile)" for v in x.get("built", {}).get("failed", {})})} for x in res.get("again", [])], "missing": sorted(f"{p}/{s}" for p in res["programs"] for s in ("small", "large") if f"{p}/{s}" not in res["cells"]), "sizes": {}}
     for s in sizes:
         every = [Cell(res, p, s) for p in res["programs"] if f"{p}/{s}" in res["cells"]]; o = out["sizes"][s] = {}
         kind = lambda k, cs=every: [c for c in cs if c.meta.get("kind", "known") == k]
         for k in "new", "variant", "known":
             if not (cs := kind(k)): continue
-            g = o[k] = {"configs": {i: table(cs, i) for i in ids}}
+            g = o[k] = {"configs": {i: table(cs, i, same[i]) for i in ids}}
             both = [c for c in cs if all(c.ok(i) for i in ids)]; g["common"] = {"programs": len(both), "speed": {i: speed(both, i, STOCK) for i in ids}}
             if {FROZEN, BASELINE} <= set(ids): g["progress"] = paired(cs)
             if bad := [c.p for c in cs if c.meta.get("defect")]:
                 good = [c for c in cs if not c.meta.get("defect")]; g["defects"] = {c.p: c.meta["defect"] for c in cs if c.meta.get("defect")}
-                g["without_defects"] = {"configs": {i: table(good, i) for i in ids}, **({"progress": paired(good)} if "progress" in g else {})}
+                g["without_defects"] = {"configs": {i: table(good, i, same[i]) for i in ids}, **({"progress": paired(good)} if "progress" in g else {})}
             for by in "family", "author":
                 if groups := sorted({c.meta[by] for c in cs if by in c.meta}, key=str): g[by] = {str(x): {i: speed([c for c in cs if c.meta.get(by) == x], i, STOCK) for i in ids} for x in groups}
         if vs := kind("variant"): o["survival"] = {i: variants(vs, {c.p: c for c in kind("known")}, i) for i in ids}
-        o["programs"] = {c.p: {"time_ns": {v: c.time(v) if c.ok(v) else c.failure(v)[0] for v in (NAIVE, EXPERT, STOCK, GENERIC, *ids)}} for c in every}
+        o["programs"] = {c.p: {"time_ns": {v: c.time(v) if c.ok(v) else c.failure(v)[0] for v in (NAIVE, EXPERT, STOCK, GENERIC, *ids)}, "normal_order_ns": {v: c.v[v]["order_ns"][0] for v in (NAIVE, EXPERT, STOCK, GENERIC, *ids) if c.ok(v)}} for c in every}
     return out
-def x(r): return "–" if not r else f"{r['ratio']:.2f}" + (f" ({r['ci'][0]:.2f} to {r['ci'][1]:.2f})" if r["ci"] else "")
+def machines(results):
+    """The machines next to each other, for each configuration over the programs that it finishes on all of them."""
+    out = []
+    if len(results) < 2: return out
+    for s in "small", "large":
+        for k in "new", "variant", "known":
+            for i in [c["id"] for c in results[0]["configs"] if all(c["id"] in [d["id"] for d in r["configs"]] for r in results)]:
+                both = [p for p, m in results[0]["programs"].items() if m.get("kind", "known") == k and all(f"{p}/{s}" in r["cells"] and Cell(r, p, s).ok(i) for r in results)]
+                if both: out.append({"size": s, "kind": k, "config": i, "programs": len(both), "speed": {r["host"]["arch"]: {o: speed([Cell(r, p, s) for p in both], i, o) for o in (STOCK, NAIVE)} for r in results}})
+    return out
+def x(r): return "–" if not r else f"{r['ratio']:.3g}" + (f" ({r['ci'][0]:.3g} to {r['ci'][1]:.3g})" if r["ci"] else "")
 def share(w): return f"{w['k']} of {w['n']} ({100 * w['ci'][0]:.0f}% to {100 * w['ci'][1]:.0f}%)" + (f", {len(w['unclear'])} unclear" if w["unclear"] else "") if "k" in w else "–"
 TITLE = {"new": "new programs", "variant": "variants", "known": "known programs"}
 def headline(arch, g, size, kind):
@@ -121,8 +132,11 @@ def headline(arch, g, size, kind):
     if not f or not b: return []
     return [f"| | frozen commit | baseline commit |", "|:--|--:|--:|", *[f"| speed against {n} | {x(f['speed'][o]['all'])} | {x(b['speed'][o]['all'])} |" for o, n in ((STOCK, "stock Lean"), (NAIVE, "naive C"), (EXPERT, "expert C"))],
             f"| finished | {f['finished']} of {f['programs']} | {b['finished']} of {b['programs']} |", "", f"Frozen against baseline commit, same programs: **{x(g['progress'])}**.", ""]
-def markdown(scores):
+def markdown(scores, across=()):
     lines = ["# Scores", "", "Made by `blind/score.py`; the rules are in [PROTOCOL.md](PROTOCOL.md). A speed is (time of the other) / (time of lean-native), as a geometric mean with its 95% interval: above 1, lean-native is faster. \"All\" counts a program that does not compile with stock Lean's time, and a timeout, crash or wrong answer with 10 times that.", ""]
+    wrong = [f"{ARCH[s['host']['arch']]}, {size} input, {c['label']}: {', '.join(bad)}" for s in scores for size, o in s["sizes"].items() for c in s["configs"] if (bad := [f["program"] for k in ("new", "variant", "known") if k in o for f in o[k]["configs"][c["id"]]["failures"] if f["kind"] == "wrong answer"])]
+    lines += ["## Wrong answers", "", *([f"- {w}" for w in wrong] or ["None."]), ""]
+    if again := [(s, a) for s in scores for a in s["again"]]: lines += ["## Measured again", "", *[f"- {ARCH[s['host']['arch']]}, {a['cell']}: {a['why']}. Failures in the first measurement: {', '.join(a['failures']) or 'none'}." for s, a in again], ""]
     first = next((s for s in scores if s["host"]["arch"] == "x86_64"), scores[0]); g0 = first["sizes"].get("small", {})
     if k := next((k for k in ("new", "known") if k in g0), None): lines += [f"## Main result: {TITLE[k]}, {ARCH[first['host']['arch']]}, small input", "", *headline(first["host"]["arch"], g0[k], "small", k)]
     for s in scores:
@@ -134,10 +148,10 @@ def markdown(scores):
                 g = o[k]; lines += [f"## {ARCH[s['host']['arch']]}, {size} input, {TITLE[k]}", ""]
                 for tag, h in (("", g), *([("without programs with a defect", g["without_defects"])] if "defects" in g else [])):
                     if tag: lines += [f"With a defect: {'; '.join(f'{p}: {d}' for p, d in g['defects'].items())}. The same {tag}:", ""]
-                    lines += ["| configuration | finished | stock Lean, all | stock Lean, finished | stock Lean, generic CPU | naive C, all | expert C, all | within 2x of expert C | 99% of expert C | slower than stock Lean | own functions left to stock Lean's C |", "|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|"]
+                    lines += ["| configuration | finished | stock Lean, all | stock Lean, finished | stock Lean for the same target CPU, all | naive C, all | expert C, all | within 2x of expert C | 99% of expert C | slower than stock Lean | own functions left to stock Lean's C |", "|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|"]
                     for i, t in h["configs"].items():
-                        sl = t["slower"]; unclear = sum(not q["clear"] for q in sl["programs"]); sp = t["speed"]
-                        lines.append(f"| {label[i]} | {t['finished']} of {t['programs']} | {x(sp[STOCK]['all'])} | {x(sp[STOCK]['finished'])} | {x(sp[GENERIC]['all'])} | {x(sp[NAIVE]['all'])} | {x(sp[EXPERT]['all'])} | {share(t['expert']['within_2x'])} | {share(t['expert']['99_percent'])} | {len(sl['programs'])} of {sl['of']}{f', {unclear} unclear' if unclear else ''} | {t['fallbacks']['left']} of {t['fallbacks']['of']} |")
+                        sl = t["slower"]; unclear = sum(not q["clear"] for q in sl["programs"]); pct = f" ({100 * len(sl['programs']) / sl['of']:.0f}%)" if sl["of"] else ""; sp = t["speed"]
+                        lines.append(f"| {label[i]} | {t['finished']} of {t['programs']} | {x(sp[STOCK]['all'])} | {x(sp[STOCK]['finished'])} | {x(sp['same_target']['all'])} | {x(sp[NAIVE]['all'])} | {x(sp[EXPERT]['all'])} | {share(t['expert']['within_2x'])} | {share(t['expert']['99_percent'])} | {len(sl['programs'])} of {sl['of']}{pct}{f', {unclear} unclear' if unclear else ''} | {t['fallbacks']['left']} of {t['fallbacks']['of']} |")
                     lines.append("")
                 for i, t in g["configs"].items():
                     if t["failures"]: lines.append(f"- {label[i]}, failures: " + "; ".join(f"{f['program']} ({f['kind']})" for f in t["failures"]))
@@ -153,10 +167,12 @@ def markdown(scores):
             ids = [NAIVE, EXPERT, STOCK, GENERIC, *label]; name = {NAIVE: "naive C", EXPERT: "expert C", STOCK: "stock Lean", GENERIC: "stock Lean, generic CPU", **label}
             lines += [f"## {ARCH[s['host']['arch']]}, {size} input: all times in ms", "", "| program | " + " | ".join(name[i] for i in ids) + " |", "|:--|" + "--:|" * len(ids)]
             lines += [f"| {p} | " + " | ".join(t if isinstance(t, str) else f"{t / 1e6:.4g}" for t in (q["time_ns"][i] for i in ids)) + " |" for p, q in o["programs"].items()] + [""]
+    if across: lines += ["## The machines compared", "", "Each row over the programs that this configuration finishes on both machines.", "", "| input | programs | configuration | number | " + " | ".join(f"{ARCH[a]}, against {n}" for a in across[0]["speed"] for n in ("stock Lean", "naive C")) + " |", "|:--|:--|:--|--:|" + "--:|" * 2 * len(across[0]["speed"])]
+    label = {c["id"]: c["label"] for s in scores for c in s["configs"]}; lines += [f"| {q['size']} | {TITLE[q['kind']]} | {label[q['config']]} | {q['programs']} | " + " | ".join(x(q["speed"][a][o]) for a in q["speed"] for o in (STOCK, NAIVE)) + " |" for q in across]
     return "\n".join(lines).rstrip() + "\n"
 def main():
     a = argparse.ArgumentParser(); a.add_argument("--json", type=Path); a.add_argument("results", nargs="+", type=Path); a = a.parse_args()
-    scores = [score(json.loads(f.read_text())) for f in a.results]
-    if a.json: a.json.write_text(json.dumps(scores, indent=1) + "\n")
-    sys.stdout.write(markdown(scores))
+    results = [json.loads(f.read_text()) for f in a.results]; scores = [score(r) for r in results]; across = machines(results)
+    if a.json: a.json.write_text(json.dumps({"machines": scores, "across": across}, indent=1) + "\n")
+    sys.stdout.write(markdown(scores, across))
 if __name__ == "__main__": main()

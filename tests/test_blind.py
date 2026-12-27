@@ -33,7 +33,7 @@ class Statistics(unittest.TestCase):
         self.assertTrue(score.clear([(1, b), (-1, b)], 0, False), "no variation: the interval is a point")
 class Scores(unittest.TestCase):
     def test_a_failure_costs_what_the_rules_say(self):
-        for kind, factor in ("does not compile", 1), ("timeout", 10), ("crash", 10), ("memory", 10), ("wrong answer", 10):
+        for kind, factor in ("does not compile", 1), ("timeout", 10), ("crash", 10), ("wrong answer", 10):
             t = new(result({"a": ({}, {}), "b": ({}, {"lean_native": kind})})); s = t["speed"]["lean_stock"]
             self.assertAlmostEqual(s["all"]["ratio"], math.sqrt(2 * 1 / factor), msg=kind); self.assertAlmostEqual(s["finished"]["ratio"], 2)
             self.assertAlmostEqual(t["speed"]["c_naive"]["all"]["ratio"], math.sqrt(1 * 0.5 / factor))
@@ -64,6 +64,18 @@ class Scores(unittest.TestCase):
         self.assertEqual({p: q["verdict"] for p, q in rows.items()}, {"keeps": "survives", "lost": "lost", "gone": "lost: crash", "slowstock": "survives"})
         self.assertEqual((rows["slowstock"]["stock_ratio"], rows["slowstock"]["native_ratio"]), (10, 10), "a slower variant must be visible")
         self.assertIn("not judged", score.score(r)["sizes"]["small"]["survival"]["lean_native_baseline"][0]["verdict"])
+    def test_wrong_answers_are_the_first_thing_in_the_report(self):
+        r = result({"a": ({}, {}), "bad": ({}, {"lean_native": "wrong answer"})}); t = score.markdown([score.score(r)]); self.assertLess(t.index("x86-64, small input, lean_native: bad"), t.index("## Main result"))
+        self.assertIn("## Wrong answers\n\nNone.", score.markdown([score.score(result({"a": ({}, {})}))]))
+    def test_what_was_measured_again_is_listed_with_its_failures(self):
+        r = result({"a": ({}, {})}); r["again"] = [{"cell": "a/small", "why": "the disk was full", "before": {"a/small": {"versions": {"lean_native": {"failed": "crash"}}}}}]
+        self.assertIn("- x86-64, a/small: the disk was full. Failures in the first measurement: a/small: lean_native (crash).", score.markdown([score.score(r)]))
+    def test_stock_lean_for_the_same_target(self):
+        r = result({"a": ({}, {"lean_stock_generic": 20}), "b": ({}, {"lean_stock_generic": 20, "lean_native": "does not compile"})}); s = new(r)["speed"]["same_target"]["all"]["ratio"]; self.assertAlmostEqual(s, 4 ** 0.5, msg="b falls back to the same stock Lean, so it counts 1")
+        r["configs"][0]["cpu"] = "exact"; self.assertAlmostEqual(new(r)["speed"]["same_target"]["all"]["ratio"], 2 ** 0.5)
+    def test_machines_are_compared_over_what_finishes_on_both(self):
+        a = result({"a": ({}, {}), "b": ({}, {"lean_native": 1})}); b = result({"a": ({}, {"lean_native": 2}), "b": ({}, {"lean_native": "crash"})}); b["host"]["arch"] = "aarch64"; q = score.machines([a, b])[0]
+        self.assertEqual((q["config"], q["programs"], q["speed"]["x86_64"]["lean_stock"]["ratio"]), ("lean_native", 1, 2)); self.assertAlmostEqual(q["speed"]["aarch64"]["lean_stock"]["ratio"], 5); self.assertIn("## The machines compared", score.markdown([score.score(a), score.score(b)], score.machines([a, b])))
     def test_the_report_names_everything(self):
         text = score.markdown([score.score(result({"a": ({}, {}), "b": ({}, {"lean_native": "wrong answer"}), "c": ({}, {"lean_native": 20})}))])
         for w in ("Main result: new programs, x86-64, small input", "b (wrong answer)", "c 2.00x", "Not measured on x86-64:** a/large, b/large, c/large"): self.assertIn(w, text)
@@ -100,7 +112,10 @@ class Runs(unittest.TestCase):
         self.program("lean_stock", 10**6); self.program("c_naive", 20 * 10**6); r = run.measure("p", "small", 1, ["c_naive", "lean_stock"], None, 1)["versions"]; self.assertNotIn("failed", r["c_naive"])
     def test_memory(self):
         self.program("lean_native", 10**6, more=f"exec {sys.executable} -c 'import time; x = b\"1\" * (200 << 20); time.sleep(60)'")
-        with mock.patch.object(run, "MEMORY", 100 << 20): self.assertEqual(self.cell("lean_native")["lean_native"]["failed"], "memory")
+        with mock.patch.object(run, "MEMORY", 100 << 20): r = self.cell("lean_native")["lean_native"]; self.assertEqual(r["failed"], "crash"); self.assertIn("memory", r["detail"])
+    def test_a_crash_stays_when_the_times_are_taken_again(self):
+        old = {"versions": {"a": {"failed": "crash", "detail": "x"}, "b": {"failed": "timeout", "detail": "x"}, "c": {}}}; new = {"versions": {v: {"median_ns": 1} for v in "abc"}}; run.keep_failures(old, new)
+        self.assertEqual({v: r.get("failed") for v, r in new["versions"].items()}, {"a": "crash", "b": None, "c": None}); self.assertIn("not in the second", new["versions"]["a"]["detail"])
     def test_stock_lean_must_work(self):
         self.program("lean_stock", 1, more="exit 1"); self.program("c_naive", 1)
         with self.assertRaisesRegex(SystemExit, "stock Lean fails"): run.measure("p", "small", 1, ["lean_stock", "c_naive"], None, 1)

@@ -75,7 +75,7 @@ def build_native(p, c, env):
     name = f"{p}.{c['id']}"; d = B / f"{name}.d"; tmp = d / "tmp"; tmp.mkdir(parents=True); exe = d / "program"; receipt = d / "receipt.json"; kept = d / "kept"
     e = {**env, "TMPDIR": str(tmp), "LEAN_NATIVE_TELEMETRY": "off", "LEAN_NATIVE_CACHE_DISABLE": "1", "LEAN_NATIVE_KEEP_WORK_DIR": str(kept), **c["switches"]}
     tool = build.LANES_DIR / c["id"] / ".lake/build/bin/lean-native"
-    limited(["strace", "-f", "-qq", "-v", "-s", "1000000", "-e", "trace=execve", "-e", "signal=none", "-o", d / "trace", tool, "build-exe", B / f"{p}.lean", "-o", exe, *c["flags"], "--backend-receipt", receipt], env=e, cwd=build.LANES_DIR / c["id"])
+    limited(["strace", "--seccomp-bpf", "-f", "-qq", "-v", "-s", "1000000", "-e", "trace=execve", "-e", "signal=none", "-o", d / "trace", tool, "build-exe", B / f"{p}.lean", "-o", exe, *c["flags"], "--backend-receipt", receipt], env=e, cwd=build.LANES_DIR / c["id"])
     if not exe.exists(): raise NotBuilt("the compiler wrote no program")
     if not receipt.exists(): raise NotBuilt("no receipt, so nothing says whether a kernel replaced a loop")
     r = json.loads(receipt.read_text())
@@ -109,13 +109,13 @@ class Guard:
                 return
     def stop(self):
         if hasattr(self, "over"): self.over.set(); self.t.join(); os.close(self.fd)
-class Failure(Exception): """(kind, detail): timeout, memory, crash or wrong answer."""
+class Failure(Exception): """(kind, detail): timeout, crash or wrong answer."""
 def run(p, v, s, n, k, limit, probe, notes):
     """One clean run: (answer, ns of the timed iterations, seconds of the process). `limit` is for one iteration, in ns."""
     for _ in range(20):
         g = Guard(k * limit / 1e9 + GRACE if limit else 3600); ns = probe(ONE) if probe else 0; t0 = time.monotonic()
         try: f, why = bench.execute(p, f"{v}.{s}", n, k, ONE, g)
-        except bench.Failed as e: raise Failure(g.why or "crash", f"order {s}: " + str(e).split(": ", 1)[-1][:200])
+        except bench.Failed as e: raise Failure(*{None: ("crash", f"order {s}: " + str(e).split(": ", 1)[-1][:200]), "timeout": ("timeout", f"order {s}: stopped after {g.seconds:.0f} s"), "memory": ("crash", f"order {s}: more than {MEMORY >> 30} GB of memory")}[g.why])
         finally: g.stop()
         took = time.monotonic() - t0; ns = max(ns, probe(ONE)) if probe else 0
         if not why and probe and probe.slowdown(ns, 1) > bench.PROBE_LIMIT: why = "the probe was slow"
@@ -145,18 +145,18 @@ def measure(p, size, n, versions, probe, seed):
         except Failure as e:
             if v == "lean_stock": raise SystemExit(f"{p} {size}: stock Lean fails, so there is no limit and no score: {e.args}")
             fail(v, e)
-    times = {v: {s: [] for s in (0, *SEEDS)} for v in ks}; answers = {}; rnd = random.Random(f"{seed}/{p}/{size}")
+    times = {v: {s: [] for s in (0, *SEEDS)} for v in ks}; answers = {}; rest = {v: [] for v in ks}; rnd = random.Random(f"{seed}/{p}/{size}")
     for _ in range(ROUNDS[size]):
         turn = [(v, s) for v in times for s in times[v]]; rnd.shuffle(turn)
         for v, s in turn:
             if v not in ks: continue
             try:
-                a, ns, _ = run(p, v, s, n, ks[v], None if v == "c_naive" else limit, probe, notes)
+                a, ns, took = run(p, v, s, n, ks[v], None if v == "c_naive" else limit, probe, notes)
                 if answers.setdefault(v, a) != a: raise Failure("wrong answer", f"order {s}: {a}, before {answers[v]}")
-                times[v][s].append(ns / (ks[v] - 1))
+                times[v][s].append(ns / (ks[v] - 1)); rest[v].append(took * 1e9 - ns)
             except Failure as e: fail(v, e)
     for v, k in ks.items(): row[v] = {"iterations": k, "answer": answers[v], "samples_ns": list(times[v].values()), "order_ns": [st.median(x) for x in times[v].values()]}
-    for v in ks: row[v]["median_ns"] = st.median(row[v]["order_ns"][1:])
+    for v in ks: row[v]["median_ns"] = st.median(row[v]["order_ns"][1:]); row[v]["untimed_ns"] = round(st.median(rest[v]))  # per process: the start, the inputs, the first iteration and the hashes
     for v in ks:
         if v not in ("lean_stock", "c_naive") and row[v]["median_ns"] > FACTOR * row["lean_stock"]["median_ns"]: row[v].update(failed="timeout", detail=f"slower than {FACTOR} times stock Lean")
     return {"n": n, "versions": row, **notes}
@@ -168,16 +168,23 @@ def check(p, cell, jobs):
     with cf.ThreadPoolExecutor(jobs) as ex: want = dict(zip(ks := sorted({r["iterations"] for r in ok.values()}), ex.map(right, ks)))
     for r in ok.values():
         if r["answer"] != want[r["iterations"]]: r.update(failed="wrong answer", detail=f"{r['answer']}, naive C {want[r['iterations']]}")
+def keep_failures(old, new):
+    """After a disturbed measurement the times are taken again. A crash or a wrong answer is not a time: it stays, also if it does not come back."""
+    for v, r in old["versions"].items():
+        if r.get("failed") in ("crash", "wrong answer") and "failed" not in new["versions"].get(v, {"failed": 1}): new["versions"][v].update(failed=r["failed"], detail=f"in the first measurement of this cell, not in the second: {r['detail']}")
 def check_configs(configs, t):
     for c in configs:
-        d = build.LANES_DIR / c["id"]; have = build.sh(["git", "-C", d, "describe", "--always", "--dirty", "--abbrev=40", "--exclude", "*"]).strip()
+        d = build.LANES_DIR / c["id"]
+        if c["kind"] == "production" and (c["switches"] or "--no-kernel" not in c["flags"]): raise SystemExit(f"{c['id']}: the production compiler has no switches and gets --no-kernel")
+        if c["kind"] == "production" and subprocess.run(["git", "-C", d, "merge-base", "--is-ancestor", c["commit"], "origin/main"]).returncode: raise SystemExit(f"{c['id']}: {c['commit']} is not on lean-native's main")
+        have = build.sh(["git", "-C", d, "describe", "--always", "--dirty", "--abbrev=40", "--exclude", "*"]).strip()
         if have != c["commit"]: raise SystemExit(f"{d} is at {have}, and the configuration names {c['commit']}")
         build.check_fresh(t, d, c["build"], c.get("files", []))
         if (d / "lean-toolchain").read_text().strip().split(":")[-1] != "v" + build.lean_version(t).split("version ")[1].split(",")[0].split("-")[0]: raise SystemExit(f"{c['id']} wants another Lean")
 def digest(*files): h = hashlib.sha256(); [h.update(hashlib.sha256(f.read_bytes()).digest()) for f in files]; return h.hexdigest()
 def main():
     a = argparse.ArgumentParser(); a.add_argument("--suite", type=Path, required=True); a.add_argument("--configs", type=Path, required=True); a.add_argument("--out", type=Path, required=True)
-    a.add_argument("--size", choices=ROUNDS, action="append"); a.add_argument("--build-only", action="store_true"); a.add_argument("programs", nargs="*"); a = a.parse_args(); jobs = int(os.environ.get("JOBS", 4))
+    a.add_argument("--size", choices=ROUNDS, action="append"); a.add_argument("--build-only", action="store_true"); a.add_argument("--again", action="append", default=[], metavar="CELL", help="after a failure of the machine: measure <program>/<size> again, or build and measure <program> again"); a.add_argument("--reason", help="why; it is recorded with the old result"); a.add_argument("programs", nargs="*"); a = a.parse_args(); jobs = int(os.environ.get("JOBS", 4))
     own = a.suite / "suite.json"; meta = json.loads((own if own.exists() else a.suite / "blind/SIZES.json").read_text()); configs = [c for c in json.loads(a.configs.read_text()) if os.uname().machine in c.get("arch", [os.uname().machine])]
     if unknown := set(a.programs) - set(meta): raise SystemExit(f"no such program: {', '.join(sorted(unknown))}")
     if not ONE: raise SystemExit("no core to measure on")
@@ -194,8 +201,13 @@ def main():
         res = old
     for p in [q for q in names if q in res["built"]]:  # an interrupted run goes on with the same programs
         if any(not (B / f).exists() or sha(B / f) != h for f, h in res["built"][p]["binaries"].items()): raise SystemExit(f"{p}: the programs in {B} are not the ones of {out}")
+    if a.again and not a.reason: raise SystemExit("--again needs --reason")
+    for x in a.again:
+        p = x.split("/")[0]; gone = [k for k in res["cells"] if k == x or p == x and k.startswith(p + "/")]
+        if x not in res["cells"] and x not in res["built"]: raise SystemExit(f"--again {x}: there is no such result")
+        res.setdefault("again", []).append({"cell": x, "why": a.reason, "date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "before": {k: res["cells"].pop(k) for k in gone}, **({"built": res["built"].pop(p)} if p == x else {})})
     todo = [p for p in names if p not in res["built"]]
-    if not res["built"]: shutil.rmtree(B, ignore_errors=True)
+    if not res["built"] and not a.again: shutil.rmtree(B, ignore_errors=True)
     B.mkdir(parents=True, exist_ok=True); env = {**os.environ, "PATH": f"{Path(t['lean']).parent}:{os.environ['PATH']}", "LEAN_NUM_THREADS": "1"}
     for p in todo:
         for f in B.glob(f"{p}.*"): shutil.rmtree(f) if f.is_dir() else f.unlink()
@@ -221,7 +233,7 @@ def main():
         for p, size in plan:
             t0 = time.monotonic(); ok = [v for v in versions if v not in res["built"][p]["failed"]]
             c = measure(p, size, meta[p][size], ok, probe, res["suite"]); check(p, c, jobs); c["seconds"] = round(time.monotonic() - t0)
-            if old := res["cells"].get(f"{p}/{size}"): res.setdefault("again", []).append({"cell": f"{p}/{size}", "why": "the probe was slower than later in the run", "before": old})
+            if old := res["cells"].get(f"{p}/{size}"): keep_failures(old, c); res.setdefault("again", []).append({"cell": f"{p}/{size}", "why": "the probe was slower than later in the run", "date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "before": {f"{p}/{size}": old}})
             res["cells"][f"{p}/{size}"] = c
             if probe: res["probe"] = {"best_ns": probe.best}
             bench.save(out, res); stock = c["versions"]["lean_stock"]["median_ns"]
