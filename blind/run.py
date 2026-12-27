@@ -14,7 +14,7 @@ import bench, build, host
 from layouts import LOADER
 from suite import ONE, X86
 SEEDS, ROUNDS, TARGET_NS = range(1, 9), {"small": 7, "large": 3}, 25e6
-TIMED, PROCESS_NS, CHECK_NS = 3, 5e9, 300e9  # timed iterations at least; more only while a process takes less than PROCESS_NS and naive C can check the answer in CHECK_NS
+TIMED, PROCESS_NS, CHECK_NS = 3, 5e9, 60e9  # timed iterations at least; more only while a process takes less than PROCESS_NS and naive C can check the answer in CHECK_NS
 FACTOR, GRACE = 10, 10  # the limit of one run, in times of stock Lean; seconds that a process gets on top
 MEMORY, COMPILE = 16 << 30, 600  # bytes; seconds
 B = ROOT / "build/blind"
@@ -129,10 +129,11 @@ def measure(p, size, n, versions, probe, seed):
     notes = {"dropped": []}; row = {v: {} for v in versions}; ks = {}; limit = None; naive = None
     def fail(v, e): row[v] = {"failed": e.args[0], "detail": e.args[1]}; ks.pop(v, None)
     for v in sorted(versions, key=lambda v: (v != "lean_stock", v != "c_naive")):
+        lim = None if v == "c_naive" else limit  # naive C is the reference: it has to finish
         try:
             k = 1 + TIMED
             while True:  # until the time of one iteration is known well enough
-                _, ns, took = run(p, v, 0, n, k, limit, probe, notes); one = ns / (k - 1)
+                _, ns, took = run(p, v, 0, n, k, lim, probe, notes); one = ns / (k - 1)
                 if ns >= TARGET_NS / 4 or (more := iterations(one, took, k, naive)) <= 2 * k: break
                 k = min(4 * k, more)
             ks[v] = iterations(one, took, k, naive)
@@ -147,14 +148,14 @@ def measure(p, size, n, versions, probe, seed):
         for v, s in turn:
             if v not in ks: continue
             try:
-                a, ns, _ = run(p, v, s, n, ks[v], limit, probe, notes)
+                a, ns, _ = run(p, v, s, n, ks[v], None if v == "c_naive" else limit, probe, notes)
                 if answers.setdefault(v, a) != a: raise Failure("wrong answer", f"order {s}: {a}, before {answers[v]}")
                 times[v][s].append(ns / (ks[v] - 1))
             except Failure as e: fail(v, e)
     for v, k in ks.items(): row[v] = {"iterations": k, "answer": answers[v], "samples_ns": list(times[v].values()), "order_ns": [st.median(x) for x in times[v].values()]}
     for v in ks: row[v]["median_ns"] = st.median(row[v]["order_ns"][1:])
     for v in ks:
-        if v != "lean_stock" and row[v]["median_ns"] > FACTOR * row["lean_stock"]["median_ns"]: row[v].update(failed="timeout", detail=f"slower than {FACTOR} times stock Lean")
+        if v not in ("lean_stock", "c_naive") and row[v]["median_ns"] > FACTOR * row["lean_stock"]["median_ns"]: row[v].update(failed="timeout", detail=f"slower than {FACTOR} times stock Lean")
     return {"n": n, "versions": row, **notes}
 def check(p, cell, jobs):
     """Naive C computes every answer again with the same iterations, on all cores, after the timing."""

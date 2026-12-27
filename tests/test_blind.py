@@ -96,6 +96,8 @@ class Runs(unittest.TestCase):
         for v, ns, answer, more, want in ("a", 10**6, "7", "", "wrong answer"), ("b", 10**6, "$2", "[ ORDER = 5 ] && kill -SEGV $$", "crash"), ("c", 101 * 10**6, "$2", "", "timeout"), ("d", 10**6, "$2", "[ ORDER = 3 ] && exec sleep 60", "timeout"), ("e", 10**6, "$(( $2 + (ORDER == 8) ))", "", "wrong answer"), ("f", "0 / 0", "$2", "", None):
             if want: self.program(v, ns, answer, more)
         r = self.cell("a", "b", "c", "d", "e"); self.assertEqual({v: r[v].get("failed") for v in "abcde"}, {"a": "wrong answer", "b": "crash", "c": "timeout", "d": "timeout", "e": "wrong answer"}); self.assertNotIn("failed", r["lean_stock"])
+    def test_naive_c_may_be_slow(self):
+        self.program("lean_stock", 10**6); self.program("c_naive", 20 * 10**6); r = run.measure("p", "small", 1, ["c_naive", "lean_stock"], None, 1)["versions"]; self.assertNotIn("failed", r["c_naive"])
     def test_memory(self):
         self.program("lean_native", 10**6, more=f"exec {sys.executable} -c 'import time; x = b\"1\" * (200 << 20); time.sleep(60)'")
         with mock.patch.object(run, "MEMORY", 100 << 20): self.assertEqual(self.cell("lean_native")["lean_native"]["failed"], "memory")
@@ -104,7 +106,7 @@ class Runs(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "stock Lean fails"): run.measure("p", "small", 1, ["lean_stock", "c_naive"], None, 1)
     def test_iterations(self):
         self.assertEqual(run.iterations(1e6, 0.004, 4, 1e6), 26); self.assertEqual(run.iterations(1e9, 4, 4, 1e9), 4)
-        self.assertEqual(run.iterations(1000, 0.4, 4, 1e6), 51, "0.1 s to make each input: 5 s of them"); self.assertEqual(run.iterations(10, 4e-6, 4, 1e9), 301, "naive C has to check them")
+        self.assertEqual(run.iterations(1000, 0.4, 4, 1e6), 51, "0.1 s to make each input: 5 s of them"); self.assertEqual(run.iterations(10, 4e-6, 4, 1e9), 61, "naive C has to check them")
 class Build(unittest.TestCase):
     def test_the_last_program_link_is_taken(self):
         with tempfile.TemporaryDirectory() as d:
