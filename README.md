@@ -22,6 +22,8 @@ The latest validated results are in [`results/dataset.json`](results/dataset.jso
 
 The suite runs on two machines: a [lean.ci](https://lean.ci) virtual machine (AMD Ryzen 9 9950X or 9950X3D, x86-64), which gives the main results, and a DGX Spark (ARM), which also has the CUDA versions. The expert C is written for each machine's vector instructions, in `expert_x86.c` where the two differ.
 
+[`PROGRESS.md`](PROGRESS.md) follows lean-native and expert C over all runs, each on its own against naive C, which stays the same.
+
 What lean-native is missing: [`GAPS.md`](GAPS.md).
 
 ## Rules
@@ -89,7 +91,7 @@ for i in lean_native_hybrid lean_native_kernels; do t=$(targets $i); (cd <lanes>
 export PUBLISH=1 LEAN_NATIVE_DIR=<production checkout> LANES_DIR=<folder with the others>
 python3 runner/build.py && tests/check_all.sh
 RETRIES=60 python3 runner/bench.py            # results/runs/<date>-lean-ci.json or results/runs/<date>-spark.json
-python3 runner/publish.py write               # results/dataset.json, results/sources.json and RESULTS.md
+python3 runner/publish.py write               # results/dataset.json, results/sources.json, RESULTS.md and PROGRESS.md
 ```
 
 - One file per machine is published, the newest in `results/runs/`. Times from two files are never combined.
