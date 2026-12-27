@@ -12,7 +12,7 @@ static void task(u64 t) {
 }
 // One core and a long input: count pairs of bytes, half as many increments; the 256 KiB table stays in L2, and
 // clearing and folding it pays off from about PAIRS bytes on.
-#define PAIRS (1 << 17) // second best: 1 << 16
+#define PAIRS (1 << 16)
 static u32 pairs[65536];
 static void by_pairs(u32 *h) {
     memset(pairs, 0, sizeof pairs); u64 i = 0;

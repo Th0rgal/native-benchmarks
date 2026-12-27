@@ -6,8 +6,8 @@
 // one pass over memory, then each block of BLK points, which stays in L2. On several: first the high index bits,
 // on 16 columns at a time copied to a buffer that fits in L1, then the low bits, row by row.
 #define ROW 4096
-#define BLK (1u << 17) // 512 KiB: half of L2 (second best: 1 << 16)
-#define FAR 1024       // stride from which radix 16 conflicts in L1 (second best: 256)
+#define BLK (1u << 17) // 512 KiB: half of L2
+#define FAR 1024       // stride from which radix 16 conflicts in L1
 #define COLS 16
 typedef __m512i V;
 #define LD(p) _mm512_loadu_si512(p)

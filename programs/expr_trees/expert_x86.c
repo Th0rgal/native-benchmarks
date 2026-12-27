@@ -9,8 +9,8 @@
 _Static_assert(PASSES % 2 == 0, "mirroring must cancel");
 static u32 CA, CB; static T *sub[256]; static u64 nsub;
 #define K 4
-#define AHEAD 8192 // bytes; depends on memory latency (second best: 4096). Only a hint, so any distance is right for any layout
-#define DEEP 14    // below this depth the tree stays in L2 (2^14 nodes are 512 KiB), where the hints only cost (second best: 12)
+#define AHEAD 8192 // bytes; depends on memory latency (4096 is slower, 16384 equal). Only a hint, so any distance is right for any layout
+#define DEEP 14    // below this depth the tree stays in L2 (2^14 nodes are 512 KiB), where the hints only cost
 static void walk1(T *t, u32 ca, u32 cb) {
     T *st[64]; int sp = 0;
     for (;;) {

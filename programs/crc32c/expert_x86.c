@@ -5,8 +5,8 @@
 // Eight accumulators keep both multipliers busy. Input that is larger than L2 comes from L3 or memory: asking for it
 // PF bytes ahead keeps more lines in flight than the hardware prefetcher does.
 #define A 8
-#define PF 8192        // depends on memory latency (second best: 16384)
-#define FAR (1 << 20)  // L2 size; below it the hints only cost (second best: 1 << 18)
+#define PF 4096        // depends on memory latency; on a Ryzen 9950X, 8192 is slower than no hints at all
+#define FAR (1 << 20)  // L2 size; below it the hints only cost
 #define P 0x82f63b78u
 static u32 mulx(u32 a) { return (a >> 1) ^ (a & 1 ? P : 0); }                 // a * x mod P (reflected)
 static u32 mulm(u32 a, u32 b) { u32 r = 0; for (int i = 31; i >= 0; i--, a = mulx(a)) if (b >> i & 1) r ^= a; return r; }
