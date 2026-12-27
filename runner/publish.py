@@ -107,7 +107,7 @@ def invalid(r, key):
             if cell.endswith("-1core"): yield f"incomplete: {name}"
             elif "not_measured" in c:
                 if not isinstance(c["not_measured"], str) or not c["not_measured"].strip(): yield f"{name} was not measured, and has no reason"
-                elif c.get("results") or c.get("dropped"): yield f"{name} was measured, and says that it was not"
+                elif any(c.get(k) for k in ("results", "dropped", "rejected", "unmeasured")): yield f"{name} was measured, and says that it was not"
             elif not (c.get("dropped") or c.get("rejected")): yield f"{name} is incomplete, and nothing was discarded"
             continue
         if c["threads"] != (1 if cell.endswith("-1core") else 8 if x86 else 10): yield f"{name}: {c['threads']} threads"
@@ -235,7 +235,7 @@ def skip(file, why):
     print(f"not measured: {', '.join('/'.join(g) for g in gone) or 'nothing'}")
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument("mode", choices=["write", "check", "skip"]); ap.add_argument("file", nargs="?", type=Path); ap.add_argument("reason", nargs="?"); ap.add_argument("--fresh", type=int, metavar="DAYS"); a = ap.parse_args()
-    if (a.mode == "skip") != bool(a.file and a.reason): ap.error("skip needs a run file and a reason, write and check take neither")
+    if (a.mode == "skip") != bool(a.file and a.reason) or a.mode != "skip" and a.file: ap.error("skip needs a run file and a reason, write and check take neither")
     if a.mode == "skip": return skip(a.file, a.reason)
     data, texts = make(); bad = []
     for f, t in texts.items():
