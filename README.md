@@ -112,7 +112,7 @@ lean-native is accepted when a commit on its `main` reaches 99% of the expert's 
 ONLY=c_naive,c_expert,lean_native,cuda python3 runner/build.py     # LEAN_NATIVE_DIR=<checkout with a built lean-native>
 python3 runner/accept.py run --out results/acceptance/<name>.json  # [--rounds 31] [--all] [program ...]
 python3 runner/accept.py judge results/acceptance/<name>.json      # judge again without measuring
-python3 tests/test_accept.py; python3 tests/test_publish.py
+python3 tests/test_accept.py; python3 tests/test_publish.py; python3 tests/test_blind.py
 ```
 
 A case passes only if the whole confidence interval is at 99% or above. Commits that are not on `main` are reported as prototypes and are never accepted. A GPU version that runs on the CPU fails, and a file that lacks evidence (hashes, input size, threads, use of the GPU, a quiet probe) counts as not measured. `build.py` refuses a lean-native that is not built from the files checked out, and records its hash and any `LEAN_NATIVE_*` switches; a build with switches is a prototype. Looser limits for noise are not accepted. The benchmark programs stay naive, and speed says nothing about proofs: lean-native's own lint and trust checks have to pass as well.
