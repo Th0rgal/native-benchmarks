@@ -126,7 +126,9 @@ class Publish(unittest.TestCase):
         with mock.patch.object(accept, "kind", lambda c, repo, s=None: "prototype" if s else "production"): h = publish.past(["results/acceptance/spark-main-d918b01.json"])[0]
         self.assertEqual(h["compilers"]["lean_native"]["kind"], "production"); self.assertNotIn("note", h)
         self.assertIn("without -DNDEBUG", publish.past(["results/history/2026-12-26-spark-7cec987.json"])[0]["note"])
-        self.assertIn("the hybrid build also had the specialised kernels", publish.past(["results/history/2026-12-26-spark-7cec987.json"])[0]["note"]); self.assertNotIn("hybrid", publish.past(["results/history/2026-12-23-lean-ci.json"])[0]["note"])
+        self.assertIn("the hybrid build also had the specialised kernels", publish.past(["results/history/2026-12-26-spark-7cec987.json"])[0]["note"])
+        r = json.loads((publish.ROOT / "results/history/2026-12-26-spark-7cec987.json").read_text()); r["lanes"]["lean_native_hybrid"]["switches"] = {}; f = publish.ROOT / "results/history/plain.json"; f.write_text(json.dumps(r)); self.addCleanup(f.unlink)
+        self.assertNotIn("hybrid", publish.past(["results/history/plain.json"])[0]["note"])  # the kernels of another configuration do not count
         with mock.patch.object(accept, "kind", lambda *a: "prototype"), self.assertRaises(SystemExit) as e: publish.past(["results/acceptance/spark-main-d918b01.json"])
         self.assertIn("is a prototype build", str(e.exception))
     def test_an_old_run_is_stale(self):

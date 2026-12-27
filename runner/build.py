@@ -75,7 +75,7 @@ def all_commands(p, t):
     yield "zig", [[t["zig"], "build-exe", "-O", "ReleaseFast", f"-mcpu={CPU.replace(chr(45), chr(95))}", "-lc", "--dep", "harness", f"-Mroot={d}/naive.zig", f"-Mharness={ROOT}/common/harness.zig", f"-femit-bin={B}/{p}.zig"]]
     src = lean_source(p)
     yield "lean_stock", [[t["lean"], "-c", f"{src}.c", src], [t["leanc"], "-O3", "-DNDEBUG", f"-march={CPU}" if X86 else f"-mcpu={CPU}", "-o", B / f"{p}.lean_stock", f"{src}.c"]]
-    yield "lean_native", [[t["lean_native"], "build-exe", src, "-o", B / f"{p}.lean_native", "--backend=hybrid", "--lto=thin", "--enable-dataflow", "--backend-receipt", B / f"{p}.receipt.json"]]
+    yield "lean_native", [[t["lean_native"], "build-exe", src, "-o", B / f"{p}.lean_native", "--backend=hybrid", "--lto=thin", "--enable-dataflow", "--no-kernel", "--backend-receipt", B / f"{p}.receipt.json"]]
     for i in MORE: yield i, [[compiler(i), "build-exe", src, "-o", B / f"{p}.{i}", "--backend=hybrid", "--lto=thin", "--enable-dataflow", "--backend-receipt", B / f"{p}.{i}.receipt.json"]]
     if USE_RATTLE:
         libs = RATTLE_LIBS
@@ -83,6 +83,9 @@ def all_commands(p, t):
                           *[f"{c}={RATTLE}/bazel-bin/library/{c}/{c}.rti" for c in libs], f"{p}={rattle_source(p)},core,std"]]
     if p in GPU:
         yield "cuda", [[t["nvcc"], "-O3", "-std=c++17", "--extended-lambda", "-arch=sm_121", "-Xcompiler", "-Wno-unused-function", "-o", B / f"{p}.cuda", d / "expert.cu"]]
+def replaced(receipt):
+    """Whether lean-native put a prepared kernel in place of a loop. The production lane says that it does not."""
+    return receipt.exists() and json.loads(receipt.read_text()).get("kernel", {}).get("path") == "kernel"
 def may_fail(i):
     """A prototype that cannot compile a program does not stop a run: the reason is recorded in place of a time."""
     return i in MORE
@@ -120,6 +123,7 @@ def main(only):
         try:
             for c in j[2]: sh(c, env={**env, "LEAN_NATIVE_CACHE_DISABLE": "1", **MORE[j[1]]["switches"]} if j[1] in MORE else env, cwd=checkout(j[1]) if j[1].startswith("lean_native") else ROOT)
             if not out.exists(): raise SystemExit("the compiler wrote no program")
+            if j[1] == "lean_native" and replaced(B / f"{j[0]}.receipt.json"): raise SystemExit("a loop was replaced by a kernel, although --no-kernel was given")
         except SystemExit as e: out.unlink(missing_ok=True); failed[f"{j[0]}/{j[1]}"] = "\n".join(l[:300] for l in (str(e).split("\n", 1)[-1].strip() or "failed without a message").splitlines()[:8])
     if X86: sh([t["clang"], "-O2", "-pthread", "-o", B / "probe", ROOT / "common/probe.c"])
     with cf.ThreadPoolExecutor(int(os.environ.get("JOBS", 4))) as ex: list(ex.map(job, jobs))
