@@ -71,7 +71,7 @@ def table(cells, v, same=GENERIC):
     ref = [c for c in cells if c.ok(EXPERT)]; out["expert"] = {}
     for name, limit in ("within_2x", 2), ("99_percent", 1 / 0.99):
         got = [(c, *c.over(v, EXPERT, limit)) for c in ref if c.ok(v)]
-        out["expert"][name] = {**(wilson(sum(not a for _, a, _ in got), len(ref)) or {}), "programs": [c.p for c, a, _ in got if not a], "unclear": [c.p for c, _, s in got if not s]}
+        out["expert"][name] = {**(wilson(sum(not a for _, a, _ in got), len(ref)) or {}), "programs": [c.p for c, a, _ in got if not a], "unclear": [c.p for c, a, s in got if not a and not s]}
     slow = [(c, *c.over(v, STOCK, 1.05)) for c in done]
     out["slower"] = {"of": len(done), "programs": [{"program": c.p, "ratio": c.time(v) / c.time(STOCK), "clear": s} for c, a, s in slow if a]}
     fb = [c.built["fallbacks"][v] for c in cells if v in c.built["fallbacks"]]; out["fallbacks"] = {"left": sum(len(f["left"]) for f in fb), "of": sum(f["of"] for f in fb), "programs": len(fb)}
@@ -148,10 +148,10 @@ def markdown(scores, across=()):
                 g = o[k]; lines += [f"## {ARCH[s['host']['arch']]}, {size} input, {TITLE[k]}", ""]
                 for tag, h in (("", g), *([("without programs with a defect", g["without_defects"])] if "defects" in g else [])):
                     if tag: lines += [f"With a defect: {'; '.join(f'{p}: {d}' for p, d in g['defects'].items())}. The same {tag}:", ""]
-                    lines += ["| configuration | finished | stock Lean, all | stock Lean, finished | stock Lean for the same target CPU, all | naive C, all | expert C, all | within 2x of expert C | 99% of expert C | slower than stock Lean | own functions left to stock Lean's C |", "|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|"]
+                    lines += ["| configuration | finished | stock Lean, all | stock Lean, finished | stock Lean for the same target CPU, all | naive C, all | expert C, all | the same three, finished | within 2x of expert C | 99% of expert C | slower than stock Lean | own functions left to stock Lean's C |", "|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|"]
                     for i, t in h["configs"].items():
                         sl = t["slower"]; unclear = sum(not q["clear"] for q in sl["programs"]); pct = f" ({100 * len(sl['programs']) / sl['of']:.0f}%)" if sl["of"] else ""; sp = t["speed"]
-                        lines.append(f"| {label[i]} | {t['finished']} of {t['programs']} | {x(sp[STOCK]['all'])} | {x(sp[STOCK]['finished'])} | {x(sp['same_target']['all'])} | {x(sp[NAIVE]['all'])} | {x(sp[EXPERT]['all'])} | {share(t['expert']['within_2x'])} | {share(t['expert']['99_percent'])} | {len(sl['programs'])} of {sl['of']}{pct}{f', {unclear} unclear' if unclear else ''} | {t['fallbacks']['left']} of {t['fallbacks']['of']} |")
+                        lines.append(f"| {label[i]} | {t['finished']} of {t['programs']} | {x(sp[STOCK]['all'])} | {x(sp[STOCK]['finished'])} | {x(sp['same_target']['all'])} | {x(sp[NAIVE]['all'])} | {x(sp[EXPERT]['all'])} | {'; '.join(x(sp[o]['finished']) for o in ('same_target', NAIVE, EXPERT))} | {share(t['expert']['within_2x'])} | {share(t['expert']['99_percent'])} | {len(sl['programs'])} of {sl['of']}{pct}{f', {unclear} unclear' if unclear else ''} | {t['fallbacks']['left']} of {t['fallbacks']['of']} |")
                     lines.append("")
                 for i, t in g["configs"].items():
                     if t["failures"]: lines.append(f"- {label[i]}, failures: " + "; ".join(f"{f['program']} ({f['kind']})" for f in t["failures"]))

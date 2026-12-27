@@ -43,6 +43,7 @@ class Scores(unittest.TestCase):
     def test_close_to_the_expert(self):
         t = new(result({"half": ({}, {"lean_native": 2}), "more": ({}, {"lean_native": 2.01}), "same": ({}, {"lean_native": 1.01}), "less": ({}, {"lean_native": 1.02})}))["expert"]
         self.assertEqual((t["within_2x"]["programs"], t["99_percent"]["programs"]), (["half", "same", "less"], ["same"]))
+        t = new(result({"hit": ({}, {"lean_native": 1.98}), "miss": ({}, {"lean_native": 2.02})}, spread=0.05))["expert"]["within_2x"]; self.assertEqual((t["programs"], t["unclear"]), (["hit"], ["hit"]), "a miss is not one of them")
     def test_slower_programs_are_all_listed_and_unclear_ones_marked(self):
         p = {"clear": ({}, {"lean_native": 12}), "close": ({}, {"lean_native": 10.6}), "below": ({}, {"lean_native": 10.4})}
         s = new(result(p, spread=0.05))["slower"]; self.assertEqual([(q["program"], q["clear"]) for q in s["programs"]], [("clear", True), ("close", False)]); self.assertEqual(s["of"], 3)
@@ -110,6 +111,14 @@ class Runs(unittest.TestCase):
         r = self.cell("a", "b", "c", "d", "e"); self.assertEqual({v: r[v].get("failed") for v in "abcde"}, {"a": "wrong answer", "b": "crash", "c": "timeout", "d": "timeout", "e": "wrong answer"}); self.assertNotIn("failed", r["lean_stock"])
     def test_naive_c_may_be_slow(self):
         self.program("lean_stock", 10**6); self.program("c_naive", 20 * 10**6); r = run.measure("p", "small", 1, ["c_naive", "lean_stock"], None, 1)["versions"]; self.assertNotIn("failed", r["c_naive"])
+    def test_output_that_is_no_text_or_too_long(self):
+        self.program("a", 10**6, more="head -c 300000 /dev/zero >&2; exit 1"); self.program("b", 10**6, more="printf '\\377\\376'; exit 0"); r = self.cell("a", "b"); self.assertEqual((r["a"]["failed"], r["b"]["failed"]), ("crash", "wrong answer"))
+    def test_a_stop_by_the_hypervisor_is_not_a_timeout(self):
+        self.program("lean_native", 10**6); real = bench.execute; seen = []
+        def execute(p, impl, n, k, cpus, g=None):
+            if impl == "lean_native.4" and not seen: seen.append(1); g(subprocess.Popen(["true"])); g.why = "timeout"; raise bench.Failed("p/x n=1: exit -9", 0.5)
+            return real(p, impl, n, k, cpus, g)
+        with mock.patch.object(bench, "execute", execute): self.assertNotIn("failed", self.cell("lean_native")["lean_native"]); self.assertTrue(seen)
     def test_memory(self):
         self.program("lean_native", 10**6, more=f"exec {sys.executable} -c 'import time; x = b\"1\" * (200 << 20); time.sleep(60)'")
         with mock.patch.object(run, "MEMORY", 100 << 20): r = self.cell("lean_native")["lean_native"]; self.assertEqual(r["failed"], "crash"); self.assertIn("memory", r["detail"])
@@ -123,6 +132,9 @@ class Runs(unittest.TestCase):
         self.assertEqual(run.iterations(1e6, 0.004, 4, 1e6), 26); self.assertEqual(run.iterations(1e9, 4, 4, 1e9), 4)
         self.assertEqual(run.iterations(1000, 0.4, 4, 1e6), 51, "0.1 s to make each input: 5 s of them"); self.assertEqual(run.iterations(10, 4e-6, 4, 1e9), 61, "naive C has to check them")
 class Build(unittest.TestCase):
+    def test_originals_of_variants_come_along(self):
+        m = run.originals({"v": {"small": 128, "large": 768, "kind": "variant", "original": "matmul"}}); self.assertEqual(m["matmul"], {"small": 128, "large": 768, "kind": "known"}); self.assertEqual(run.folder(Path("/nowhere"), "matmul"), run.ROOT / "programs/matmul")
+        with self.assertRaisesRegex(SystemExit, "another size"): run.originals({"v": {"small": 1, "large": 768, "original": "matmul"}})
     def test_imports_go_to_the_top(self):
         with tempfile.TemporaryDirectory() as d:
             for f, t in ("common/harness.lean.head", "/-! head -/\ndef mix := 1\n"), ("programs/p/naive.lean", "import Std.Data.HashMap\nimport Std.Data.TreeMap\nabbrev Input := Nat -- import x\n"), ("common/harness.lean.tail", "def main := 2\n"): (Path(d) / f).parent.mkdir(parents=True, exist_ok=True); (Path(d) / f).write_text(t)
@@ -131,7 +143,8 @@ class Build(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             f = Path(d, "t"); q = lambda *a: f'7 execve("/x/ld.lld", [{", ".join(json.dumps(x) for x in a)}], ["A=1"])\n'
             f.write_text(q("ld.lld", "-r", "a.o") + q("ld.lld", "-dynamic-linker", "l", "-o", 'out "1"', "a.o") + '7 execve("/x/clang", ["clang"], [])\n' + q("ld.lld", "-r", "b.o"))
-            self.assertEqual(run.linker(f, None), ["ld.lld", "-dynamic-linker", "l", "-o", 'out "1"', "a.o"])
+            self.assertEqual(run.linker(f, None), ["/x/ld.lld", "-dynamic-linker", "l", "-o", 'out "1"', "a.o"])
+            f.write_text(f.read_text() + q("ld.lld", "-dynamic-linker", "l", "-o", "x").rstrip() + " = -1 ENOENT (No such file or directory)\n"); self.assertIn("a.o", run.linker(f, None))
             f.write_text("")
             with self.assertRaisesRegex(SystemExit, "names no ld.lld"): run.linker(f, None)
     def test_functions_of_the_program_itself(self):

@@ -13,7 +13,7 @@ run, so a neighbour that is there from the start does not become the normal case
 before a faster probe was seen are rejected afterwards.
 
 Exits with 1 unless every planned cell is complete. The file lists what was planned."""
-import argparse, functools, hashlib, json, math, os, resource, statistics as st, subprocess, sys, tempfile, time
+import argparse, functools, hashlib, json, math, os, resource, statistics as st, subprocess, sys, tempfile, threading, time
 from pathlib import Path
 import host
 from suite import NO_RATTLE, ONLY, PROGRAMS, PUBLISH, RESULTS, cells, FAST, X86
@@ -112,17 +112,20 @@ def wait_quiet(cpus, gpu=False, limit=float(os.environ.get("QUIET_WAIT", 180))):
 def command(p, impl, n, it):
     exe = [sys.executable, "-I", str(ROOT / f"programs/{p}/naive.py")] if impl == "python" else [str(B / f"{p}.{impl.removesuffix('_gpu')}")]  # one lean-native binary for both
     return exe + [str(n), str(it)]
-class Failed(SystemExit): """The program did not end with exit code 0."""
+class Failed(SystemExit):
+    """The program did not end with exit code 0. `stolen`: the share of the time in which the hypervisor had stopped it."""
+    def __init__(self, text, stolen=0): super().__init__(text); self.stolen = stolen
 def execute(p, impl, n, it, cpus, guard=None):
     """-> (output fields, reason the run was disturbed or None). `guard` is called with the process, to watch it."""
     env = {**ENV, "THREADS": str(len(cpus)), "LEAN_NUM_THREADS": str(len(cpus)), "LEAN_NATIVE_GPU": "require" if impl.endswith("_gpu") else "off"}
     b0, r0, o0, s0, t0 = busy(), ran(cpus), own(cpus), stolen(cpus), time.monotonic()
-    pr = subprocess.Popen(command(p, impl, n, it), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env, preexec_fn=lambda: os.sched_setaffinity(0, cpus))
+    pr = subprocess.Popen(command(p, impl, n, it), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace", env=env, preexec_fn=lambda: os.sched_setaffinity(0, cpus))
     if guard: guard(pr)
-    out, err = pr.stdout.read(), pr.stderr.read()
+    err = []; reader = threading.Thread(target=lambda: err.append(pr.stderr.read())); reader.start()  # at the same time: a full pipe would stop the program
+    out = pr.stdout.read(); reader.join(); err = err[0]
     _, status, ru = os.wait4(pr.pid, 0); pr.returncode = os.waitstatus_to_exitcode(status)
     wall, b1, r1, o1 = time.monotonic() - t0, busy(), ran(cpus), own(cpus)
-    if pr.returncode: raise Failed(f"{p}/{impl} n={n}: exit {pr.returncode} {err[-500:]}")
+    if pr.returncode: raise Failed(f"{p}/{impl} n={n}: exit {pr.returncode} {err[-500:]}", (stolen(cpus) - s0) / wall / len(cpus))
     mine = ru.ru_utime + ru.ru_stime + o1 - o0
     pinned = sum(r1[c][0] - r0[c][0] for c in cpus) / 1e9 - mine
     # On several cores one late thread delays all the others, so what counts is the core that suffered most. No thread
