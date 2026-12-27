@@ -206,7 +206,7 @@ class Build(Base):
         nat = d / "ln/.lake/build/bin/lean-native"
         for f in ("bin/clang", "bin/rustc", "bin/zig", "bin/lean", "bin/leanc", "ln/.lake/build/bin/lean-native"): (d / f).write_text(TOOL); (d / f).chmod(0o755)
         git = lambda *a: subprocess.run(["git", "-C", d / "ln", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", *a], check=True, capture_output=True)
-        nat.write_text(TOOL + 'lean --version > "$o.uses"\n'); (d / "ln/lean-toolchain").write_text("leanprover/lean4:v4.9.1\n"); git("init"); git("add", "lean-toolchain"); git("commit", "-m", "x")
+        nat.write_text(TOOL + 'lean --version > "$o.uses"\necho "{}" > "${o%.lean_native}.receipt.json"\n'); (d / "ln/lean-toolchain").write_text("leanprover/lean4:v4.9.1\n"); git("init"); git("add", "lean-toolchain"); git("commit", "-m", "x")
         self.tools = {"CLANG": f"{d}/bin/clang", "RUSTC": f"{d}/bin/rustc", "ZIG": f"{d}/bin/zig", "LEAN_TOOLCHAIN": str(d), "LEAN_NATIVE_DIR": f"{d}/ln", "TARGET_CPU": "native", "TAG": "new", "BREAK": "nothing-breaks"}
     def test_one_failure_is_recorded_and_the_rest_is_built(self):
         out = self.run_("build", ok=False, **{**self.tools, "BREAK": "/expert.c"}); self.assertIn("NOT BUILT p/c_expert: x.c:1: error: unsupported", out)
@@ -224,6 +224,9 @@ class Build(Base):
             nat.write_text(tool + 'echo \'{"kernel":{"path":"%s"}}\' > "${o%%.lean_native}.receipt.json"\n' % path); out = self.run_("build", ok=ok, **self.tools); info = self.read("build/build.json")
             self.assertEqual("p/lean_native" in info["binaries"], ok, out); self.assertIn("--no-kernel", info["commands"]["p/lean_native"][0])
         self.assertIn("a loop was replaced by a kernel", info["failed"]["p/lean_native"]); self.assertFalse((self.d / "build/p.lean_native").exists())
+    def test_the_production_build_needs_a_receipt(self):
+        nat = self.d / "ln/.lake/build/bin/lean-native"; nat.write_text(TOOL); out = self.run_("build", ok=False, **self.tools)
+        self.assertIn("NOT BUILT p/lean_native: lean-native wrote no receipt", out); self.assertNotIn("p/lean_native", self.read("build/build.json")["binaries"]); self.assertFalse((self.d / "build/p.lean_native").exists())
     def test_a_stale_lean_native_is_refused_and_switches_are_recorded(self):
         self.run_("build", **self.tools, LEAN_NATIVE_E2="1"); r = self.read("build/build.json")["lean_native"]; self.assertEqual((r["switches"], len(r["sha256"])), ({"LEAN_NATIVE_E2": "1"}, 64))
         (self.d / "bin/lake").write_text("#!/bin/sh\n[ \"$*\" = 'build --no-build lean-native' ] && echo 'needs a rebuild'; exit 3\n"); self.assertIn("needs a rebuild", self.run_("build", ok=False, **self.tools))
@@ -247,6 +250,40 @@ class Build(Base):
     def test_only_needs_the_tools_of_these_versions(self):
         (self.d / "runner/suite.py").write_text(SUITE.replace("NO_RATTLE = True", "NO_RATTLE = False").replace("return True", "return i in ('c_naive', 'rust')")); (self.d / "bin/zig").unlink(); shutil.rmtree(self.d / "ln")
         self.run_("build", **self.tools); info = self.read("build/build.json"); self.assertEqual((sorted(info["binaries"]), sorted(info["versions"])), (["p/c_naive", "p/rust"], ["clang", "python", "rustc"]))
+class Layouts(unittest.TestCase):
+    """runner/layouts.py with programs that only name a time per order."""
+    def setUp(self):
+        import layouts; self.l = layouts; self.wrong = lambda v, s, k: False; self.disturb = 0; self.runs = []
+        def execute(p, impl, n, k, cpus):
+            v, s = impl.split("."); slow = 1.3 if (v, s) == ("lean_native", "5") else 1; why = "other work" if self.disturb else None; self.disturb = max(0, self.disturb - 1); self.runs.append((impl, k, why))
+            return [str(n * k), "0", "bad" if self.wrong(v, s, k) else f"digest{n}.{k}", str(int((1e9 if why else 1e4 * slow) * (k - 1)))], why
+        for o, n, f in (bench, "execute", execute), (bench, "wait_quiet", lambda *a: None), (layouts, "reference", lambda p, k: execute(p, "c_naive.0", layouts.PROGRAMS[p][0], k, [])[0][:3]):
+            m = mock.patch.object(o, n, f); m.start(); self.addCleanup(m.stop)
+    def test_every_order_is_timed_and_a_slow_one_is_seen(self):
+        self.disturb = 3; m = self.l.measure("matmul", "lean_native", None); self.assertEqual([len(x) for x in m["samples_ns"]], [self.l.ROUNDS] * 9)
+        self.assertEqual((m["factors"], m["spread"], len(m["dropped"])), ([1, 1, 1, 1, 1, 1.3, 1, 1, 1], 1.3, 3))
+        self.assertEqual(m["iterations"], 2501, "a disturbed run must not choose the number of iterations")
+    def test_a_wrong_answer_in_one_order_stops_the_run(self):
+        for s in "0", "7":
+            self.wrong = lambda v, x, k: x == s and len(self.runs) % 2
+            with self.assertRaisesRegex(SystemExit, "WRONG ANSWER"): self.l.measure("matmul", "lean_native", None)
+    def test_naive_c_checks_the_iterations_that_were_timed(self):
+        rows = {"matmul": self.l.measure_all("matmul", None)}; self.l.check(rows, 2)
+        self.wrong = lambda v, s, k: v == "lean_native" and k > 4  # in every order, and not in the first iterations
+        rows = {"matmul": self.l.measure_all("matmul", None)}
+        with self.assertRaisesRegex(SystemExit, "another one than naive C: matmul/lean_native$"): self.l.check(rows, 2)
+    def test_naive_c_can_check_a_fast_version(self): self.assertEqual(self.l.measure("matmul", "c_expert", None, most=50)["iterations"], 50)
+    def test_constant_disturbance_is_an_error(self):
+        self.disturb = 10**6
+        with self.assertRaisesRegex(SystemExit, "disturbed runs in a row"): self.l.measure("matmul", "c_naive", None)
+    def test_a_quieter_probe_later_on_measures_again(self):
+        ns = [130]; best = [130]
+        class Probe:
+            def __call__(self, cpus): best[0] = min(best[0], ns[0]); return ns[0]
+            def slowdown(self, x, cpus): return x / best[0]
+        p = Probe(); rows = {"matmul": self.l.measure_all("matmul", p)}; self.assertEqual(rows["matmul"]["c_naive"]["probe_max_ns"], 130)
+        ns[0] = 100; rows["crc32c"] = self.l.measure_all("crc32c", p); kept = rows["crc32c"]; self.l.recheck(rows, p)
+        self.assertEqual([m["probe_max_ns"] for m in rows["matmul"].values()], [100] * 4); self.assertIs(rows["crc32c"], kept)
 class CheckAll(unittest.TestCase):
     def check(self, **expert):
         with tempfile.TemporaryDirectory() as d:

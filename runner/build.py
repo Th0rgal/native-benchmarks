@@ -123,6 +123,7 @@ def main(only):
         try:
             for c in j[2]: sh(c, env={**env, "LEAN_NATIVE_CACHE_DISABLE": "1", **MORE[j[1]]["switches"]} if j[1] in MORE else env, cwd=checkout(j[1]) if j[1].startswith("lean_native") else ROOT)
             if not out.exists(): raise SystemExit("the compiler wrote no program")
+            if j[1].startswith("lean_native") and not (out.parent / f"{out.name.removesuffix('.lean_native')}.receipt.json").exists(): raise SystemExit("lean-native wrote no receipt, so nothing says whether a kernel replaced a loop")
             if j[1] == "lean_native" and replaced(B / f"{j[0]}.receipt.json"): raise SystemExit("a loop was replaced by a kernel, although --no-kernel was given")
         except SystemExit as e: out.unlink(missing_ok=True); failed[f"{j[0]}/{j[1]}"] = "\n".join(l[:300] for l in (str(e).split("\n", 1)[-1].strip() or "failed without a message").splitlines()[:8])
     if X86: sh([t["clang"], "-O2", "-pthread", "-o", B / "probe", ROOT / "common/probe.c"])
