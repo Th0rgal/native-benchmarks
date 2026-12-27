@@ -25,10 +25,10 @@ jobs:
         run: git clone -q --filter=tree:0 --no-checkout https://github.com/lfglabs-dev/lean-native "$LEAN_NATIVE_DIR"
       - name: Tests of the runner, the acceptance gate and the publisher
         run: |
-          pids=(); for t in accept publish; do python3 tests/test_$t.py > $t.log 2>&1 & pids+=($!); done
+          pids=(); for t in accept publish blind; do python3 tests/test_$t.py > $t.log 2>&1 & pids+=($!); done
           bad=0; for p in "${pids[@]}"; do wait "$p" || bad=1; done
           python3 tests/test_runner.py > runner.log 2>&1 || bad=1 # alone: it times programs, and discards runs that other work disturbs
-          tail -n 25 runner.log accept.log publish.log; exit $bad
+          tail -n 25 runner.log accept.log publish.log blind.log; exit $bad
       - name: The dataset is what the measured files give
         run: python3 runner/publish.py check
       # On main and every week: also fail when a program changed after it was measured, or the results are old.

@@ -1,0 +1,123 @@
+"""The runner and the scores of the blind suite."""
+import json, math, os, statistics as st, subprocess, sys, tempfile, time, unittest
+from pathlib import Path
+from unittest import mock
+ROOT = Path(__file__).resolve().parent.parent; sys.path[:0] = [str(ROOT / "blind"), str(ROOT / "runner")]
+import bench, run, score
+V = ("c_naive", "c_expert", "lean_stock", "lean_stock_generic", "lean_native", "lean_native_baseline")
+def times(ms, spread=0.0): return {"order_ns": [ms * 1e6 * (1 + spread * (i % 3 - 1)) for i in range(9)], "median_ns": ms * 1e6}
+def result(programs, spread=0.0):
+    """{name: (meta, {version: ms, or (kind of failure)})}; stock Lean takes 10 ms if nothing else is said."""
+    res = {"host": {"arch": "x86_64"}, "configs": [{"id": v, "label": v} for v in V[4:]], "programs": {}, "built": {}, "cells": {}}
+    for p, (meta, t) in programs.items():
+        t = {"c_naive": 5, "c_expert": 1, "lean_stock": 10, "lean_stock_generic": 10, "lean_native": 5, "lean_native_baseline": 10, **t}
+        res["programs"][p] = {"small": 1, "large": 2, "kind": "new", **meta}; no = {v: "why" for v, x in t.items() if x == "does not compile"}
+        res["built"][p] = {"failed": no, "fallbacks": {v: {"left": ["l_f"], "of": 4} for v in V[4:] if v not in no}}
+        res["cells"][f"{p}/small"] = {"versions": {v: {"failed": x} if isinstance(x, str) else times(x, spread) for v, x in t.items() if v not in no}}
+    return res
+def new(res, v="lean_native", kind="new"): return score.score(res)["sizes"]["small"][kind]["configs"][v]
+class Statistics(unittest.TestCase):
+    def test_quantiles_of_students_t(self):  # from a printed table
+        for df, want in (1, 12.706), (2, 4.303), (7, 2.365), (14, 2.145), (23, 2.069), (120, 1.980): self.assertAlmostEqual(score.quantile(df), want, 3)
+        self.assertAlmostEqual(score.cdf(0, 5), 0.5); self.assertAlmostEqual(score.cdf(-2.0687, 23), 0.025, 5)
+    def test_mean_and_interval(self):
+        m = score.mean([math.log(2), math.log(8)]); self.assertAlmostEqual(m["ratio"], 4); self.assertAlmostEqual(math.log(m["ci"][1] / 4), 12.7062 * math.log(2), 3)
+        self.assertIsNone(score.mean([0.0])["ci"]); self.assertIsNone(score.mean([]))
+    def test_wilson(self):
+        w = score.wilson(12, 24); self.assertEqual([round(x, 2) for x in w["ci"]], [0.31, 0.69]); self.assertAlmostEqual(score.wilson(0, 24)["ci"][0], 0)
+    def test_clear(self):
+        a = [math.exp(x) for x in (1.0, 1.1, 0.9, 1.05, 0.95, 1.0, 1.02, 0.98)]; b = [1.0] * 8  # the mean of the logarithms is 1, their deviation 0.0622
+        h = score.quantile(7) * st.stdev(map(math.log, a)) / math.sqrt(8)  # one side does not vary: Welch-Satterthwaite gives 7 degrees of freedom
+        for limit, want in (1 - h - 1e-6, True), (1 - h + 1e-6, False): self.assertEqual(score.clear([(1, a), (-1, b)], limit, True), want)
+        for limit, want in (1 + h + 1e-6, True), (1 + h - 1e-6, False): self.assertEqual(score.clear([(1, a), (-1, b)], limit, False), want)
+        self.assertTrue(score.clear([(1, b), (-1, b)], 0, False), "no variation: the interval is a point")
+class Scores(unittest.TestCase):
+    def test_a_failure_costs_what_the_rules_say(self):
+        for kind, factor in ("does not compile", 1), ("timeout", 10), ("crash", 10), ("memory", 10), ("wrong answer", 10):
+            t = new(result({"a": ({}, {}), "b": ({}, {"lean_native": kind})})); s = t["speed"]["lean_stock"]
+            self.assertAlmostEqual(s["all"]["ratio"], math.sqrt(2 * 1 / factor), msg=kind); self.assertAlmostEqual(s["finished"]["ratio"], 2)
+            self.assertAlmostEqual(t["speed"]["c_naive"]["all"]["ratio"], math.sqrt(1 * 0.5 / factor))
+            self.assertEqual((t["finished"], [(f["program"], f["kind"]) for f in t["failures"]]), (1, [("b", kind)])); self.assertEqual((t["expert"]["within_2x"]["k"], t["expert"]["within_2x"]["n"]), (0, 2))
+    def test_wrong_answers_come_first(self):
+        t = new(result({"a": ({}, {"lean_native": "crash"}), "z": ({}, {"lean_native": "wrong answer"})})); self.assertEqual([f["program"] for f in t["failures"]], ["z", "a"])
+    def test_close_to_the_expert(self):
+        t = new(result({"half": ({}, {"lean_native": 2}), "more": ({}, {"lean_native": 2.01}), "same": ({}, {"lean_native": 1.01}), "less": ({}, {"lean_native": 1.02})}))["expert"]
+        self.assertEqual((t["within_2x"]["programs"], t["99_percent"]["programs"]), (["half", "same", "less"], ["same"]))
+    def test_slower_programs_are_all_listed_and_unclear_ones_marked(self):
+        p = {"clear": ({}, {"lean_native": 12}), "close": ({}, {"lean_native": 10.6}), "below": ({}, {"lean_native": 10.4})}
+        s = new(result(p, spread=0.05))["slower"]; self.assertEqual([(q["program"], q["clear"]) for q in s["programs"]], [("clear", True), ("close", False)]); self.assertEqual(s["of"], 3)
+    def test_frozen_against_baseline_uses_the_same_programs(self):
+        s = score.score(result({"a": ({}, {}), "b": ({}, {"lean_native": "timeout"}), "c": ({}, {"lean_native_baseline": "does not compile"})}))["sizes"]["small"]["new"]
+        self.assertAlmostEqual(s["progress"]["ratio"], (2 * 0.1 * 2) ** (1 / 3)); self.assertEqual(s["common"]["programs"], 1)
+        a, b = (s["configs"][i]["speed"]["lean_stock"]["all"]["ratio"] for i in V[4:]); self.assertAlmostEqual(s["progress"]["ratio"], a / b)
+    def test_new_and_variants_are_separate_and_defects_are_given_twice(self):
+        r = result({"a": ({"family": 1, "author": "x"}, {}), "bad": ({"family": 2, "author": "x", "defect": "changes"}, {"lean_native": 1}), "v": ({"kind": "variant", "original": "o"}, {"lean_native": 1}), "o": ({"kind": "known"}, {})})
+        s = score.score(r)["sizes"]["small"]; self.assertEqual([s[k]["configs"]["lean_native"]["programs"] for k in ("new", "variant", "known")], [2, 1, 1])
+        self.assertAlmostEqual(s["new"]["without_defects"]["configs"]["lean_native"]["speed"]["lean_stock"]["all"]["ratio"], 2); self.assertEqual(list(s["new"]["family"]), ["1", "2"]); self.assertEqual(s["new"]["defects"], {"bad": "changes"})
+        self.assertEqual(score.score(r)["missing"], [f"{p}/large" for p in ("a", "bad", "o", "v")])
+    def test_a_failing_expert_leaves_no_ratio_and_is_named(self):
+        t = new(result({"a": ({}, {}), "b": ({}, {"c_expert": "crash"})})); self.assertEqual(t["speed"]["c_expert"]["all"]["without"], ["b"]); self.assertEqual(t["expert"]["within_2x"]["n"], 1)
+    def test_survival(self):
+        kv = {"kind": "variant", "original": "o"}
+        r = result({"o": ({"kind": "known"}, {"lean_native": 1}), "keeps": (kv, {"lean_native": 10 / 10**0.8 * 0.999}), "lost": (kv, {"lean_native": 5}), "gone": (kv, {"lean_native": "crash"}), "slowstock": (kv, {"lean_stock": 100, "lean_native": 10})})
+        rows = {q["program"]: q for q in score.score(r)["sizes"]["small"]["survival"]["lean_native"]}
+        self.assertEqual({p: q["verdict"] for p, q in rows.items()}, {"keeps": "survives", "lost": "lost", "gone": "lost: crash", "slowstock": "survives"})
+        self.assertEqual((rows["slowstock"]["stock_ratio"], rows["slowstock"]["native_ratio"]), (10, 10), "a slower variant must be visible")
+        self.assertIn("not judged", score.score(r)["sizes"]["small"]["survival"]["lean_native_baseline"][0]["verdict"])
+    def test_the_report_names_everything(self):
+        text = score.markdown([score.score(result({"a": ({}, {}), "b": ({}, {"lean_native": "wrong answer"}), "c": ({}, {"lean_native": 20})}))])
+        for w in ("Main result: new programs, x86-64, small input", "b (wrong answer)", "c 2.00x", "Not measured on x86-64:** a/large, b/large, c/large"): self.assertIn(w, text)
+class Limits(unittest.TestCase):
+    def test_a_compiler_is_stopped_with_its_children(self):
+        with tempfile.TemporaryDirectory() as d:
+            t0 = time.monotonic()
+            with self.assertRaisesRegex(run.NotBuilt, "more than 0.5 s"): run.limited(["sh", "-c", f"sh -c 'echo $$ > {d}/pid; exec sleep 60'; true"], seconds=0.5)
+            self.assertLess(time.monotonic() - t0, 10); pid = int(Path(d, "pid").read_text()); time.sleep(0.2)
+            self.assertFalse(Path(f"/proc/{pid}").exists() and "sleep" in Path(f"/proc/{pid}/cmdline").read_text())
+    def test_a_compiler_that_takes_too_much_memory(self):
+        with self.assertRaisesRegex(run.NotBuilt, "memory"): run.limited([sys.executable, "-c", "import time; x = b'1' * (200 << 20); time.sleep(60)"], memory=100 << 20)
+    def test_the_reason_is_the_compilers_message(self):
+        with self.assertRaisesRegex(run.NotBuilt, "exit 3: x.lean:1: error: no"): run.limited(["sh", "-c", "echo first; echo 'x.lean:1: error: no' >&2; exit 3"])
+        run.limited(["true"])
+class Runs(unittest.TestCase):
+    """measure() with real processes: shell scripts that print an answer and a time."""
+    def setUp(self):
+        self.d = tempfile.TemporaryDirectory(); self.addCleanup(self.d.cleanup); self.b = Path(self.d.name)
+        one = [min(os.sched_getaffinity(0))]; quiet = mock.patch.object(bench, "stolen", lambda c: 0), mock.patch.object(bench, "ran", lambda c: {x: (0, 0) for x in c}), mock.patch.object(bench, "MAX_OTHER", 1e9)
+        for m in (*quiet, mock.patch.object(run, "B", self.b), mock.patch.object(bench, "B", self.b), mock.patch.object(run, "ONE", one), mock.patch.object(run, "GRACE", 1), mock.patch.object(run, "ROUNDS", {"small": 2, "large": 2})): m.start(); self.addCleanup(m.stop)
+    def program(self, v, ns, answer="$2", more=""):
+        for s in (0, *run.SEEDS): f = self.b / f"p.{v}.{s}"; f.write_text(f"#!/bin/sh\n{more.replace('ORDER', str(s))}\necho $1 0 {answer.replace('ORDER', str(s))} $((({ns}) * ($2 - 1)))\n"); f.chmod(0o755)
+    def cell(self, *more):
+        self.program("lean_stock", 10**7); self.program("c_naive", 10**6); c = run.measure("p", "small", 1, ["c_naive", "lean_stock", *more], None, 1); run.check("p", c, 2); return c["versions"]
+    def test_times_iterations_and_medians(self):
+        self.program("lean_native", 10**6); r = self.cell("lean_native"); self.assertEqual((r["lean_stock"]["iterations"], r["lean_native"]["iterations"]), (4, 26)); self.assertEqual(r["lean_native"]["median_ns"], 10**6)
+        self.assertEqual([len(x) for x in r["lean_native"]["samples_ns"]], [2] * 9)
+    def test_each_kind_of_failure(self):
+        for v, ns, answer, more, want in ("a", 10**6, "7", "", "wrong answer"), ("b", 10**6, "$2", "[ ORDER = 5 ] && kill -SEGV $$", "crash"), ("c", 101 * 10**6, "$2", "", "timeout"), ("d", 10**6, "$2", "[ ORDER = 3 ] && exec sleep 60", "timeout"), ("e", 10**6, "$(( $2 + (ORDER == 8) ))", "", "wrong answer"), ("f", "0 / 0", "$2", "", None):
+            if want: self.program(v, ns, answer, more)
+        r = self.cell("a", "b", "c", "d", "e"); self.assertEqual({v: r[v].get("failed") for v in "abcde"}, {"a": "wrong answer", "b": "crash", "c": "timeout", "d": "timeout", "e": "wrong answer"}); self.assertNotIn("failed", r["lean_stock"])
+    def test_memory(self):
+        self.program("lean_native", 10**6, more=f"exec {sys.executable} -c 'import time; x = b\"1\" * (200 << 20); time.sleep(60)'")
+        with mock.patch.object(run, "MEMORY", 100 << 20): self.assertEqual(self.cell("lean_native")["lean_native"]["failed"], "memory")
+    def test_stock_lean_must_work(self):
+        self.program("lean_stock", 1, more="exit 1"); self.program("c_naive", 1)
+        with self.assertRaisesRegex(SystemExit, "stock Lean fails"): run.measure("p", "small", 1, ["lean_stock", "c_naive"], None, 1)
+    def test_iterations(self):
+        self.assertEqual(run.iterations(1e6, 0.004, 4, 1e6), 26); self.assertEqual(run.iterations(1e9, 4, 4, 1e9), 4)
+        self.assertEqual(run.iterations(1000, 0.4, 4, 1e6), 51, "0.1 s to make each input: 5 s of them"); self.assertEqual(run.iterations(10, 4e-6, 4, 1e9), 301, "naive C has to check them")
+class Build(unittest.TestCase):
+    def test_the_last_program_link_is_taken(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d, "t"); q = lambda *a: f'7 execve("/x/ld.lld", [{", ".join(json.dumps(x) for x in a)}], ["A=1"])\n'
+            f.write_text(q("ld.lld", "-r", "a.o") + q("ld.lld", "-dynamic-linker", "l", "-o", 'out "1"', "a.o") + '7 execve("/x/clang", ["clang"], [])\n' + q("ld.lld", "-r", "b.o"))
+            self.assertEqual(run.linker(f, None), ["ld.lld", "-dynamic-linker", "l", "-o", 'out "1"', "a.o"])
+            f.write_text("")
+            with self.assertRaisesRegex(SystemExit, "names no ld.lld"): run.linker(f, None)
+    def test_functions_of_the_program_itself(self):
+        r = {"fallback_decls": ["_lean_main", "l_dig0", "l_mix___boxed", "l___private_Init_Data_Array_Basic_0__Array_foldlMUnsafe_fold___at___00compact_spec__0", "l_mixer"], "compiled_decls": ["l_run", "l_words", "l_ByteArray_foldlMUnsafe_fold___at___00digBytes_spec__0", "l_timed___boxed"]}
+        self.assertEqual(run.fallbacks(r), (["l___private_Init_Data_Array_Basic_0__Array_foldlMUnsafe_fold___at___00compact_spec__0", "l_mixer"], 3))
+    def test_orders_have_to_differ(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(run, "B", Path(d)):
+            with self.assertRaisesRegex(SystemExit, "all the same"): run.orders("p.v", lambda opt, out: out.write_text("same"))
+            run.orders("p.v", lambda opt, out: out.write_text(str(opt)))
+if __name__ == "__main__": unittest.main()

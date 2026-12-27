@@ -112,15 +112,17 @@ def wait_quiet(cpus, gpu=False, limit=float(os.environ.get("QUIET_WAIT", 180))):
 def command(p, impl, n, it):
     exe = [sys.executable, "-I", str(ROOT / f"programs/{p}/naive.py")] if impl == "python" else [str(B / f"{p}.{impl.removesuffix('_gpu')}")]  # one lean-native binary for both
     return exe + [str(n), str(it)]
-def execute(p, impl, n, it, cpus):
-    """-> (output fields, reason the run was disturbed or None)"""
+class Failed(SystemExit): """The program did not end with exit code 0."""
+def execute(p, impl, n, it, cpus, guard=None):
+    """-> (output fields, reason the run was disturbed or None). `guard` is called with the process, to watch it."""
     env = {**ENV, "THREADS": str(len(cpus)), "LEAN_NUM_THREADS": str(len(cpus)), "LEAN_NATIVE_GPU": "require" if impl.endswith("_gpu") else "off"}
     b0, r0, o0, s0, t0 = busy(), ran(cpus), own(cpus), stolen(cpus), time.monotonic()
     pr = subprocess.Popen(command(p, impl, n, it), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env, preexec_fn=lambda: os.sched_setaffinity(0, cpus))
+    if guard: guard(pr)
     out, err = pr.stdout.read(), pr.stderr.read()
     _, status, ru = os.wait4(pr.pid, 0); pr.returncode = os.waitstatus_to_exitcode(status)
     wall, b1, r1, o1 = time.monotonic() - t0, busy(), ran(cpus), own(cpus)
-    if pr.returncode: raise SystemExit(f"{p}/{impl} n={n}: exit {pr.returncode} {err[-500:]}")
+    if pr.returncode: raise Failed(f"{p}/{impl} n={n}: exit {pr.returncode} {err[-500:]}")
     mine = ru.ru_utime + ru.ru_stime + o1 - o0
     pinned = sum(r1[c][0] - r0[c][0] for c in cpus) / 1e9 - mine
     # On several cores one late thread delays all the others, so what counts is the core that suffered most. No thread
