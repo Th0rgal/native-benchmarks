@@ -75,7 +75,7 @@ class Publish(unittest.TestCase):
                        ("binary of lean_native was not recorded", lambda r: (r["cells"][0]["results"].pop("lean_native"), r["cells"][0]["unmeasured"].update(lean_native="slow"), r["binaries"].pop("divisor_sum/lean_native"))),
                        ("no valid hash", lambda r: r["binaries"].update({"matmul/rust": ""})), ("not that of its samples", lambda r: r["cells"][0]["results"]["rust"].update(median_ns=1.0)),
                        ("more than once", lambda r: r["cells"].insert(0, {**r["cells"][0], "threads": 9})), ("unexpected: divisor_sum/small-9core", lambda r: r["cells"].append({**r["cells"][0], "cell": "small-9core"})),
-                       ("nothing was discarded", lambda r: r["cells"][2].update(complete=False)), ("n is -1", lambda r: r["cells"][2].update(complete=False, dropped=["noise"], n=-1)),
+                       ("not measured, and has no reason", lambda r: r["cells"][2].update(complete=False, not_measured=" ")), ("says that it was not", lambda r: r["cells"][2].update(complete=False, not_measured="off")), ("incomplete: divisor_sum/small-1core", lambda r: r["cells"][0].update(complete=False, not_measured="off")), ("nothing was discarded", lambda r: r["cells"][2].update(complete=False)), ("n is -1", lambda r: r["cells"][2].update(complete=False, dropped=["noise"], n=-1)),
                        ("compiled no program", lambda r: none(r)), ("has a binary", lambda r: r.update(failed={"expr_trees/lean_native_hybrid": "x"})), ("the case does not say so", lambda r: r.update(failed={"expr_trees/lean_native_hybrid": "x"})),
                        ("without -DNDEBUG", lambda r: r["commands"].pop("matmul/lean_stock")), ("no probe on 8", lambda r: r["probe"]["best_ns"].pop("8")), ("loose limit", lambda r: r["probe"].update(limit=float("nan"))),
                        ("no probe", lambda r: r["probe"].pop("best_ns")), ("no probe", lambda r: r["cells"][0].pop("probe_max_ns")), ("the probe was 50% slow", lambda r: r["cells"][0].update(probe_max_ns=1.5)), ("another answer", lambda r: r["cells"][2].update(digest="8")),
@@ -92,6 +92,13 @@ class Publish(unittest.TestCase):
         c = m["matmul"]["large-8core"]; self.assertEqual(c["times"], {}); self.assertEqual({c["missing"][i] for i in ("c_expert", "lean_native", "lean_native_hybrid")}, {publish.DISTURBED}); self.assertEqual(c["missing"]["rust"], "uses one core only")
         md = (self.d / "RESULTS.md").read_text(); self.assertIn("| matmul | %s | – |" % f"{PROGRAMS['matmul'][1]:,}", md)
         self.assertEqual(m["expr_trees"]["small-1core"]["missing"]["lean_native_hybrid"], "did not compile: unexpected"); self.assertEqual(m["expr_trees"]["large-8core"]["missing"]["lean_native_hybrid"], "did not compile: unexpected")
+    def test_cases_the_run_never_came_to_are_added_with_the_reason(self):
+        r = self.r["x86"]; r["cells"] = [c for c in r["cells"] if (c["program"], c["cell"]) != ("matmul", "large-8core")]; r["planned"].remove("matmul/large-8core"); self.save(); self.refused("matmul/large-8core was not measured")
+        f = next(f for f in (self.d / "results/runs").glob("*.json") if json.loads(f.read_text())["host"]["machine"] == publish.MACHINES["x86"][0])
+        self.cli("skip", str(f), "the VM was off"); self.cli("write"); self.cli("check")
+        c = json.loads((self.d / "results/dataset.json").read_text())["machines"]["x86"]["programs"]["matmul"]["large-8core"]
+        self.assertEqual(c["times"], {}); self.assertEqual({c["missing"][i] for i in ("c_expert", "lean_native")}, {"the VM was off"}); self.assertEqual(c["missing"]["rust"], "uses one core only")
+        r["cells"].pop(0); self.save(); self.assertRaises(SystemExit, publish.skip, f, "the VM was off")
     def test_gpu_times_are_those_of_the_same_compiler_everywhere(self):
         c = next(c for c in self.r["arm"]["cells"] if (c["program"], c["cell"]) == ("matmul", "large-gpu")); del c["unmeasured"]["lean_native_gpu"]; c["results"]["lean_native_gpu"] = {"median_ns": 250.0, "samples_ns": [250.0] * 11}
         self.save(); d = publish.make()[0]; self.assertEqual(d["machines"]["arm"]["programs"]["matmul"]["large-gpu"]["times"]["lean_native"]["ns"], [250.0] * 3)
@@ -126,9 +133,16 @@ class Publish(unittest.TestCase):
         with mock.patch.object(accept, "kind", lambda c, repo, s=None: "prototype" if s else "production"): h = publish.past(["results/acceptance/spark-main-d918b01.json"])[0]
         self.assertEqual(h["compilers"]["lean_native"]["kind"], "production"); self.assertNotIn("note", h)
         self.assertIn("without -DNDEBUG", publish.past(["results/history/2026-12-26-spark-7cec987.json"])[0]["note"])
-        self.assertIn("the hybrid build also had the specialised kernels", publish.past(["results/history/2026-12-26-spark-7cec987.json"])[0]["note"]); self.assertNotIn("hybrid", publish.past(["results/history/2026-12-23-lean-ci.json"])[0]["note"])
+        self.assertIn("the hybrid build also had the specialised kernels", publish.past(["results/history/2026-12-26-spark-7cec987.json"])[0]["note"])
+        r = json.loads((publish.ROOT / "results/history/2026-12-26-spark-7cec987.json").read_text()); r["lanes"]["lean_native_hybrid"]["switches"] = {}; f = publish.ROOT / "results/history/plain.json"; f.write_text(json.dumps(r)); self.addCleanup(f.unlink)
+        self.assertNotIn("hybrid", publish.past(["results/history/plain.json"])[0]["note"])  # the kernels of another configuration do not count
         with mock.patch.object(accept, "kind", lambda *a: "prototype"), self.assertRaises(SystemExit) as e: publish.past(["results/acceptance/spark-main-d918b01.json"])
         self.assertIn("is a prototype build", str(e.exception))
+    def test_the_history_says_when_the_cpu_changed(self):
+        f = "results/history/2026-12-26-spark-7cec987.json"; r = json.loads((publish.ROOT / f).read_text()); names = []
+        for day, cpu in ((27, "A"), (28, "B"), (29, "B")):
+            r["host"]["cpu"] = cpu; r["date"] = f"2026-12-{day}T00:00:00Z"; names.append(f"results/history/cpu{day}.json"); g = publish.ROOT / names[-1]; g.write_text(json.dumps(r)); self.addCleanup(g.unlink)
+        self.assertEqual(["another CPU than in the run before (A)" in h["note"] for h in publish.past(names[::-1])], [False, True, False])
     def test_an_old_run_is_stale(self):
         d = publish.make()[0]; day = lambda n: datetime.datetime(2026, 12, 26, 1, tzinfo=datetime.timezone.utc) + datetime.timedelta(n)
         self.assertEqual(list(publish.stale(d, 30, day(30))), []); self.assertEqual(len(list(publish.stale(d, 30, day(31)))), 2)

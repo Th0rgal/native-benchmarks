@@ -81,8 +81,9 @@ A published run times every version and all lean-native configurations in the sa
 targets(){ python3 -c 'import platform, sys; sys.path.insert(0, "runner"); import suite; print(*next(l["build"] for l in suite.lanes_on(platform.machine()) if l["id"] == sys.argv[1]))' $1; }
 t=$(targets lean_native); (cd <production checkout> && lake build $t)
 for i in lean_native_hybrid lean_native_kernels; do t=$(targets $i); (cd <lanes>/$i && lake build $t); done
-# the hybrid configuration also needs its helper: x86-64 and x86-entry, or arm64 and arm64-entry
+# the hybrid configuration also needs its helper; the first line is for x86-64, the second for ARM64
 (cd <lanes>/lean_native_hybrid/verification/machine-code/x86-64 && bash fetch.sh && cd entry && lake build x86-entry)
+(cd <lanes>/lean_native_hybrid/verification/machine-code/arm64/entry && lake build arm64-entry)
 export PUBLISH=1 LEAN_NATIVE_DIR=<production checkout> LANES_DIR=<folder with the others>
 python3 runner/build.py && tests/check_all.sh
 RETRIES=60 python3 runner/bench.py            # results/runs/<date>-lean-ci.json or results/runs/<date>-spark.json
@@ -92,7 +93,7 @@ python3 runner/publish.py write               # results/dataset.json, results/so
 - One file per machine is published, the newest in `results/runs/`. Times from two files are never combined.
 - `publish.py` refuses a run that lacks a planned case or has an incomplete one on one core, was made with a changed suite, has fewer than 11 rounds, does not have the configurations, commits and switches that `lanes.json` named in its suite commit, or calls a commit production that is not on lean-native's main. It also refuses missing hashes, times that do not fit their medians, answers that differ between machines or core counts, and cases that are there twice or not planned.
 - A lean-native configuration without a time in a cell has the reason instead: no answer within `RUN_LIMIT` seconds (20), a crash with its message, it ran on the CPU when asked for the GPU, or, for the two prototypes, the program did not compile.
-- A case on several cores or on the GPU that other work disturbed too often, or for more than `CELL_LIMIT` seconds (2400), stays without any time, with that reason. A case on one core has to be complete.
+- A case on several cores or on the GPU that other work disturbed too often, or for more than `CELL_LIMIT` seconds (2400), stays without any time, with that reason. `publish.py skip FILE REASON` does the same for the cases on several cores or on the GPU that a run never came to, for example because the VM was taken away. A case on one core has to be complete.
 - If a program changes after it was measured, the dataset lists it under `outdated` and gives no ratio to an expert version that no longer exists. CI on main then fails until it is measured again, or when a run is older than 30 days. It does not notice a change of the build flags in `runner/build.py`: measure again after one.
 - Older runs stay in `results/history/`, `results/acceptance/` and `results/runs/`, and in the `history` of the dataset.
 - The website copies the dataset with an hourly job in its own repository, which opens a pull request when it has changed.

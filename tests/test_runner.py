@@ -218,6 +218,12 @@ class Build(Base):
         self.assertFalse((self.d / "build/p.c_expert").exists()); self.assertNotIn("p/c_expert", self.read("build/build.json")["binaries"])
         self.run_("build", **self.tools); info = self.read("build/build.json"); self.assertEqual((len(info["binaries"]), info["failed"]), (6, {}))
         self.assertEqual(info["binaries"]["p/rust"], hashlib.sha256(b"new\n").hexdigest())
+    def test_the_production_build_must_not_have_a_kernel(self):
+        nat = self.d / "ln/.lake/build/bin/lean-native"; tool = nat.read_text()
+        for path, ok in ("ordinary", True), ("kernel", False):
+            nat.write_text(tool + 'echo \'{"kernel":{"path":"%s"}}\' > "${o%%.lean_native}.receipt.json"\n' % path); out = self.run_("build", ok=ok, **self.tools); info = self.read("build/build.json")
+            self.assertEqual("p/lean_native" in info["binaries"], ok, out); self.assertIn("--no-kernel", info["commands"]["p/lean_native"][0])
+        self.assertIn("a loop was replaced by a kernel", info["failed"]["p/lean_native"]); self.assertFalse((self.d / "build/p.lean_native").exists())
     def test_a_stale_lean_native_is_refused_and_switches_are_recorded(self):
         self.run_("build", **self.tools, LEAN_NATIVE_E2="1"); r = self.read("build/build.json")["lean_native"]; self.assertEqual((r["switches"], len(r["sha256"])), ({"LEAN_NATIVE_E2": "1"}, 64))
         (self.d / "bin/lake").write_text("#!/bin/sh\n[ \"$*\" = 'build --no-build lean-native' ] && echo 'needs a rebuild'; exit 3\n"); self.assertIn("needs a rebuild", self.run_("build", ok=False, **self.tools))
