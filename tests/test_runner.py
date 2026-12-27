@@ -251,23 +251,39 @@ class Build(Base):
         (self.d / "runner/suite.py").write_text(SUITE.replace("NO_RATTLE = True", "NO_RATTLE = False").replace("return True", "return i in ('c_naive', 'rust')")); (self.d / "bin/zig").unlink(); shutil.rmtree(self.d / "ln")
         self.run_("build", **self.tools); info = self.read("build/build.json"); self.assertEqual((sorted(info["binaries"]), sorted(info["versions"])), (["p/c_naive", "p/rust"], ["clang", "python", "rustc"]))
 class Layouts(unittest.TestCase):
-    """runner/layouts.py: programs that sleep for no time and report a time per order."""
+    """runner/layouts.py with programs that only name a time per order."""
     def setUp(self):
-        import layouts; self.l = layouts; self.d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, self.d); self.wrong = None; self.disturb = 0
+        import layouts; self.l = layouts; self.wrong = lambda v, s, k: False; self.disturb = 0; self.runs = []
         def execute(p, impl, n, k, cpus):
-            v, s = impl.split("."); slow = 1.3 if (v, s) == ("lean_native", "5") else 1
-            why = "other work" if self.disturb else None; self.disturb = max(0, self.disturb - 1)
-            return [str(n * k), "0", "bad" if impl == self.wrong else f"digest{n}.{k}", str(int(1e4 * slow * (k - 1)))], why
-        for m in (mock.patch.object(bench, "execute", execute), mock.patch.object(bench, "wait_quiet", lambda *a: None)): m.start(); self.addCleanup(m.stop)
+            v, s = impl.split("."); slow = 1.3 if (v, s) == ("lean_native", "5") else 1; why = "other work" if self.disturb else None; self.disturb = max(0, self.disturb - 1); self.runs.append((impl, k, why))
+            return [str(n * k), "0", "bad" if self.wrong(v, s, k) else f"digest{n}.{k}", str(int((1e9 if why else 1e4 * slow) * (k - 1)))], why
+        for o, n, f in (bench, "execute", execute), (bench, "wait_quiet", lambda *a: None), (layouts, "reference", lambda p, k: execute(p, "c_naive.0", layouts.PROGRAMS[p][0], k, [])[0][:3]):
+            m = mock.patch.object(o, n, f); m.start(); self.addCleanup(m.stop)
     def test_every_order_is_timed_and_a_slow_one_is_seen(self):
-        self.disturb = 3; m = self.l.measure("matmul", "lean_native", None); med = [sorted(x)[len(x) // 2] for x in m["samples_ns"]]
-        self.assertEqual([len(x) for x in m["samples_ns"]], [self.l.ROUNDS] * 9); self.assertEqual([round(x / med[0], 2) for x in med], [1, 1, 1, 1, 1, 1.3, 1, 1, 1])
+        self.disturb = 3; m = self.l.measure("matmul", "lean_native", None); self.assertEqual([len(x) for x in m["samples_ns"]], [self.l.ROUNDS] * 9)
+        self.assertEqual((m["factors"], m["spread"], len(m["dropped"])), ([1, 1, 1, 1, 1, 1.3, 1, 1, 1], 1.3, 3))
+        self.assertEqual(m["iterations"], 2501, "a disturbed run must not choose the number of iterations")
     def test_a_wrong_answer_in_one_order_stops_the_run(self):
-        for self.wrong in ("lean_native.0", "lean_native.7"):
+        for s in "0", "7":
+            self.wrong = lambda v, x, k: x == s and len(self.runs) % 2
             with self.assertRaisesRegex(SystemExit, "WRONG ANSWER"): self.l.measure("matmul", "lean_native", None)
+    def test_naive_c_checks_the_iterations_that_were_timed(self):
+        rows = {"matmul": self.l.measure_all("matmul", None)}; self.l.check(rows, 2)
+        self.wrong = lambda v, s, k: v == "lean_native" and k > 4  # in every order, and not in the first iterations
+        rows = {"matmul": self.l.measure_all("matmul", None)}
+        with self.assertRaisesRegex(SystemExit, "another one than naive C: matmul/lean_native$"): self.l.check(rows, 2)
+    def test_naive_c_can_check_a_fast_version(self): self.assertEqual(self.l.measure("matmul", "c_expert", None, most=50)["iterations"], 50)
     def test_constant_disturbance_is_an_error(self):
         self.disturb = 10**6
         with self.assertRaisesRegex(SystemExit, "disturbed runs in a row"): self.l.measure("matmul", "c_naive", None)
+    def test_a_quieter_probe_later_on_measures_again(self):
+        ns = [130]; best = [130]
+        class Probe:
+            def __call__(self, cpus): best[0] = min(best[0], ns[0]); return ns[0]
+            def slowdown(self, x, cpus): return x / best[0]
+        p = Probe(); rows = {"matmul": self.l.measure_all("matmul", p)}; self.assertEqual(rows["matmul"]["c_naive"]["probe_max_ns"], 130)
+        ns[0] = 100; rows["crc32c"] = self.l.measure_all("crc32c", p); kept = rows["crc32c"]; self.l.recheck(rows, p)
+        self.assertEqual([m["probe_max_ns"] for m in rows["matmul"].values()], [100] * 4); self.assertIs(rows["crc32c"], kept)
 class CheckAll(unittest.TestCase):
     def check(self, **expert):
         with tempfile.TemporaryDirectory() as d:
