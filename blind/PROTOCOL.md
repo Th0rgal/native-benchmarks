@@ -17,11 +17,11 @@ The thirteen programs of this repository cannot answer that. The developers of l
 
 The authors, experts, reviewers and the custodian are AI agents. The authors use at least two models from different vendors. The model and the full instructions of each agent are published, and results are also given per author. Authors, experts and reviewers get a copy of `common/` and of the `naive.lean` and `naive.c` files of the thirteen programs, in order to avoid them or to write the variants, and nothing else of this repository.
 
-**What we cannot promise.** All these agents, and the compiler team's, work for the same person, and several use the same GitHub account. The coordinator, who wrote these rules and the families below, has worked on lean-native prototypes. We cannot prove that nobody looked. We do three things about it:
+**What we cannot promise.** All these agents, and the compiler team's, work for the same person, and several use the same GitHub account. The coordinator, who wrote these rules and the families below, has worked on lean-native prototypes. The rules have to name the seven algorithms that lean-native makes faster, so the authors know these names. The transcripts of the agents contain the programs and are stored by the system that runs all agents of this person, where the compiler team's agents could find them; they are told not to look. We cannot prove that nobody looked. We do three things about it:
 
 - The suite is not put on GitHub before the evaluation, not even in a private repository, nor in shared agent memory, boards or messages to other agents. It is kept encrypted, away from the machines on which lean-native is developed. We publish who had access.
 - The main result has a second value that needs no secrecy: it is also measured with **the baseline commit**, lean-native `67f451f00090f8325760a9990e465e38249b7897`, which was on `main` at 16:33 UTC on 27 December 2026, before these rules were public and before any program existed. The difference between the two shows what was gained since, by general progress or by tuning for these rules.
-- The hashes of the commitment and of the freeze get an [OpenTimestamps](https://opentimestamps.org) proof, because the owner of a repository can rewrite it.
+- The hashes of the draw, the commitment and the freeze get an [OpenTimestamps](https://opentimestamps.org) proof, because the owner of a repository can rewrite it.
 
 ## The programs
 
@@ -42,7 +42,7 @@ At least 8 of the 24, in at least four families, use what is particular to Lean:
 
 **Variants:** two each of four algorithms, drawn from the seven that lean-native `e40691f` made at least 1.10 times as fast as stock Lean on x86-64 (small input): `walsh_hadamard`, `max_subarray`, `chacha20`, `matmul`, `life`, `histogram` and `lower_bound`. The other six had no gain that could survive. A variant computes the same function on the same input, but its source has another structure or representation. The authors decide which.
 
-*The draw* is secret now and can be checked later. The custodian makes 32 random bytes and publishes their SHA-256 in `blind/COMMITMENT.md`, with the number of a future round of the [drand](https://drand.love) beacon. For each of the seven names, take SHA-256 of the 32 bytes, the randomness of that round (32 bytes) and the name. The four lowest hashes win.
+*The draw* is secret now and can be checked later. The custodian makes 32 random bytes and publishes their SHA-256 in `blind/COMMITMENT.md`, with the number of a round of the [drand](https://drand.love) beacon (chain `quicknet`, `52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971`) that is at least 24 hours in the future, so that the OpenTimestamps proof of the hash is older than the round. For each of the seven names, take SHA-256 of the 32 bytes, the randomness of that round (32 bytes) and the name. The four lowest hashes win.
 
 **Source rules**
 
@@ -52,11 +52,11 @@ At least 8 of the 24, in at least four families, use what is particular to Lean:
 - Normal Lean is allowed: `partial`, `termination_by`, proofs, `deriving`, instances, `@[simp]`, `@[reducible]`, `abbrev` for types, notation, macros, `set_option maxRecDepth` and `maxHeartbeats`.
 - No tasks or threads, no input or output while it is timed, no comment about speed.
 - It is not one of the thirteen programs or a simple change of one, except for the variants.
-- Floating point: the answer must be the same in every bit on every machine. So only `+ - * /`, `sqrt`, comparisons and conversions; no `sin`, `exp` and so on. C is built with `-ffp-contract=off`, and expert C has to give the same bits too. This rules out some fast methods, such as summing in another order, but a compiler may not use them either.
+- Floating point: the answer must be the same in every bit on every machine. So only `+ - * /`, `sqrt`, comparisons and conversions; no `sin`, `exp` and so on. No NaN in an answer, no conversion of a number that is out of range, and no printing of floating-point numbers. All C, also the C that stock Lean makes, is built with `-ffp-contract=off`, and expert C has to give the same bits too. This rules out some fast methods, such as summing in another order, but a compiler may not use them either.
 
 **Form.** Every program has the form of `programs/<name>/naive.lean` with `common/harness.lean.*`: `setup` makes the input from a size and a seed, `run` computes, `digest` hashes the answer. Only `run` is timed; the first iteration is a warm-up. All three are compiled by the compiler under test, so a failure in any of them counts as a failure of the program. Expected answers are those on which naive C and stock Lean agree.
 
-**Sizes.** With stock Lean on the lean.ci machine, one `run` takes 1 ms to 200 ms for the small input, and 0.2 s to 3 s for the large one, which is at least 10 times as large.
+**Sizes.** With stock Lean on the lean.ci machine, one `run` takes 1 ms to 200 ms for the small input, and 0.2 s to 3 s for the large one, which takes at least 10 times as long as the small one. The custodian checks this on a lean.ci machine of the same CPU model, without lean-native.
 
 **C.** Naive C uses the same algorithm as the Lean program, with one `malloc` per node where Lean has one object per node. Expert C is the fastest that its author can write for one core of each machine, with any algorithm that gives the same answer. It fails the review if a clearly faster one-core method is known, if it is slower than naive C, or if it does not run on both machines. The expert C for ARM64 is written and tested on a rented ARM64 machine and not on the DGX Spark, so it may be less well tuned to that CPU.
 
@@ -74,7 +74,7 @@ At least 8 of the 24, in at least four families, use what is particular to Lean:
 
 *Repeats.* A cell is measured again only if the runner reports other work on the machine, or after an infrastructure failure: the machine went away, the disk was full, or the runner itself has a bug that also shows with stock Lean or C. The custodian decides, without looking at times, and records it. A fix of the runner is a public commit, and the results before and after it are both kept. A crash, error or timeout of lean-native or its program is a result, not an infrastructure failure.
 
-*Defects.* A program has a defect if stock Lean and naive C disagree, if its answer changes from run to run, or if it breaks a source rule. Two reviewers decide that, without the times. Its results are published with the defect, and the scores are given with and without it.
+*Defects.* A program has a defect if stock Lean and naive C disagree, if its answer changes from run to run, if it breaks a source rule, or if expert C crashes or gives a wrong answer on one of the machines. Two reviewers decide that, without the times. Its results are published with the defect, and the scores are given with and without it.
 
 *Afterwards* the suite is no longer blind. A new claim about unseen programs needs a new suite, and the results of all blind suites are then reported together.
 
@@ -95,17 +95,17 @@ Per machine, input size and configuration. New programs and variants are scored 
 
 1. **Coverage:** how many programs compile, give the right answer and stay within the limits. The others are listed by name and kind: does not compile, wrong answer, crash, timeout. Wrong answers are reported before any time.
 2. **Speed** against stock Lean, naive C and expert C: the geometric mean of (time of the other) / (time of lean-native).
-   - *Over all programs:* where lean-native fails, stock Lean's time takes the place of its time. That is what a user would fall back to, and it means that a failure cannot raise the mean above what leaving the program to stock Lean gives.
+   - *Over all programs:* a program that does not compile takes stock Lean's time, because that is what a user falls back to. A timeout takes the limit as its time. A crash or a wrong answer takes the limit too, because the user has a program that does not work and may not know it.
    - *Over the programs that finished*, next to the coverage.
    - Machines and configurations are compared only over the programs that finished in all of those compared.
 3. **Confidence interval (95%):** the t-interval of the mean of the logarithms, with n − 1 degrees of freedom.
-4. **Close to the expert:** the share of all programs within 2 times the time of expert C, and at 99% of its speed or more, each with its Wilson interval. A failure is a miss.
-5. **Slower than stock Lean:** number, share and names of the programs where (time of lean-native) / (time of stock Lean) is above 1.05.
+4. **Close to the expert:** the share of all programs within 2 times the time of expert C, and at 99% of its speed or more, each with its Wilson interval. A failure is a miss. The median time of a version decides whether it counts, and unclear programs (see below) are also given separately.
+5. **Slower than stock Lean:** number, share and names of the programs where (time of lean-native) / (time of stock Lean) is above 1.05, once with the unclear programs and once without.
 6. **Fallbacks:** from the receipts, how many of the program's own functions lean-native left to stock Lean's C. Functions of the precompiled Lean library are not counted.
 
-**The main result** is the geometric mean over all 24 new programs, production compiler at the frozen commit, x86-64, small input: against stock Lean and against naive C, with the same two numbers for the baseline commit next to it. All other tables are published in the same place. The mean against expert C is given too, but it mostly shows how often a better algorithm exists.
+**The main result** is the geometric mean over all new programs that passed review, production compiler at the frozen commit, x86-64, small input: against stock Lean and against naive C, with the same two numbers for the baseline commit next to it, and the ratio of the two commits with its own t-interval over the programs. All other tables are published in the same place. The mean against expert C is given too, but it mostly shows how often a better algorithm exists.
 
-**Yes, no or unclear.** A statement about one program (within 2 times, 99%, 5% slower, survives) uses the 95% Welch t-interval of the difference of the mean logarithms, with the 8 random orders of each version as the samples. "Yes" if the whole interval is on that side of the limit, "no" if it is on the other side, otherwise "unclear". Unclear programs are counted separately, and as misses in the shares.
+**Yes, no or unclear.** A statement about one program (within 2 times, 99%, 5% slower, survives) uses the 95% interval of a sum or difference of mean logarithms, with Welch–Satterthwaite degrees of freedom and the 8 random orders of each version as the samples. For "survives", which combines four versions, the factor 0.8 is part of the sum. "Yes" if the whole interval is on that side of the limit, "no" if it is on the other side, otherwise "unclear". 
 
 **What the numbers can show.** With the spread of the thirteen known programs, 24 programs give an interval of about the mean ×/÷ 1.4 against stock Lean, 1.6 against naive C and 2.7 against expert C. That can show that there is a gain; it cannot tell 1.5x from 2x. A share of 12 in 24 has an interval of 31% to 69%. Three programs per family are examples, not a measurement of the family. The interval covers programs that these authors would write in these families, not all Lean programs, and programs by one author resemble each other, so the true uncertainty is larger.
 

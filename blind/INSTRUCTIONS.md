@@ -2,7 +2,7 @@
 
 These texts are given to the agents word for word, after the rules in [PROTOCOL.md](PROTOCOL.md). `<…>` is filled in. Any other message to them is published with the suite.
 
-All of them work on one rented machine without lean-native, in `/blind`. The machine has no access to the shared memory, boards or files of the other projects. Only encrypted archives leave it.
+All of them work in `/blind` on rented machines without lean-native: an x86-64 one with AVX-512, and an ARM64 one for testing C. The machines have no access to the shared memory, boards or files of the other projects. The suite moves between them, and to the coordinator, only as an archive that is encrypted for the custodian's key.
 
 ## For everybody
 
@@ -40,7 +40,7 @@ All of them work on one rented machine without lean-native, in `/blind`. The mac
 
 > You keep the suite. You did not write any part of it.
 >
-> 1. Make the secret for the draw of the variants, give the coordinator its SHA-256 and the number of a drand round at least one hour in the future, and after that round write the four names to `/blind/VARIANTS`.
+> 1. Make the secret for the draw of the variants, give the coordinator its SHA-256 and the number of a drand round at least 24 hours in the future, and after that round write the four names to `/blind/VARIANTS`.
 > 2. Make a key with `age-keygen`. After each working day, and when the work is done, encrypt `/blind` for that key. Give the coordinator the encrypted archive and its SHA-256, never the key. The key stays on this machine and, encrypted with a passphrase, in one second place that you name in your log.
 > 3. When all reviews are done, check that every folder is complete, run the checks of step 3 on both kinds of machine, make the archive for the commitment as the rules say, and give the coordinator its SHA-256 and whether the minimum numbers are met.
 > 4. After the coordinator shows you that the frozen commits are merged in `blind/COMMITMENT.md`, run the evaluation. Decide about repeats as the rules say, without looking at times.
