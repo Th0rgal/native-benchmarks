@@ -72,9 +72,13 @@ def originals(meta):
     if bad := [p for p, m in meta.items() if "original" in m and [m[s] for s in ROUNDS] != [meta[m["original"]][s] for s in ROUNDS]]: raise SystemExit(f"another size than the original: {', '.join(bad)}")
     return meta
 def source(suite, p):
-    """The program between the two parts of the harness. Its imports go to the top, where Lean wants them."""
-    lines = (folder(suite, p) / "naive.lean").read_text().splitlines(True); top = [l for l in lines if re.match(r"import\s", l)]
-    return "".join([*top, (suite / "common/harness.lean.head").read_text(), *(l for l in lines if l not in top), (suite / "common/harness.lean.tail").read_text()])
+    """The program between the two parts of the harness. Its imports go to the top, where Lean wants them, with the comments before them."""
+    lines = (folder(suite, p) / "naive.lean").read_text().splitlines(True); depth = last = 0
+    for i, l in enumerate(lines):
+        if not depth and re.match(r"import\s", l): last = i + 1
+        elif not depth and l.strip() and not re.match(r"\s*(--|/-)", l): break  # the first line of code ends the imports
+        depth += 0 if not depth and l.lstrip().startswith("--") else l.count("/-") - l.count("-/")
+    return "".join([*lines[:last], (suite / "common/harness.lean.head").read_text(), *lines[last:], (suite / "common/harness.lean.tail").read_text()])
 def build_stock(p, v, t):
     exact = f"-march={build.CPU}" if X86 else f"-mcpu={build.CPU}"; o = B / f"{p}.{v}.o"  # leanc's own default is the generic CPU
     build.sh([t["leanc"], "-O3", "-DNDEBUG", *([exact] if v == "lean_stock" else []), STRICT, "-ffunction-sections", "-c", B / f"{p}.c", "-o", o])
@@ -197,7 +201,7 @@ def check_configs(configs, t):
     for c in configs:
         d = build.LANES_DIR / c["id"]
         if c["kind"] == "production" and (c["switches"] or "--no-kernel" not in c["flags"]): raise SystemExit(f"{c['id']}: the production compiler has no switches and gets --no-kernel")
-        if c["kind"] == "production" and subprocess.run(["git", "-C", d, "merge-base", "--is-ancestor", c["commit"], "origin/main"]).returncode: raise SystemExit(f"{c['id']}: {c['commit']} is not on lean-native's main")
+        if c["kind"] == "production" and subprocess.run(["git", "-C", d, "merge-base", "--is-ancestor", c["commit"], "origin/main"]).returncode: raise SystemExit(f"{c['id']}: {c['commit']} is not on lean-native's main, as far as {d} knows it (git fetch?)")
         have = build.sh(["git", "-C", d, "describe", "--always", "--dirty", "--abbrev=40", "--exclude", "*"]).strip()
         if have != c["commit"]: raise SystemExit(f"{d} is at {have}, and the configuration names {c['commit']}")
         build.check_fresh(t, d, c["build"], c.get("files", []))
@@ -220,13 +224,14 @@ def main():
         old = json.loads(out.read_text())
         if diff := [k for k in head if old.get(k) != json.loads(json.dumps(head[k]))]: raise SystemExit(f"{out} was measured with another {', '.join(diff)}: give another --out")
         res = old
-    for p in [q for q in names if q in res["built"]]:  # an interrupted run goes on with the same programs
-        if any(not (B / f).exists() or sha(B / f) != h for f, h in res["built"][p]["binaries"].items()): raise SystemExit(f"{p}: the programs in {B} are not the ones of {out}")
     if a.again and not a.reason: raise SystemExit("--again needs --reason")
     for x in a.again:
         p = x.split("/")[0]; gone = [k for k in res["cells"] if k == x or p == x and k.startswith(p + "/")]
+        if p not in names: raise SystemExit(f"--again {x}: give {p} as a program too")
         if x not in res["cells"] and x not in res["built"]: raise SystemExit(f"--again {x}: there is no such result")
         res.setdefault("again", []).append({"cell": x, "why": a.reason, "date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "before": {k: res["cells"].pop(k) for k in gone}, **({"built": res["built"].pop(p)} if p == x else {})})
+    for p in [q for q in names if q in res["built"]]:  # an interrupted run goes on with the same programs
+        if any(not (B / f).exists() or sha(B / f) != h for f, h in res["built"][p]["binaries"].items()): raise SystemExit(f"{p}: the programs in {B} are not the ones of {out}")
     todo = [p for p in names if p not in res["built"]]
     if not res["built"] and not a.again: shutil.rmtree(B, ignore_errors=True)
     B.mkdir(parents=True, exist_ok=True); env = {**os.environ, "PATH": f"{Path(t['lean']).parent}:{os.environ['PATH']}", "LEAN_NUM_THREADS": "1"}
