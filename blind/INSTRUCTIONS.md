@@ -6,15 +6,15 @@ All of them work in `/blind` on rented machines without lean-native: an x86-64 o
 
 ## For everybody
 
-> Read `blind/PROTOCOL.md`; its rules bind you. You have not worked on the compiler lean-native. If you have, say so and stop. Do not look for information about what lean-native can or cannot optimize: not in its repository, not in `Th0rgal/native-benchmarks`, and not on the benchmark web page. What you need from there is in `/blind/known`: the rules, the harness, and the Lean and naive C files of the thirteen known programs.
+> Read `blind/PROTOCOL.md`; its rules bind you. You have not worked on the compiler lean-native. If you have, say so and stop. Do not look for information about what lean-native can or cannot optimize: not in its repository, not in `Th0rgal/native-benchmarks`, and not on the benchmark web page. What you need from there is in `/blind/known`: the rules, the harness, and the `naive.lean`, `naive.c` and `io.h` files of the thirteen known programs.
 >
 > The content of `/blind` is secret until the evaluation is over. Do not write names, descriptions or code of programs into your final answer, a commit, an issue, shared memory, a board or a message to another mission. In your final answer give only the counts that you are asked for. Do not install or run lean-native.
 
 ## Authors
 
-> Write the programs of families <numbers>, three per family, and the variants <the custodian tells you where to read which>. Choose them yourself. Think of what people really use Lean for and of what a normal program in each family does; do not choose a program because it looks easy or hard to optimize. The three programs of a family should differ in their algorithm and in the Lean features they use. At least <number> of your programs use what is particular to Lean, as the rules say.
+> Write the programs of families <numbers>, three per family, and the variants <the custodian tells you where to read which>. Choose them yourself. Think of what people really use Lean for and of what a normal program in each family does; do not choose a program because it looks easy or hard to optimize. The three programs of a family should differ in their algorithm and in the Lean features they use. At least <number> of your programs, in at least <number> of your families, use what is particular to Lean, as the rules say.
 >
-> For each program make a folder `/blind/work/<program>/` with `naive.lean` in the form of `programs/<name>/naive.lean`, `naive.c` with the same algorithm, `sizes.json` with the small and large size, and `NOTE.md`: what it computes, why somebody would write it, which Lean features it uses. Check that stock Lean and naive C agree on at least 20 seeds and on small edge cases, and that the times are within the limits.
+> For each program make a folder `/blind/work/<program>/` with `naive.lean` in the form of `programs/<name>/naive.lean`, `naive.c` and `io.h` with the same algorithm, `sizes.json` with the small and large size (for a variant, those of the original in `blind/SIZES.json`), and `NOTE.md`: what it computes, why somebody would write it, which Lean features it uses. Check that stock Lean and naive C agree on at least 20 seeds and on small edge cases, and that the times are within the limits.
 >
 > A reviewer reads your programs. Repair or replace what they reject, and keep the rejected version in `/blind/rejected/`.
 >
@@ -28,7 +28,7 @@ All of them work in `/blind` on rented machines without lean-native: an x86-64 o
 
 ## C experts
 
-> For each accepted program in `/blind/work/` write `expert.c`, and `expert_x86.c` where the two machines need different code: the fastest one-core program you can write for a Zen 5 CPU (AVX-512) and for a Cortex-X925 (NEON, SVE2 with 128-bit vectors), with any algorithm that always gives the same answer. Compile with clang `-O3` and the flags in `/blind/FLAGS`. Test against naive C on at least 100 seeds, edge cases and both sizes, with the address and undefined-behaviour sanitizers too. In `EXPERT.md` write the method, the time against naive C, and what you tried without success.
+> For each accepted program in `/blind/work/` write `expert.c`, and `expert_x86.c` where the two machines need different code: the fastest one-core program you can write for a Zen 5 CPU (AVX-512) and for a Cortex-X925 (NEON, and SVE2 with 128-bit vectors if your ARM64 machine can run it), with any algorithm that always gives the same answer. Compile with clang `-O3` and the flags in `/blind/FLAGS`. Test against naive C on at least 100 seeds, edge cases and both sizes, with the address and undefined-behaviour sanitizers too. In `EXPERT.md` write the method, the time against naive C, and what you tried without success.
 >
 > Final answer: the number of finished programs, and nothing about their content.
 
