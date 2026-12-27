@@ -73,7 +73,8 @@ class Scores(unittest.TestCase):
         self.assertIn("- x86-64, a/small: the disk was full. Failures in the first measurement: a/small: lean_native (crash).", score.markdown([score.score(r)]))
     def test_stock_lean_for_the_same_target(self):
         r = result({"a": ({}, {"lean_stock_generic": 20}), "b": ({}, {"lean_stock_generic": 20, "lean_native": "does not compile"})}); s = new(r)["speed"]["same_target"]["all"]["ratio"]; self.assertAlmostEqual(s, 4 ** 0.5, msg="b falls back to the same stock Lean, so it counts 1")
-        r["configs"][0]["cpu"] = "exact"; self.assertAlmostEqual(new(r)["speed"]["same_target"]["all"]["ratio"], 2 ** 0.5)
+        r["cells"]["a/small"]["versions"]["lean_native"] = {"failed": "timeout"}; self.assertAlmostEqual(new(r)["speed"]["same_target"]["all"]["ratio"], (20 / 100) ** 0.5, msg="10 times stock Lean's time, as everywhere")
+        r["cells"]["a/small"]["versions"]["lean_native"] = times(5); r["configs"][0]["cpu"] = "exact"; self.assertAlmostEqual(new(r)["speed"]["same_target"]["all"]["ratio"], 2 ** 0.5)
     def test_machines_are_compared_over_what_finishes_on_both(self):
         a = result({"a": ({}, {}), "b": ({}, {"lean_native": 1})}); b = result({"a": ({}, {"lean_native": 2}), "b": ({}, {"lean_native": "crash"})}); b["host"]["arch"] = "aarch64"; q = score.machines([a, b])[0]
         self.assertEqual((q["config"], q["programs"], q["speed"]["x86_64"]["lean_stock"]["ratio"]), ("lean_native", 1, 2)); self.assertAlmostEqual(q["speed"]["aarch64"]["lean_stock"]["ratio"], 5); self.assertIn("## The machines compared", score.markdown([score.score(a), score.score(b)], score.machines([a, b])))
@@ -139,6 +140,9 @@ class Build(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             for f, t in ("common/harness.lean.head", "/-! head -/\ndef mix := 1\n"), ("programs/p/naive.lean", "import Std.Data.HashMap\nimport Std.Data.TreeMap\nabbrev Input := Nat -- import x\n"), ("common/harness.lean.tail", "def main := 2\n"): (Path(d) / f).parent.mkdir(parents=True, exist_ok=True); (Path(d) / f).write_text(t)
             self.assertEqual(run.source(Path(d), "p"), "import Std.Data.HashMap\nimport Std.Data.TreeMap\n/-! head -/\ndef mix := 1\nabbrev Input := Nat -- import x\ndef main := 2\n")
+            f = Path(d) / "programs/p/naive.lean"; tail = "/- text\nimport nothing\n-/\ndef s := \"\nimport x\n\"\n"
+            f.write_text("/- about\nimport no -/\n-- why\nimport Std\n" + tail); self.assertEqual(run.source(Path(d), "p"), "/- about\nimport no -/\n-- why\nimport Std\n/-! head -/\ndef mix := 1\n" + tail + "def main := 2\n")
+            f.write_text(tail); self.assertEqual(run.source(Path(d), "p"), "/-! head -/\ndef mix := 1\n" + tail + "def main := 2\n")
     def test_the_last_program_link_is_taken(self):
         with tempfile.TemporaryDirectory() as d:
             f = Path(d, "t"); q = lambda *a: f'7 execve("/x/ld.lld", [{", ".join(json.dumps(x) for x in a)}], ["A=1"])\n'

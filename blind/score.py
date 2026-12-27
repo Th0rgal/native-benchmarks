@@ -61,7 +61,7 @@ class Cell:
 def speed(cells, v, other, finished=False, target=False):
     """Geometric mean of time(other) / time(v). With `target`, a program that does not compile takes the time of this other stock Lean. Programs on which the other one fails have no ratio; they are named."""
     use = [c for c in cells if c.ok(other) and (not finished or c.ok(v))]
-    r = mean([math.log(c.time(other) / (c.time(other) * (PENALTY if c.failure(v)[0] != "does not compile" else 1) if target and not c.ok(v) else c.counted(v))) for c in use]); gone = [c.p for c in cells if not c.ok(other)]
+    r = mean([math.log(1 if target and (c.failure(v) or "")[:1] == ("does not compile",) else c.time(other) / c.counted(v)) for c in use]); gone = [c.p for c in cells if not c.ok(other)]
     return r and {**r, **({"without": gone} if gone else {})}
 def table(cells, v, same=GENERIC):
     """Everything about one configuration on one machine and input."""
