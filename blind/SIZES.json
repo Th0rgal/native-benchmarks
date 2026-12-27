@@ -1,0 +1,15 @@
+{
+ "divisor_sum": {"small": 10000000, "large": 1000000000},
+ "walsh_hadamard": {"small": 2048, "large": 32768},
+ "max_subarray": {"small": 4000, "large": 48000},
+ "pipeline": {"small": 1600000, "large": 67108864},
+ "chacha20": {"small": 1048576, "large": 67108864},
+ "matmul": {"small": 128, "large": 768},
+ "life": {"small": 128, "large": 1536},
+ "histogram": {"small": 65536, "large": 4194304},
+ "compaction": {"small": 1600000, "large": 268435456},
+ "lower_bound": {"small": 8192, "large": 65536},
+ "crc32c": {"small": 1048576, "large": 134217728},
+ "nqueens": {"small": 11, "large": 13},
+ "expr_trees": {"small": 18, "large": 24}
+}
