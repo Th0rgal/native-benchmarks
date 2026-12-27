@@ -1,7 +1,7 @@
 #include "../../common/par.h"
 #include "io.h"
 // Bitmask search over the free columns. Only one half of the mirror images is searched.
-// Near the end which columns work is hard to predict: from N = 11 on the last three rows try every order without branches.
+// Near the end which columns work is hard to predict: from N = 10 on the last three rows try every order without branches.
 // two rows, rem = {x, y}: each order works if the first is free and does not attack the second
 static inline u64 two(u32 rem, u32 l, u32 r) {
     u32 x = rem & -rem, y = rem ^ x, a = rem & ~(l | r);
@@ -34,7 +34,7 @@ static u64 plain(u32 rem, u32 l, u32 r) {
 }
 typedef struct { u32 rem, l, r; } Job;
 static Job jobs[16384]; static u64 part[16384], njobs; // enough for three rows at N = 32
-static void task(u64 t) { Job x = jobs[t]; part[t] = 2 * (!x.rem ? 1 : N < 11 ? plain(x.rem, x.l, x.r) : go(x.rem, x.l, x.r)); }
+static void task(u64 t) { Job x = jobs[t]; part[t] = 2 * (!x.rem ? 1 : N < 10 ? plain(x.rem, x.l, x.r) : go(x.rem, x.l, x.r)); }
 static void run(void) {
     if (N > 32) { fprintf(stderr, "n-queens: N must be at most 32\n"); exit(2); } // columns are bits of a u32
     if (N < 2) { OUT = 1; return; } // naive.c returns 1 for N=0 and N=1

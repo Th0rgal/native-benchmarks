@@ -21,7 +21,7 @@ static u32 crc(u32 c, const u8 *p, u64 n) {
     if (n < 2 * B) return plain(c, p, n);
     const __m512i kb = _mm512_broadcast_i32x4(_mm_loadu_si128((const __m128i *)KB)), k64 = _mm512_broadcast_i32x4(_mm_loadu_si128((const __m128i *)K64));
     const __m128i k16 = _mm_loadu_si128((const __m128i *)K16);
-    __m512i v[A]; const int far = n >= FAR;
+    __m512i v[A]; const int far = NT == 1 && n >= FAR; // several cores fill the memory bandwidth without hints
     for (int i = 0; i < A; i++) v[i] = _mm512_loadu_si512(p + 64 * i);
     v[0] = _mm512_xor_si512(v[0], _mm512_zextsi128_si512(_mm_cvtsi32_si128((int)c)));
     for (p += B, n -= B; n >= B; p += B, n -= B) {
