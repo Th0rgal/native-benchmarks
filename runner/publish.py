@@ -1,14 +1,15 @@
 """The published results. Usage: runner/publish.py write | check [--fresh DAYS] | skip FILE REASON
 
 One run file per machine is published: the newest one in results/runs/. Times of different files are never mixed. `write`
-checks every file there and derives from it, and from nothing else:
+checks every file there and derives from it (PROGRESS.md: from all of them):
 
 results/dataset.json   what the web page shows: times, ratios with 95% intervals, compilers, machines, history,
                        and the reason for every time that is missing
 results/sources.json   the program texts as they were measured
 RESULTS.md             the same results as tables
+PROGRESS.md            the change from run to run; it also reads results/history/ and results/acceptance/*-main-*
 
-`check` fails if these three are not what `write` would make now. With --fresh it also fails if a published run is older
+`check` fails if these four are not what `write` would make now. With --fresh it also fails if a published run is older
 than DAYS days, or if a program or the harness has changed since it was measured; the dataset names such programs in
 `outdated` and then gives no ratio to their expert version.
 
@@ -189,14 +190,15 @@ def past(files_):
             e["note"] = "; ".join([*([e["note"]] if "note" in e else []), f"another CPU than in the run before ({before[e['machine']]}), so compare ratios and not times"]); before[e["machine"]] = e["cpu"]
     return out
 def comparable(history):
-    """PROGRESS.md measures against naive C. Of each machine it takes the runs with the same naive C, Lean sources and clang as the newest one."""
-    def measure(h):
-        t = tree(h["suite"].removesuffix("-dirty")); clang = json.loads((ROOT / h["file"]).read_text())["versions"]["clang"].split(" (")[0]
-        return {p: (t.get(f"programs/{p}/naive.c"), t.get(f"programs/{p}/naive.lean"), clang) for p, cells in h["programs"].items() if any("c_naive" in c for c in cells.values())}
+    """PROGRESS.md measures against naive C. Of each machine it takes the runs that timed naive C on every program with the small input, and
+    in which naive C, the Lean sources, their harness, clang, the target CPU and the input are the same as in the newest such run."""
     newest = {}; keep = []
     for h in reversed(history):
-        m = measure(h); n = newest.setdefault(h["machine"], m) if m else {}
-        if all(n.get(p, x) == x for p, x in m.items()): keep.insert(0, h)
+        if any("c_naive" not in h["programs"].get(p, {}).get("small-1core", {}) for p in PROGRAMS): continue
+        t = tree(h["suite"].removesuffix("-dirty")); r = json.loads((ROOT / h["file"]).read_text())
+        m = ([t.get(f) for f in ("common/common.h", "common/harness.lean.head", "common/harness.lean.tail", *(f"programs/{p}/{x}" for p in PROGRAMS for x in ("naive.c", "io.h", "naive.lean")))],
+             r["versions"]["clang"].split(" (")[0], r.get("target_cpu", "default"), sorted((c["program"], c["n"]) for c in r["cells"] if c["cell"] == "small-1core"))
+        if newest.setdefault(h["machine"], m) == m: keep.insert(0, h)
     return keep
 def make():
     runs = {}; bad = []

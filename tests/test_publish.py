@@ -151,13 +151,13 @@ class Progress(unittest.TestCase):
     def setUp(self):
         self.run = {"lanes": {"lean_native": {"kind": "production", "switches": {}}, "hybrid": {"kind": "experimental", "switches": {}}}, "failed": {}}
         cell = lambda native, expert, scale=1: {"small-1core": {"c_naive": 100.0 * scale, "lean_stock": 400.0 * scale, "lean_native": native * scale, "hybrid": native * scale, "c_expert": expert * scale}}
-        entry = lambda day, native, expert, scale: {"file": day, "machine": "x86", "date": f"2026-12-{day}T00:00:00Z", "experts": {"a": "1"}, "compilers": {"lean_native": {"commit": day * 20}, "hybrid": {"commit": day * 20}}, "programs": {p: cell(native, expert, scale) for p in "abcd"}}
+        entry = lambda day, native, expert, scale: {"file": day, "machine": "x86", "date": f"2026-12-{day}T00:00:00Z", "cpu": "C", "experts": {"a": "1"}, "compilers": {"lean_native": {"commit": day * 20}, "hybrid": {"commit": day * 20}}, "programs": {p: cell(native, expert, scale) for p in "abcd"}}
         self.h = [entry("01", 400.0, 10.0, 1), entry("02", 200.0, 5.0, 3)]  # the second machine is three times slower
     def rows(self, lane="lean_native"): return progress.rows(self.h, "x86", lane, lambda f: self.run)
     def test_compiler_and_expert_are_kept_apart(self):
         a, b = self.rows(); near = lambda g, x: self.assertAlmostEqual(g[0], x)
         near(a["naive"], 0.25); near(b["naive"], 0.5); near(b["step"], 2); near(b["expert_step"], 2); near(b["stock"], 2)
-        near(a["expert"], 1 / 40); near(b["expert"], 1 / 40); near(b["expert_first"], 1 / 20)
+        near(a["expert_first"], 1 / 40); near(b["expert_first"], 1 / 20); near(a["expert_last"], 1 / 80); near(b["expert_last"], 1 / 40)  # each column has one expert C
     def test_interval_is_over_programs(self):
         g, low, high = progress.geomean([1, 2, 4]); self.assertAlmostEqual(g, 2); self.assertAlmostEqual(high / g, g / low); self.assertAlmostEqual(high, 2 * 2 ** (4.303 / 3 ** 0.5), places=3)
         self.assertEqual(progress.geomean([3, 3])[1:], (None, None))
@@ -169,12 +169,20 @@ class Progress(unittest.TestCase):
         self.run["lanes"]["hybrid"]["switches"] = {"LEAN_NATIVE_RULES": "1"}; self.assertEqual([x.get("left_out") for x in self.rows("hybrid")], [True, True])
         t = progress.text(self.h, [{"id": "hybrid", "label": "H", "kind": "experimental"}], [("x86", "X")], lambda f: self.run); self.assertNotIn("### H", t)
         self.run["lanes"]["hybrid"]["kind"] = "specialised"; self.assertNotIn("left_out", self.rows("hybrid")[0])
-    def test_runs_with_another_naive_program_are_not_compared(self):
-        trees = {"s1": {"programs/a/naive.c": "1", "programs/a/naive.lean": "2"}, "s2": {"programs/a/naive.c": "9", "programs/a/naive.lean": "2"}}; d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, d)
-        clang = lambda f, v: (d / f).write_text(json.dumps({"versions": {"clang": f"clang {v} (x)"}})); clang("01", 1); clang("02", 1)
-        for e, s in zip(self.h, trees): e["suite"] = s; e["programs"] = {"a": e["programs"]["a"]}
-        files = lambda: [e["file"] for e in publish.comparable(self.h)]
-        with mock.patch.object(publish, "ROOT", d), mock.patch.object(publish, "tree", trees.get):
-            self.assertEqual(files(), ["02"]); self.h[1]["suite"] = "s1"; self.assertEqual(files(), ["01", "02"]); clang("02", 2); self.assertEqual(files(), ["02"])
-            clang("02", 1); self.h[0]["machine"] = "arm"; self.h[1]["suite"] = "s2"; self.assertEqual(files(), ["01", "02"])
+    def test_a_checkout_with_changes_has_no_expert_and_is_marked(self):
+        self.h[0]["experts"] = {}; self.h[1]["cpu"] = "D"; a, b = self.rows(); self.assertEqual((a["expert_first"], a["expert_naive"], b["first"]), (None, None, "2026-12-02")); self.assertAlmostEqual(a["expert_last"][0], 1 / 80)
+        t = progress.text(self.h, [{"id": "lean_native", "label": "L", "kind": "production"}], [("x86", "X")], lambda f: self.run)
+        self.assertEqual(t.count("` † |"), 1); self.assertIn("No row for 2026-12-01 00:00", t); self.assertIn("CPU: C (2026-12-01 00:00); D (2026-12-02 00:00).", t)
+    def test_only_runs_with_the_same_yardstick_are_compared(self):
+        """Every source that naive C or a Lean program is made from, the compiler, the CPU, the sizes, and all programs."""
+        d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, d); same = {f"programs/{p}/{x}": "1" for p in "ab" for x in ("naive.c", "naive.lean", "io.h")} | {f"common/{x}": "1" for x in ("common.h", "harness.lean.head", "harness.lean.tail")}
+        for e in self.h: e["suite"] = e["file"]; e["programs"] = {p: e["programs"][p] for p in "ab"}
+        def kept(sources={}, n=1, programs="ab", **more):
+            old = {**self.h[0], "programs": {p: self.h[0]["programs"][p] for p in programs}}; trees = {"01": {**same, **sources}, "02": same}
+            for f, k, m in ("01", n, more), ("02", 1, {}): (d / f).write_text(json.dumps({"versions": {"clang": "clang 1 (x)"}, "cells": [{"program": p, "cell": "small-1core", "n": k} for p in "ab"], **m}))
+            with mock.patch.object(publish, "ROOT", d), mock.patch.object(publish, "PROGRAMS", {"a": 0, "b": 0}), mock.patch.object(publish, "tree", trees.get): return [e["file"] for e in publish.comparable([old, self.h[1]])]
+        self.assertEqual(kept(), ["01", "02"])
+        for f in same: self.assertEqual(kept({f: "2"}), ["02"], f)
+        self.assertEqual([kept(n=2), kept(programs="a"), kept(target_cpu="native"), kept(versions={"clang": "clang 2 (x)"})], [["02"]] * 4)
+
 if __name__ == "__main__": unittest.main()

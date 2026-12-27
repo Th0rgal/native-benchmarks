@@ -91,7 +91,7 @@ for i in lean_native_hybrid lean_native_kernels; do t=$(targets $i); (cd <lanes>
 export PUBLISH=1 LEAN_NATIVE_DIR=<production checkout> LANES_DIR=<folder with the others>
 python3 runner/build.py && tests/check_all.sh
 RETRIES=60 python3 runner/bench.py            # results/runs/<date>-lean-ci.json or results/runs/<date>-spark.json
-python3 runner/publish.py write               # results/dataset.json, results/sources.json and RESULTS.md
+python3 runner/publish.py write               # results/dataset.json, results/sources.json, RESULTS.md and PROGRESS.md
 ```
 
 - One file per machine is published, the newest in `results/runs/`. Times from two files are never combined.
