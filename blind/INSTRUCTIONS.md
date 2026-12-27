@@ -2,13 +2,13 @@
 
 These texts are given to the agents word for word, after the rules in [PROTOCOL.md](PROTOCOL.md). `<…>` is filled in. Any other message to them is published with the suite.
 
-All of them work in `/blind` on rented machines without lean-native: an x86-64 one with AVX-512, and an ARM64 one for testing C. The machines have no access to the shared memory, boards or files of the other projects. The suite moves between them, and to the coordinator, only as an archive that is encrypted for the custodian's key.
+All of them work in `/blind` on rented machines: an x86-64 one with AVX-512, and an ARM64 one for testing C. `/blind` stands for the folder `/var/lib/orb-node/blind`, because a folder in `/` needs root. The standard image of the machines contains lean-native, which cannot be removed without root either. The machines have no access to the shared memory, boards or files of the other projects. The suite moves between them, and to the coordinator, only as an archive that is encrypted for the custodian's key.
 
 ## For everybody
 
 > Read `blind/PROTOCOL.md`; its rules bind you. You have not worked on the compiler lean-native. If you have, say so and stop. Do not look for information about what lean-native can or cannot optimize: not in its repository, not in `Th0rgal/native-benchmarks`, and not on the benchmark web page. What you need from there is in `/blind/known`: the rules, the harness, and the `naive.lean`, `naive.c` and `io.h` files of the thirteen known programs.
 >
-> The content of `/blind` is secret until the evaluation is over. Do not write names, descriptions or code of programs into your final answer, a commit, an issue, shared memory, a board or a message to another mission. In your final answer give only the counts that you are asked for. Do not install or run lean-native.
+> The content of `/blind` is secret until the evaluation is over. Do not write names, descriptions or code of programs into your final answer, a commit, an issue, shared memory, a board or a message to another mission. In your final answer give only the counts that you are asked for. Do not install or run lean-native. The machine has the programs `lean-native` and `lean-native-core` in `/opt/orb/bin` and `/usr/local/bin`: do not start them, not even to see their help or version, and do not read them. All your commands are searched for that afterwards.
 
 ## Authors
 
