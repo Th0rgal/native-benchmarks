@@ -6,7 +6,7 @@
 - `arm64.json`: DGX Spark, runner at aebccbc
 - [SCORES.md](SCORES.md): made by `python3 blind/score.py blind/rehearsal/x86-64.json blind/rehearsal/arm64.json`
 
-"Frozen commit" is lean-native e40691f here, not the commit of the evaluation. Naive C with Lean's allocator was added to the runner afterwards, so these files do not have it.
+"Frozen commit" is lean-native e40691f here, not the commit of the evaluation. Naive C with Lean's allocator was added to the runner afterwards, so these files do not have it. `allocator-arm64.json` has it for two of the programs, small input, on the DGX Spark, with the runner at 0b44d3f: against naive C with glibc's allocator it is 1.52x as fast on `expr_trees`, which makes many small objects, and 1.00x on `pipeline`.
 
 All 13 programs were measured at both sizes on both machines, without a wrong answer, crash or timeout. On ARM64 the hybrid does not compile `expr_trees`.
 
