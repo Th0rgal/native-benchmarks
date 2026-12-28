@@ -52,23 +52,23 @@ AMD Ryzen 9 9950X3D 16-Core Processor. Medians of 11 rounds in microseconds, mea
 
 ### Large inputs, 8 cores
 
-No times for any program: other work on the machine disturbed too many runs.
+No times for max_subarray, pipeline, chacha20, matmul, life, histogram, compaction, lower_bound, crc32c, nqueens, expr_trees: other work on the machine disturbed too many runs.
 
-| Program | n | LLVM only / expert |
-|:--|--:|--:|
-| divisor_sum | 1,000,000,000,000 | – |
-| walsh_hadamard | 1,048,576 | – |
-| max_subarray | 16,777,216 | – |
-| pipeline | 16,777,216 | – |
-| chacha20 | 67,108,864 | – |
-| matmul | 2,048 | – |
-| life | 4,096 | – |
-| histogram | 67,108,864 | – |
-| compaction | 16,777,216 | – |
-| lower_bound | 4,194,304 | – |
-| crc32c | 67,108,864 | – |
-| nqueens | 14 | – |
-| expr_trees | 20 | – |
+| Program | n | special kernels (prototype) | expert C | LLVM only / expert |
+|:--|--:|--:|--:|--:|
+| divisor_sum | 1,000,000,000,000 | 35.67 | 0.74 | – |
+| walsh_hadamard | 1,048,576 | 549 | 164 | – |
+| max_subarray | 16,777,216 | – | – | – |
+| pipeline | 16,777,216 | – | – | – |
+| chacha20 | 67,108,864 | – | – | – |
+| matmul | 2,048 | – | – | – |
+| life | 4,096 | – | – | – |
+| histogram | 67,108,864 | – | – | – |
+| compaction | 16,777,216 | – | – | – |
+| lower_bound | 4,194,304 | – | – | – |
+| crc32c | 67,108,864 | – | – | – |
+| nqueens | 14 | – | – | – |
+| expr_trees | 20 | – | – | – |
 
 ## NVIDIA DGX Spark (GB10)
 
