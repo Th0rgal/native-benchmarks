@@ -209,7 +209,7 @@ class Progress(unittest.TestCase):
             get = lambda **k: (f.write_text(json.dumps({**r, **k})), publish.allocator("x86", m))[1]
             self.assertEqual(publish.allocator("x86", m), {"missing": "not measured on this machine"})
             self.assertEqual(get()["programs"], {"expr_trees": {"small-1core": [2.0, 2.0, 2.0]}})
-            self.assertEqual(list(get(suite="other")), ["missing"]); self.assertEqual(list(get(versions={"clang": "c2"})), ["missing"])
+            self.assertIn("programs", get(versions={"clang": "c1 (https://x)"})); self.assertEqual(list(get(suite="other")), ["missing"]); self.assertEqual(list(get(versions={"clang": "c2"})), ["missing"])
             for bad in ({"suite": "b-dirty"}, {"host": {"machine": "other"}}, {"cells": []}): self.assertRaises(SystemExit, get, **bad)
     def test_the_tables_say_what_the_allocator_does(self):
         import report; say = lambda x: report.allocator({"file": "F", "programs": {"expr_trees": {"large-1core": x}}})

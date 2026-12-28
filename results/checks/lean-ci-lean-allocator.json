@@ -1,0 +1,1335 @@
+{
+ "schema": "native-benchmarks.v2",
+ "date": "2026-12-28T11:39:26Z",
+ "rounds": 11,
+ "host": {
+  "machine": "lean.ci virtual machine",
+  "core": "Zen 5",
+  "cpu": "AMD Ryzen 9 9950X 16-Core Processor",
+  "vcpus": 16,
+  "kernel": "7.3.7"
+ },
+ "planned": [
+  "divisor_sum/small-1core",
+  "walsh_hadamard/small-1core",
+  "max_subarray/small-1core",
+  "pipeline/small-1core",
+  "pipeline/large-1core",
+  "chacha20/small-1core",
+  "chacha20/large-1core",
+  "matmul/small-1core",
+  "life/small-1core",
+  "life/large-1core",
+  "histogram/small-1core",
+  "compaction/small-1core",
+  "compaction/large-1core",
+  "lower_bound/small-1core",
+  "crc32c/small-1core",
+  "crc32c/large-1core",
+  "nqueens/small-1core",
+  "expr_trees/small-1core",
+  "expr_trees/large-1core"
+ ],
+ "suite": "495b8551e8c51f39a6f67a3f105f879ea6d86ab7",
+ "versions": {
+  "clang": "clang version 23.1.5",
+  "lean": "Lean (version 4.37.1, x86_64-unknown-linux-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+  "python": "3.14.4"
+ },
+ "target_cpu": "default",
+ "binaries": {
+  "divisor_sum/c_naive": "ed842d7850552a210543701d7a8832e2d6f2950d6a3562bec8f8d3054ec46001",
+  "divisor_sum/c_naive_lean_alloc": "b1d371126d61f206c1da28a5c00de597f76a7dfe4b7ef48be994a13503136bd1",
+  "walsh_hadamard/c_naive": "61c36328acfe328105b9b39b808713e9860ebf992d636c1ff69d5d9f3112152f",
+  "walsh_hadamard/c_naive_lean_alloc": "f1ff8ead5b498f023f4152a46f6de2f6d644215d06b6d777ef931a4e91ca56bc",
+  "max_subarray/c_naive": "b3b45a788ca654e4456eff93ab911e68aa027f84fb4ba07d3363de11127642bd",
+  "max_subarray/c_naive_lean_alloc": "2dfb4db85490d7fa06b6ec9f64586920627930089ca09b4a6f1b39a29c571e5c",
+  "pipeline/c_naive": "143be2eeac46516f448fcc004c8422354d62ae35bd32f66890d7a76da636f89d",
+  "pipeline/c_naive_lean_alloc": "09bbaa9becf658fe3d00a0217dd26e65677ecdf36b955136d8bf6582b6d131d5",
+  "chacha20/c_naive": "4533ad6081c5fba0c29d43ea5f1bc89851cbc6f5332e77b303e530b538401409",
+  "chacha20/c_naive_lean_alloc": "72fb069d5ed61115419d23a73ec12f78475a22ed77c56ba5ab4961cc07b34f22",
+  "matmul/c_naive": "53274e0d8f267749f7e151f51be1df8c2fa8974588be1ba715139e061e8f7938",
+  "matmul/c_naive_lean_alloc": "8af1f086c21ac176bd23213a3c6b21393c8ad8afbd8d825bbcd156164dd017df",
+  "life/c_naive": "12f3a70c87559fef0ec5efe06ac29022e86f611d28d22fe7774d8c3c92129be4",
+  "life/c_naive_lean_alloc": "f9fe82e907125ea591b7d43cfd16bbffc86f5b1d8a8a3ace512887fa80a6fa58",
+  "histogram/c_naive": "e8efdc69fcb60efe96d5888da4d6ae08fd86e9a29c37362d6a5d2cd4e2670aad",
+  "histogram/c_naive_lean_alloc": "dced80c7b27417651d5e6171f49cf1a42e613f9702d16dfbd472e40dacd358c2",
+  "compaction/c_naive": "c8cfbea7e8062d6001eed4485b5c63cba55dc9fd50c52bd2c9799e29344006b9",
+  "compaction/c_naive_lean_alloc": "c8518b4142a620cff9f1bdb59c50c740d21996691c74df9c72a11daae060b66d",
+  "lower_bound/c_naive": "2cbfc68b0659f31f0aa77943b67e526bbad6b81278da30baf63d6f9642e20538",
+  "lower_bound/c_naive_lean_alloc": "c481cbcf9111cc2e83c0b294349428aac3652652986aa5001bfd5c2bd8a4cc84",
+  "crc32c/c_naive": "f4c6fcb5e1f0336606dab4c1a08b4c91d087e6996ee8f7e0fc1fa3d347df8201",
+  "crc32c/c_naive_lean_alloc": "0ad7222db84a044195ac5358c0012a0db7966dd7d94c38b424965902aa0eac7c",
+  "nqueens/c_naive": "6e98fd94e6d14fd91d9cf79022a28a82c6cbf205707cc61198354d3bf25aba99",
+  "nqueens/c_naive_lean_alloc": "def65c0ad553e6be474938af8b4443331485d06be0844f5eb9d1402b9139955d",
+  "expr_trees/c_naive": "1217600bedd4bc274cd11dede0547a64bdd3d63dc618f296430c94a54852cdc8",
+  "expr_trees/c_naive_lean_alloc": "f837359cd4f7e1b1cc2207c295a3c06f51cbe6e931075775b0d294f47c481978"
+ },
+ "failed": {},
+ "commands": {
+  "divisor_sum/c_naive": [
+   "/var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/clang -O3 -march=znver5 -pthread -lm ./programs/divisor_sum/naive.c -o ./build/divisor_sum.c_naive"
+  ],
+  "divisor_sum/c_naive_lean_alloc": [
+   "/var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/clang -O3 -march=znver5 -pthread ./programs/divisor_sum/naive.c ./build/alloc.o /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/lean/libleanrt.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libc++.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libc++abi.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libunwind.a -lm -o ./build/divisor_sum.c_naive_lean_alloc"
+  ],
+  "walsh_hadamard/c_naive": [
+   "/var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/clang -O3 -march=znver5 -pthread -lm ./programs/walsh_hadamard/naive.c -o ./build/walsh_hadamard.c_naive"
+  ],
+  "walsh_hadamard/c_naive_lean_alloc": [
+   "/var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/clang -O3 -march=znver5 -pthread ./programs/walsh_hadamard/naive.c ./build/alloc.o /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/lean/libleanrt.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libc++.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libc++abi.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libunwind.a -lm -o ./build/walsh_hadamard.c_naive_lean_alloc"
+  ],
+  "max_subarray/c_naive": [
+   "/var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/clang -O3 -march=znver5 -pthread -lm ./programs/max_subarray/naive.c -o ./build/max_subarray.c_naive"
+  ],
+  "max_subarray/c_naive_lean_alloc": [
+   "/var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/clang -O3 -march=znver5 -pthread ./programs/max_subarray/naive.c ./build/alloc.o /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/lean/libleanrt.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libc++.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libc++abi.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libunwind.a -lm -o ./build/max_subarray.c_naive_lean_alloc"
+  ],
+  "pipeline/c_naive": [
+   "/var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/clang -O3 -march=znver5 -pthread -lm ./programs/pipeline/naive.c -o ./build/pipeline.c_naive"
+  ],
+  "pipeline/c_naive_lean_alloc": [
+   "/var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/clang -O3 -march=znver5 -pthread ./programs/pipeline/naive.c ./build/alloc.o /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/lean/libleanrt.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libc++.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libc++abi.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libunwind.a -lm -o ./build/pipeline.c_naive_lean_alloc"
+  ],
+  "chacha20/c_naive": [
+   "/var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/clang -O3 -march=znver5 -pthread -lm ./programs/chacha20/naive.c -o ./build/chacha20.c_naive"
+  ],
+  "chacha20/c_naive_lean_alloc": [
+   "/var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/clang -O3 -march=znver5 -pthread ./programs/chacha20/naive.c ./build/alloc.o /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/lean/libleanrt.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libc++.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libc++abi.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libunwind.a -lm -o ./build/chacha20.c_naive_lean_alloc"
+  ],
+  "matmul/c_naive": [
+   "/var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/clang -O3 -march=znver5 -pthread -lm ./programs/matmul/naive.c -o ./build/matmul.c_naive"
+  ],
+  "matmul/c_naive_lean_alloc": [
+   "/var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/clang -O3 -march=znver5 -pthread ./programs/matmul/naive.c ./build/alloc.o /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/lean/libleanrt.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libc++.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libc++abi.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libunwind.a -lm -o ./build/matmul.c_naive_lean_alloc"
+  ],
+  "life/c_naive": [
+   "/var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/clang -O3 -march=znver5 -pthread -lm ./programs/life/naive.c -o ./build/life.c_naive"
+  ],
+  "life/c_naive_lean_alloc": [
+   "/var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/clang -O3 -march=znver5 -pthread ./programs/life/naive.c ./build/alloc.o /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/lean/libleanrt.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libc++.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libc++abi.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libunwind.a -lm -o ./build/life.c_naive_lean_alloc"
+  ],
+  "histogram/c_naive": [
+   "/var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/clang -O3 -march=znver5 -pthread -lm ./programs/histogram/naive.c -o ./build/histogram.c_naive"
+  ],
+  "histogram/c_naive_lean_alloc": [
+   "/var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/clang -O3 -march=znver5 -pthread ./programs/histogram/naive.c ./build/alloc.o /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/lean/libleanrt.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libc++.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libc++abi.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libunwind.a -lm -o ./build/histogram.c_naive_lean_alloc"
+  ],
+  "compaction/c_naive": [
+   "/var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/clang -O3 -march=znver5 -pthread -lm ./programs/compaction/naive.c -o ./build/compaction.c_naive"
+  ],
+  "compaction/c_naive_lean_alloc": [
+   "/var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/clang -O3 -march=znver5 -pthread ./programs/compaction/naive.c ./build/alloc.o /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/lean/libleanrt.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libc++.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libc++abi.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libunwind.a -lm -o ./build/compaction.c_naive_lean_alloc"
+  ],
+  "lower_bound/c_naive": [
+   "/var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/clang -O3 -march=znver5 -pthread -lm ./programs/lower_bound/naive.c -o ./build/lower_bound.c_naive"
+  ],
+  "lower_bound/c_naive_lean_alloc": [
+   "/var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/clang -O3 -march=znver5 -pthread ./programs/lower_bound/naive.c ./build/alloc.o /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/lean/libleanrt.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libc++.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libc++abi.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libunwind.a -lm -o ./build/lower_bound.c_naive_lean_alloc"
+  ],
+  "crc32c/c_naive": [
+   "/var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/clang -O3 -march=znver5 -pthread -lm ./programs/crc32c/naive.c -o ./build/crc32c.c_naive"
+  ],
+  "crc32c/c_naive_lean_alloc": [
+   "/var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/clang -O3 -march=znver5 -pthread ./programs/crc32c/naive.c ./build/alloc.o /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/lean/libleanrt.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libc++.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libc++abi.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libunwind.a -lm -o ./build/crc32c.c_naive_lean_alloc"
+  ],
+  "nqueens/c_naive": [
+   "/var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/clang -O3 -march=znver5 -pthread -lm ./programs/nqueens/naive.c -o ./build/nqueens.c_naive"
+  ],
+  "nqueens/c_naive_lean_alloc": [
+   "/var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/clang -O3 -march=znver5 -pthread ./programs/nqueens/naive.c ./build/alloc.o /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/lean/libleanrt.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libc++.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libc++abi.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libunwind.a -lm -o ./build/nqueens.c_naive_lean_alloc"
+  ],
+  "expr_trees/c_naive": [
+   "/var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/clang -O3 -march=znver5 -pthread -lm ./programs/expr_trees/naive.c -o ./build/expr_trees.c_naive"
+  ],
+  "expr_trees/c_naive_lean_alloc": [
+   "/var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/clang -O3 -march=znver5 -pthread ./programs/expr_trees/naive.c ./build/alloc.o /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/lean/libleanrt.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libc++.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libc++abi.a /var/lib/orb-node/work/20988fcc-2e48-4439-bf5f-3bd57be1c67d/R/elan/toolchains/leanprover--lean4---v4.37.1/lib/libunwind.a -lm -o ./build/expr_trees.c_naive_lean_alloc"
+  ]
+ },
+ "cells": [
+  {
+   "program": "divisor_sum",
+   "cell": "small-1core",
+   "n": 1000000,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0004,
+   "digest": "7631827259811159426",
+   "dropped": [],
+   "load1": [
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.74
+   ],
+   "probe_max_ns": 228780,
+   "results": {
+    "c_naive": {
+     "median_ns": 1083847.7142857143,
+     "samples_ns": [
+      1117364.857142857,
+      1084624.7142857143,
+      1083847.7142857143,
+      1080998.0,
+      1086366.7142857143,
+      1085811.142857143,
+      1082569.4285714286,
+      1080555.5714285714,
+      1083408.0,
+      1081660.5714285714,
+      1084320.0
+     ]
+    },
+    "c_naive_lean_alloc": {
+     "median_ns": 1084185.2857142857,
+     "samples_ns": [
+      1120704.0,
+      1079592.5714285714,
+      1088653.7142857143,
+      1085307.4285714286,
+      1082532.2857142857,
+      1084896.5714285714,
+      1082751.2857142857,
+      1084185.2857142857,
+      1084609.0,
+      1080930.7142857143,
+      1083240.7142857143
+     ]
+    }
+   }
+  },
+  {
+   "program": "walsh_hadamard",
+   "cell": "small-1core",
+   "n": 1024,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0028,
+   "digest": "11315007010150915885",
+   "dropped": [],
+   "load1": [
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.74
+   ],
+   "probe_max_ns": 221867,
+   "results": {
+    "c_naive": {
+     "median_ns": 41073.0,
+     "samples_ns": [
+      40758.0,
+      45554.0,
+      41713.0,
+      39710.42857142857,
+      46547.57142857143,
+      41073.0,
+      40804.0,
+      40858.142857142855,
+      43695.142857142855,
+      39714.71428571428,
+      45929.142857142855
+     ]
+    },
+    "c_naive_lean_alloc": {
+     "median_ns": 39731.857142857145,
+     "samples_ns": [
+      41039.57142857143,
+      40789.71428571428,
+      39631.28571428572,
+      40758.28571428572,
+      39731.857142857145,
+      39721.857142857145,
+      39681.71428571428,
+      39720.42857142857,
+      40829.71428571428,
+      39731.857142857145,
+      42107.57142857143
+     ]
+    }
+   }
+  },
+  {
+   "program": "max_subarray",
+   "cell": "small-1core",
+   "n": 2000,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0034,
+   "digest": "2095994955082214646",
+   "dropped": [],
+   "load1": [
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.74
+   ],
+   "probe_max_ns": 223370,
+   "results": {
+    "c_naive": {
+     "median_ns": 568952.4285714285,
+     "samples_ns": [
+      571833.5714285715,
+      568129.8571428572,
+      570012.8571428572,
+      565719.1428571428,
+      571182.4285714285,
+      569169.7142857143,
+      567047.1428571428,
+      569533.7142857143,
+      568952.4285714285,
+      567580.4285714285,
+      566443.7142857143
+     ]
+    },
+    "c_naive_lean_alloc": {
+     "median_ns": 567711.7142857143,
+     "samples_ns": [
+      570661.2857142857,
+      576426.7142857143,
+      564887.7142857143,
+      565338.1428571428,
+      565612.0,
+      565927.1428571428,
+      568595.0,
+      569742.1428571428,
+      567711.7142857143,
+      565868.2857142857,
+      570761.8571428572
+     ]
+    }
+   }
+  },
+  {
+   "program": "pipeline",
+   "cell": "small-1core",
+   "n": 100000,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0009,
+   "digest": "1544172097352096846",
+   "dropped": [],
+   "load1": [
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.74
+   ],
+   "probe_max_ns": 223801,
+   "results": {
+    "c_naive": {
+     "median_ns": 168178.85714285713,
+     "samples_ns": [
+      168178.85714285713,
+      169089.42857142858,
+      169119.42857142858,
+      165615.57142857142,
+      163461.42857142858,
+      165704.14285714287,
+      166948.0,
+      167019.85714285713,
+      172838.0,
+      169846.57142857142,
+      171775.57142857142
+     ]
+    },
+    "c_naive_lean_alloc": {
+     "median_ns": 168552.2857142857,
+     "samples_ns": [
+      168552.2857142857,
+      169487.2857142857,
+      167832.85714285713,
+      165066.0,
+      167002.7142857143,
+      165720.2857142857,
+      170345.7142857143,
+      167559.14285714287,
+      168994.7142857143,
+      169771.85714285713,
+      168999.14285714287
+     ]
+    }
+   }
+  },
+  {
+   "program": "pipeline",
+   "cell": "large-1core",
+   "n": 16777216,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0002,
+   "digest": "13920094157957228021",
+   "dropped": [],
+   "load1": [
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.74,
+    2.6,
+    2.6,
+    2.6,
+    2.6,
+    2.6
+   ],
+   "probe_max_ns": 224842,
+   "results": {
+    "c_naive": {
+     "median_ns": 34293185.0,
+     "samples_ns": [
+      34362775.5,
+      34508029.0,
+      34559275.5,
+      34257869.0,
+      34253505.5,
+      34293185.0,
+      34222331.5,
+      34353283.5,
+      34495094.5,
+      34259817.5,
+      34284453.5
+     ]
+    },
+    "c_naive_lean_alloc": {
+     "median_ns": 34240371.0,
+     "samples_ns": [
+      34282865.5,
+      34118326.5,
+      34107070.5,
+      34248046.0,
+      34240371.0,
+      34364659.5,
+      34257152.5,
+      34176471.0,
+      34352121.5,
+      34147011.0,
+      34060372.5
+     ]
+    }
+   }
+  },
+  {
+   "program": "chacha20",
+   "cell": "small-1core",
+   "n": 16384,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0095,
+   "digest": "11713469923036598962",
+   "dropped": [],
+   "load1": [
+    2.6,
+    2.6,
+    2.6,
+    2.6,
+    2.6,
+    2.6,
+    2.6,
+    2.6,
+    2.6,
+    2.6,
+    2.6
+   ],
+   "probe_max_ns": 223510,
+   "results": {
+    "c_naive": {
+     "median_ns": 28017.85714285714,
+     "samples_ns": [
+      26947.714285714286,
+      28017.85714285714,
+      28297.571428571428,
+      28208.714285714286,
+      27111.0,
+      28394.714285714286,
+      27003.571428571428,
+      28064.0,
+      28699.571428571428,
+      27046.714285714286,
+      26967.85714285714
+     ]
+    },
+    "c_naive_lean_alloc": {
+     "median_ns": 27010.85714285714,
+     "samples_ns": [
+      26950.85714285714,
+      26943.85714285714,
+      30649.14285714286,
+      28576.571428571428,
+      27048.14285714286,
+      26974.85714285714,
+      27003.714285714286,
+      28004.0,
+      27010.85714285714,
+      31048.428571428572,
+      26999.428571428572
+     ]
+    }
+   }
+  },
+  {
+   "program": "chacha20",
+   "cell": "large-1core",
+   "n": 67108864,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0008,
+   "digest": "9827877210183655699",
+   "dropped": [],
+   "load1": [
+    2.6,
+    2.47,
+    2.47,
+    2.47,
+    2.35,
+    2.35,
+    2.35,
+    2.35,
+    2.24,
+    2.24,
+    2.24
+   ],
+   "probe_max_ns": 220845,
+   "results": {
+    "c_naive": {
+     "median_ns": 111924320.0,
+     "samples_ns": [
+      112319422.5,
+      111909512.5,
+      111919430.5,
+      112246591.0,
+      111883858.5,
+      112099524.0,
+      111924320.0,
+      111962185.0,
+      111856106.0,
+      111876725.0,
+      111954025.5
+     ]
+    },
+    "c_naive_lean_alloc": {
+     "median_ns": 112042907.5,
+     "samples_ns": [
+      112008653.5,
+      112042907.5,
+      111940865.5,
+      112072092.5,
+      112054730.0,
+      111930917.0,
+      112094073.5,
+      112092050.0,
+      111973692.5,
+      112067043.0,
+      111951901.5
+     ]
+    }
+   }
+  },
+  {
+   "program": "matmul",
+   "cell": "small-1core",
+   "n": 96,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.024,
+   "digest": "1895454170475595697",
+   "dropped": [],
+   "load1": [
+    2.24,
+    2.24,
+    2.24,
+    2.24,
+    2.24,
+    2.24,
+    2.24,
+    2.24,
+    2.24,
+    2.24,
+    2.24
+   ],
+   "probe_max_ns": 230263,
+   "results": {
+    "c_naive": {
+     "median_ns": 169219.7142857143,
+     "samples_ns": [
+      165574.2857142857,
+      171708.57142857142,
+      172804.7142857143,
+      171127.2857142857,
+      172889.2857142857,
+      165461.0,
+      166710.42857142858,
+      166043.57142857142,
+      165560.0,
+      174961.7142857143,
+      169219.7142857143
+     ]
+    },
+    "c_naive_lean_alloc": {
+     "median_ns": 169492.85714285713,
+     "samples_ns": [
+      173374.0,
+      171310.57142857142,
+      172294.0,
+      171225.0,
+      166805.14285714287,
+      166883.57142857142,
+      170844.14285714287,
+      169492.85714285713,
+      164890.14285714287,
+      168601.14285714287,
+      166301.2857142857
+     ]
+    }
+   }
+  },
+  {
+   "program": "life",
+   "cell": "small-1core",
+   "n": 64,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0107,
+   "digest": "7862439381764485335",
+   "dropped": [],
+   "load1": [
+    2.24,
+    2.24,
+    2.24,
+    2.24,
+    2.24,
+    2.24,
+    2.24,
+    2.24,
+    2.24,
+    2.24,
+    2.06
+   ],
+   "probe_max_ns": 214784,
+   "results": {
+    "c_naive": {
+     "median_ns": 260664.57142857142,
+     "samples_ns": [
+      261696.2857142857,
+      259121.42857142858,
+      266482.5714285714,
+      258341.14285714287,
+      257620.2857142857,
+      264195.28571428574,
+      267125.0,
+      260664.57142857142,
+      259590.7142857143,
+      262351.71428571426,
+      259720.0
+     ]
+    },
+    "c_naive_lean_alloc": {
+     "median_ns": 258394.42857142858,
+     "samples_ns": [
+      260246.2857142857,
+      256357.57142857142,
+      259007.14285714287,
+      256838.7142857143,
+      256745.57142857142,
+      256274.57142857142,
+      257775.85714285713,
+      258939.57142857142,
+      258394.42857142858,
+      260969.14285714287,
+      259966.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "life",
+   "cell": "large-1core",
+   "n": 4096,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0001,
+   "digest": "13694471319135948216",
+   "dropped": [],
+   "load1": [
+    1.9,
+    1.83,
+    1.71,
+    1.6,
+    1.5,
+    1.46,
+    1.39,
+    1.41,
+    1.35,
+    1.29,
+    1.25
+   ],
+   "probe_max_ns": 222458,
+   "results": {
+    "c_naive": {
+     "median_ns": 1028929694.0,
+     "samples_ns": [
+      1029687017.5,
+      1030454385.0,
+      1028595219.5,
+      1027934117.0,
+      1029189808.0,
+      1029042301.0,
+      1028929694.0,
+      1039814531.5,
+      1027938951.0,
+      1028697897.5,
+      1027549283.0
+     ]
+    },
+    "c_naive_lean_alloc": {
+     "median_ns": 1026030834.0,
+     "samples_ns": [
+      1029339088.0,
+      1031712891.0,
+      1028081324.0,
+      1025855329.0,
+      1026030834.0,
+      1026111771.0,
+      1025403154.0,
+      1038901220.0,
+      1025868007.5,
+      1025479572.5,
+      1024938845.5
+     ]
+    }
+   }
+  },
+  {
+   "program": "histogram",
+   "cell": "small-1core",
+   "n": 16384,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0039,
+   "digest": "13300844770619540959",
+   "dropped": [],
+   "load1": [
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25
+   ],
+   "probe_max_ns": 226145,
+   "results": {
+    "c_naive": {
+     "median_ns": 117495.42857142857,
+     "samples_ns": [
+      117229.0,
+      117005.57142857143,
+      117495.42857142857,
+      118089.0,
+      118037.71428571429,
+      116407.42857142857,
+      117216.14285714286,
+      118960.85714285714,
+      118851.85714285714,
+      118534.14285714286,
+      115371.14285714286
+     ]
+    },
+    "c_naive_lean_alloc": {
+     "median_ns": 118429.57142857143,
+     "samples_ns": [
+      117868.85714285714,
+      116642.57142857143,
+      117558.0,
+      117582.42857142857,
+      121771.85714285714,
+      121985.0,
+      119403.0,
+      118107.57142857143,
+      122941.14285714286,
+      118721.85714285714,
+      118429.57142857143
+     ]
+    }
+   }
+  },
+  {
+   "program": "compaction",
+   "cell": "small-1core",
+   "n": 100000,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0044,
+   "digest": "12299545696138348007",
+   "dropped": [],
+   "load1": [
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25
+   ],
+   "probe_max_ns": 224271,
+   "results": {
+    "c_naive": {
+     "median_ns": 241588.57142857142,
+     "samples_ns": [
+      242975.42857142858,
+      244287.85714285713,
+      251843.42857142858,
+      241588.57142857142,
+      241704.42857142858,
+      244970.2857142857,
+      238368.2857142857,
+      240523.57142857142,
+      240348.7142857143,
+      237403.2857142857,
+      240319.0
+     ]
+    },
+    "c_naive_lean_alloc": {
+     "median_ns": 243476.2857142857,
+     "samples_ns": [
+      256450.7142857143,
+      241217.57142857142,
+      249792.42857142858,
+      243476.2857142857,
+      247168.85714285713,
+      242751.0,
+      240281.85714285713,
+      242994.0,
+      247153.14285714287,
+      250709.7142857143,
+      237645.2857142857
+     ]
+    }
+   }
+  },
+  {
+   "program": "compaction",
+   "cell": "large-1core",
+   "n": 16777216,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0001,
+   "digest": "11355042869196631440",
+   "dropped": [],
+   "load1": [
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.25,
+    1.23,
+    1.23,
+    1.23,
+    1.23,
+    1.23,
+    1.23
+   ],
+   "probe_max_ns": 225003,
+   "results": {
+    "c_naive": {
+     "median_ns": 38254613.0,
+     "samples_ns": [
+      38142166.0,
+      38408432.0,
+      38500039.5,
+      38610641.5,
+      38254613.0,
+      38575160.0,
+      38055368.5,
+      38122995.5,
+      38081572.5,
+      38367800.5,
+      38107015.0
+     ]
+    },
+    "c_naive_lean_alloc": {
+     "median_ns": 40024229.5,
+     "samples_ns": [
+      40277275.0,
+      40024229.5,
+      39692145.0,
+      40383194.0,
+      40105637.0,
+      39622684.5,
+      39609405.0,
+      40127844.0,
+      39632377.5,
+      39951738.0,
+      40332208.5
+     ]
+    }
+   }
+  },
+  {
+   "program": "lower_bound",
+   "cell": "small-1core",
+   "n": 4096,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0082,
+   "digest": "3194147977232056737",
+   "dropped": [],
+   "load1": [
+    1.23,
+    1.23,
+    1.23,
+    1.23,
+    1.23,
+    1.23,
+    1.23,
+    1.23,
+    1.23,
+    1.23,
+    1.23
+   ],
+   "probe_max_ns": 223780,
+   "results": {
+    "c_naive": {
+     "median_ns": 403543.0,
+     "samples_ns": [
+      409833.28571428574,
+      403335.4285714286,
+      397505.85714285716,
+      401440.28571428574,
+      404320.0,
+      400021.85714285716,
+      401045.71428571426,
+      410741.85714285716,
+      403543.0,
+      403847.71428571426,
+      404070.71428571426
+     ]
+    },
+    "c_naive_lean_alloc": {
+     "median_ns": 403266.85714285716,
+     "samples_ns": [
+      399993.71428571426,
+      400535.4285714286,
+      406225.4285714286,
+      403571.4285714286,
+      401383.0,
+      398818.14285714284,
+      398122.85714285716,
+      403617.71428571426,
+      404594.71428571426,
+      407045.0,
+      403266.85714285716
+     ]
+    }
+   }
+  },
+  {
+   "program": "crc32c",
+   "cell": "small-1core",
+   "n": 16384,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0384,
+   "digest": "10112033081417591765",
+   "dropped": [],
+   "load1": [
+    1.23,
+    1.23,
+    1.23,
+    1.23,
+    1.23,
+    1.23,
+    1.23,
+    1.23,
+    1.23,
+    1.23,
+    1.23
+   ],
+   "probe_max_ns": 225213,
+   "results": {
+    "c_naive": {
+     "median_ns": 23398.285714285714,
+     "samples_ns": [
+      24992.714285714286,
+      23359.571428571428,
+      24277.14285714286,
+      23355.428571428572,
+      23355.285714285714,
+      25473.571428571428,
+      23438.428571428572,
+      23464.14285714286,
+      23371.14285714286,
+      23398.285714285714,
+      23396.85714285714
+     ]
+    },
+    "c_naive_lean_alloc": {
+     "median_ns": 23398.285714285714,
+     "samples_ns": [
+      28499.285714285714,
+      23351.0,
+      23349.714285714286,
+      24498.85714285714,
+      24712.285714285714,
+      23490.0,
+      23389.714285714286,
+      23373.85714285714,
+      23398.285714285714,
+      23369.714285714286,
+      23412.428571428572
+     ]
+    }
+   }
+  },
+  {
+   "program": "crc32c",
+   "cell": "large-1core",
+   "n": 67108864,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0005,
+   "digest": "8276737242995721217",
+   "dropped": [],
+   "load1": [
+    1.23,
+    1.21,
+    1.21,
+    1.21,
+    1.21,
+    1.21,
+    1.19,
+    1.19,
+    1.19,
+    1.19,
+    1.19
+   ],
+   "probe_max_ns": 230093,
+   "results": {
+    "c_naive": {
+     "median_ns": 96915388.5,
+     "samples_ns": [
+      96950614.5,
+      96880968.5,
+      96842736.5,
+      96956631.0,
+      96898110.5,
+      97082237.0,
+      96939498.5,
+      96915388.5,
+      96872903.5,
+      96978757.0,
+      96812600.0
+     ]
+    },
+    "c_naive_lean_alloc": {
+     "median_ns": 96898050.5,
+     "samples_ns": [
+      97134064.5,
+      96898050.5,
+      96889178.5,
+      96993915.5,
+      96924755.5,
+      96833895.0,
+      96859303.0,
+      97249772.0,
+      96804179.5,
+      96872127.0,
+      97018406.5
+     ]
+    }
+   }
+  },
+  {
+   "program": "nqueens",
+   "cell": "small-1core",
+   "n": 7,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0098,
+   "digest": "14984616087924791621",
+   "dropped": [],
+   "load1": [
+    1.19,
+    1.19,
+    1.19,
+    1.19,
+    1.19,
+    1.19,
+    1.19,
+    1.19,
+    1.19,
+    1.19,
+    1.19
+   ],
+   "probe_max_ns": 227738,
+   "results": {
+    "c_naive": {
+     "median_ns": 4864.857142857143,
+     "samples_ns": [
+      4907.857142857143,
+      4839.142857142857,
+      4687.428571428572,
+      4575.714285714285,
+      4660.285714285715,
+      4870.428571428572,
+      4864.857142857143,
+      4782.0,
+      5156.857142857143,
+      11358.42857142857,
+      8159.571428571428
+     ]
+    },
+    "c_naive_lean_alloc": {
+     "median_ns": 4806.142857142857,
+     "samples_ns": [
+      4834.857142857143,
+      4697.428571428572,
+      4764.714285714285,
+      4697.428571428572,
+      4900.714285714285,
+      4723.285714285715,
+      4863.428571428572,
+      4806.142857142857,
+      4989.428571428572,
+      4952.285714285715,
+      4657.285714285715
+     ]
+    }
+   }
+  },
+  {
+   "program": "expr_trees",
+   "cell": "small-1core",
+   "n": 10,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0107,
+   "digest": "10313697321180595352",
+   "dropped": [],
+   "load1": [
+    1.19,
+    1.19,
+    1.19,
+    1.19,
+    1.19,
+    1.19,
+    1.19,
+    1.19,
+    1.19,
+    1.19,
+    1.19
+   ],
+   "probe_max_ns": 226576,
+   "results": {
+    "c_naive": {
+     "median_ns": 179317.0,
+     "samples_ns": [
+      176116.85714285713,
+      175415.7142857143,
+      179317.0,
+      182025.0,
+      177001.2857142857,
+      203475.2857142857,
+      179616.0,
+      174503.57142857142,
+      179367.2857142857,
+      179532.0,
+      177985.85714285713
+     ]
+    },
+    "c_naive_lean_alloc": {
+     "median_ns": 51658.42857142857,
+     "samples_ns": [
+      55620.0,
+      49762.142857142855,
+      54565.42857142857,
+      50527.857142857145,
+      50774.142857142855,
+      52456.0,
+      51658.42857142857,
+      52232.42857142857,
+      50190.28571428572,
+      49477.142857142855,
+      52048.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "expr_trees",
+   "cell": "large-1core",
+   "n": 20,
+   "cpus": [
+    1
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0006,
+   "digest": "4393476271536053005",
+   "dropped": [],
+   "load1": [
+    1.18,
+    1.18,
+    1.16,
+    1.16,
+    1.15,
+    1.15,
+    1.15,
+    1.14,
+    1.14,
+    1.13,
+    1.13
+   ],
+   "probe_max_ns": 224382,
+   "results": {
+    "c_naive": {
+     "median_ns": 226750249.0,
+     "samples_ns": [
+      223698923.0,
+      224795925.5,
+      226195796.5,
+      226319729.5,
+      229562575.5,
+      229290214.0,
+      226592602.5,
+      226777230.0,
+      227210965.0,
+      227222722.5,
+      226750249.0
+     ]
+    },
+    "c_naive_lean_alloc": {
+     "median_ns": 119286740.0,
+     "samples_ns": [
+      119286740.0,
+      119240608.5,
+      118283179.5,
+      118615603.5,
+      120002582.0,
+      120954296.0,
+      119028716.0,
+      118760922.5,
+      119318996.5,
+      119636869.0,
+      119628317.0
+     ]
+    }
+   }
+  }
+ ],
+ "probe": {
+  "limit": 1.1,
+  "best_ns": {
+   "1": 212109
+  }
+ }
+}

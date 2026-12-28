@@ -201,7 +201,7 @@ def layouts(key, m):
             "programs": {p: {"vs_stock": float(f"{x['lean_stock']['median_ns'] / x['lean_native']['median_ns']:.4g}"), "spread": x["lean_native"]["spread"], "stock_spread": x["lean_stock"]["spread"]} for p, x in r["programs"].items()}}
 ALLOCATOR = {"x86": "results/checks/lean-ci-lean-allocator.json", "arm": "results/checks/spark-lean-allocator.json"}
 def allocator(key, m):
-    """How much faster naive C is with the allocator of Lean's own objects, if it was measured from the published naive C with the same clang; otherwise only the reason."""
+    """How much faster naive C is with the allocator of Lean's own objects, if it was measured from the published naive C with the same clang version; otherwise only the reason."""
     f = ALLOCATOR[key]
     if not (ROOT / f).exists(): return {"missing": "not measured on this machine"}
     r = json.loads((ROOT / f).read_text())
@@ -209,7 +209,7 @@ def allocator(key, m):
     if bad := host.missing(r): raise SystemExit(f"{f} is incomplete: {', '.join(bad)}")
     if r["suite"].endswith("-dirty"): raise SystemExit(f"{f} was measured from files that are not in a commit")
     now, then = tree(m["suite"]), tree(r["suite"])
-    if r["versions"]["clang"] != m["versions"]["clang"] or [p for p in PROGRAMS if files(p, "c_naive", key == "x86", now) != files(p, "c_naive", key == "x86", then)]: return {"missing": "measured with another naive C or clang than the published run"}
+    if len({x["versions"]["clang"].split(" (")[0] for x in (r, m)}) > 1 or [p for p in PROGRAMS if files(p, "c_naive", key == "x86", now) != files(p, "c_naive", key == "x86", then)]: return {"missing": "measured with another naive C or clang than the published run"}
     out = {}
     for c in r["cells"]:
         a, b = (c["results"][i]["samples_ns"] for i in ("c_naive", "c_naive_lean_alloc")); out.setdefault(c["program"], {})[c["cell"]] = interval([x / y for x, y in zip(a, b, strict=True)], 4)
