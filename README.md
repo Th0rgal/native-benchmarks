@@ -52,8 +52,8 @@ Stock Lean's time / lean-native's time (production, `258c07f`), each the median 
 | `pipeline` | 1.05 | 1.12 | 1.11 | 1.12 |
 | `chacha20` | 1.69 | 1.02 | 1.34 | 1.02 |
 | `matmul` | 3.97 | 1.12 | 2.02 | 1.23 |
-| `life` | 2.49 | 1.01 | 2.18 | 1.01 |
-| `histogram` | 10.12 | 1.50 | 13.64 | 1.04 |
+| `life` | 2.49 | 1.02 | 2.18 | 1.01 |
+| `histogram` | 10.12 | 1.50 | 13.64 | 1.05 |
 | `compaction` | 1.04 | 1.11 | 1.00 | 1.05 |
 | `lower_bound` | 3.51 | 1.09 | 2.82 | 1.00 |
 | `crc32c` | 1.01 | 1.01 | 1.01 | 1.00 |
@@ -115,7 +115,7 @@ RETRIES=60 python3 runner/bench.py            # results/runs/<date>-lean-ci.json
 python3 runner/publish.py write               # results/dataset.json, results/sources.json, RESULTS.md and PROGRESS.md
 ```
 
-- One file per machine is published, the newest in `results/runs/`. Times from two files are never combined.
+- One file per machine is published, the newest in `results/runs/`. Times from two files are never combined. The small cases of `2026-12-27-3-spark.json` were timed twice, because another job of ours ran beside the first timing; this was decided before the second one, which is published. The first one is [kept](results/checks/spark-2026-12-27-3-first-small-timing.json).
 - `publish.py` refuses a run that lacks a planned case or has an incomplete one on one core, was made with a changed suite, has fewer than 11 rounds, does not have the configurations, commits and switches that `lanes.json` named in its suite commit, or calls a commit production that is not on lean-native's main. It also refuses missing hashes, times that do not fit their medians, answers that differ between machines or core counts, and cases that are there twice or not planned.
 - A lean-native configuration without a time in a cell has the reason instead: no answer within `RUN_LIMIT` seconds (20), a crash with its message, it ran on the CPU when asked for the GPU, or, for the two prototypes, the program did not compile.
 - A case on several cores or on the GPU that other work disturbed too often, or for more than `CELL_LIMIT` seconds (2400), stays without any time, with that reason. `publish.py skip FILE REASON` does the same for the cases on several cores or on the GPU that a run never came to, for example because the VM was taken away. A case on one core has to be complete.
