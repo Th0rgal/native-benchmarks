@@ -52,6 +52,8 @@ AMD Ryzen 9 9950X3D 16-Core Processor. Medians of 11 rounds in microseconds, mea
 
 ### Large inputs, 8 cores
 
+No times for any program: other work on the machine disturbed too many runs.
+
 | Program | n | LLVM only / expert |
 |:--|--:|--:|
 | divisor_sum | 1,000,000,000,000 | – |

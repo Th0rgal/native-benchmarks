@@ -17,6 +17,10 @@ def machine(path, name, outdated):
         here = [p for p in PROGRAMS if (p, cell) in cells]; cols = [c for c in COLS if any(med(p, cell, c[0]) for p in here)]; expert = "cuda" if cell == "large-gpu" else "c_expert"
         size, where = cell.split("-"); print(f"### {size.capitalize()} inputs, {'GPU' if where == 'gpu' else where.replace('core', ' core' if where == '1core' else ' cores')}\n")
         ratio = lambda p: f"{med(p, cell, 'lean_native') / med(p, cell, expert):,.1f}x" if med(p, cell, "lean_native") and med(p, cell, expert) and expert not in outdated.get(p, []) else "–"
+        why = {}
+        for p in here:
+            if not cells[p, cell]["complete"]: why.setdefault(cells[p, cell].get("not_measured", "other work on the machine disturbed too many runs"), []).append(p)
+        for w, ps in why.items(): print(f"No times for {', '.join(ps) if len(ps) < len(here) else 'any program'}: {w}.\n")
         table(["Program", "n"] + [n for _, n in cols] + ["LLVM only / expert"], [[p, f"{cells[p, cell]['n']:,}"] + [us(med(p, cell, i)) for i, _ in cols] + [ratio(p)] for p in here])
 def main(paths, names=None, outdated=None):
     print("# Results\n\nWritten by `runner/publish.py`; do not edit. The suite runs on two machines. Compare versions within one machine, not across them. Every answer was checked.\n")

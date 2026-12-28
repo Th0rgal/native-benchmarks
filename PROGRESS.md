@@ -71,6 +71,8 @@ CPU: AMD Ryzen 9 9950X3D 16-Core Processor (2026-12-26 10:33, 2026-12-26 18:51, 
 | 2026-12-27 13:51 | 158 (42.1 to 594) |
 | 2026-12-27 21:54 | 160 (43.9 to 582) |
 
+CPU: AMD Ryzen 9 9950X 16-Core Processor (2026-12-23 10:03, 2026-12-27 13:51); AMD Ryzen 9 9950X3D 16-Core Processor (2026-12-26 10:33, 2026-12-26 18:51, 2026-12-27 21:54).
+
 ## DGX Spark (ARM64)
 
 ### lean-native, LLVM only (production)
