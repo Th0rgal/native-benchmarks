@@ -1,0 +1,3 @@
+Freeze of the compilers for the blind suite, see PROTOCOL.md.
+lean-native, frozen commit: f520f45f2e54ab73084a2691c4bb7b09ae448d85
+SHA-256 of blind/configs.json, with the commits, build targets, options and switches of all configurations: f59125e008487e10c0c482e087d7d22c162607bc2c428ad3b261b2abda0a7035
