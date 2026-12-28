@@ -4,7 +4,7 @@ One run file per machine is published: the newest one in results/runs/. Times of
 checks every file there and derives from it (PROGRESS.md: from all of them):
 
 results/dataset.json   what the web page shows: times, ratios with 95% intervals, compilers, machines, history,
-                       progress, medians over random code layouts, and the reason for every time that is missing
+                       progress, medians over random code layouts, naive C with Lean's allocator, and the reason for every time that is missing
 results/sources.json   the program texts as they were measured
 RESULTS.md             the same results as tables
 PROGRESS.md            the change from run to run; it also reads results/history/ and results/acceptance/*-main-*
@@ -199,6 +199,26 @@ def layouts(key, m):
     if r["lean_native"] != commit: return {"missing": f"measured for {r['lean_native'][:12]}, not for the published commit"}
     return {"file": f, "date": r["date"], "cpu": r["host"]["cpu"], "commit": commit, "orders": len(r["seeds"]) - 1,
             "programs": {p: {"vs_stock": float(f"{x['lean_stock']['median_ns'] / x['lean_native']['median_ns']:.4g}"), "spread": x["lean_native"]["spread"], "stock_spread": x["lean_stock"]["spread"]} for p, x in r["programs"].items()}}
+ALLOCATOR = {"x86": "results/checks/lean-ci-lean-allocator.json", "arm": "results/checks/spark-lean-allocator.json"}
+def allocator(key, m, run):
+    """How much faster naive C is with the allocator of Lean's own objects, if it was measured as in the published run: the same naive C, clang version, Lean (its allocator) and target CPU; otherwise only the reason."""
+    f = ALLOCATOR[key]
+    if not (ROOT / f).exists(): return {"missing": "not measured on this machine"}
+    r = json.loads((ROOT / f).read_text())
+    if r["host"]["machine"] != MACHINES[key][0]: raise SystemExit(f"{f} was measured on {r['host']['machine']}")
+    if bad := host.missing(r): raise SystemExit(f"{f} is incomplete: {', '.join(bad)}")
+    if r["suite"].endswith("-dirty"): raise SystemExit(f"{f} was measured from files that are not in a commit")
+    now, then = tree(m["suite"]), tree(r["suite"])
+    if len({(x["versions"]["clang"].split(" (")[0], x["versions"].get("lean"), x.get("target_cpu", "default")) for x in (r, run)}) > 1 or [p for p in PROGRAMS if files(p, "c_naive", key == "x86", now) != files(p, "c_naive", key == "x86", then)]: return {"missing": "measured with another naive C, clang, Lean or target CPU than the published run"}
+    digests = {(c["program"], c["cell"]): c["digest"] for c in run["cells"] if c["complete"]}
+    for c in r["cells"]:
+        n = f"{f}: {c['program']}/{c['cell']}"; t = [len(c["results"].get(i, {}).get("samples_ns", [])) for i in ("c_naive", "c_naive_lean_alloc")]
+        if min(t) < 11 or t[0] != t[1]: raise SystemExit(f"{n} does not have 11 rounds of both versions")
+        if digests.get((c["program"], c["cell"]), c["digest"]) != c["digest"]: raise SystemExit(f"{n} has another answer than the published run")
+    out = {}
+    for c in r["cells"]:
+        a, b = (c["results"][i]["samples_ns"] for i in ("c_naive", "c_naive_lean_alloc")); out.setdefault(c["program"], {})[c["cell"]] = interval([x / y for x, y in zip(a, b, strict=True)], 4)
+    return {"file": f, "date": r["date"], "cpu": r["host"]["cpu"], "programs": {p: out[p] for p in PROGRAMS if p in out}}
 def comparable(history):
     """PROGRESS.md measures against naive C. Of each machine it takes the runs that timed naive C on every program with the small input, and
     in which naive C, the Lean sources, their harness, clang, the target CPU and the input are the same as in the newest such run."""
@@ -235,7 +255,8 @@ def make():
     shown = (comparable(data["history"]), data["configurations"], [("x86", "lean.ci (x86-64)"), ("arm", "DGX Spark (ARM64)")], lambda f: json.loads((ROOT / f).read_text()))
     data["progress"] = progress.data(*shown)
     data["layouts"] = {k: layouts(k, machines[k]) for k in MACHINES}
-    with contextlib.redirect_stdout(io.StringIO()) as md: report.main([str(ROOT / newest[k][1]) for k in MACHINES], [newest[k][1] for k in MACHINES], [machines[k]["outdated"] for k in MACHINES])
+    data["allocator"] = {k: allocator(k, machines[k], newest[k][2]) for k in MACHINES}
+    with contextlib.redirect_stdout(io.StringIO()) as md: report.main([str(ROOT / newest[k][1]) for k in MACHINES], [newest[k][1] for k in MACHINES], [machines[k]["outdated"] for k in MACHINES], [data["allocator"][k] for k in MACHINES])
     text = lambda d: json.dumps(d, indent=None, separators=(",", ":"), ensure_ascii=False)
     lines = "{\n" + ",\n".join(f"{json.dumps(k)}:" + ("[\n" + ",\n".join(map(text, v)) + "\n]" if isinstance(v, list) else "{\n" + ",\n".join(f"{json.dumps(a)}:{text(b)}" for a, b in v.items()) + "\n}" if isinstance(v, dict) else text(v)) for k, v in data.items()) + "\n}\n"
     return data, dict(zip(OUT, (lines, json.dumps({"schema": "native-benchmarks.sources.v2", "machines": where, "texts": dict(sorted(blobs.items()))}, indent=1, ensure_ascii=False) + "\n", md.getvalue().rstrip("\n") + "\n", progress.text(*shown))))

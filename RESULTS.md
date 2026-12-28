@@ -14,6 +14,11 @@ AMD Ryzen 9 9950X3D 16-Core Processor. Medians of 11 rounds in microseconds, mea
 - hybrid (experimental): `29876c4e53da`, experimental, default settings
 - special kernels (prototype): `6c4d90d8921e`, specialised, built with `LEAN_NATIVE_E2=1` `LEAN_NATIVE_MARCH=native` `LEAN_NATIVE_RULES=1`
 
+The C times are with the allocator of the C library. With the one that Lean programs use, naive C differs clearly by more than 10% only here (measured separately on another CPU, AMD Ryzen 9 9950X 16-Core Processor: [data](results/checks/lean-ci-lean-allocator.json)):
+
+- expr_trees, small input: C is 3.49x as fast with it. lean-native LLVM only is 6.28x as fast as C in the table below, and about 1.80x as fast as C with Lean's allocator.
+- expr_trees, large input: C is 1.90x as fast with it. lean-native LLVM only is 4.19x as fast as C in the table below, and about 2.20x as fast as C with Lean's allocator.
+
 ### Small inputs, 1 core
 
 | Program | n | C | Rust | Zig | Rattle | Lean | lean-native LLVM only | hybrid (experimental) | special kernels (prototype) | Python | expert C | LLVM only / expert |
@@ -77,6 +82,11 @@ No times for max_subarray, pipeline, chacha20, matmul, life, histogram, compacti
 - lean-native LLVM only: `258c07f661ad`, production, default settings
 - hybrid (experimental): `b5a59fc6cc89`, experimental, default settings
 - special kernels (prototype): `6c4d90d8921e`, specialised, built with `LEAN_NATIVE_E2=1` `LEAN_NATIVE_MARCH=native` `LEAN_NATIVE_RULES=1`
+
+The C times are with the allocator of the C library. With the one that Lean programs use, naive C differs clearly by more than 10% only here (measured separately: [data](results/checks/spark-lean-allocator.json)):
+
+- expr_trees, small input: C is 1.64x as fast with it. lean-native LLVM only is 6.14x as fast as C in the table below, and about 3.74x as fast as C with Lean's allocator.
+- expr_trees, large input: C is 1.39x as fast with it. lean-native LLVM only is 4.22x as fast as C in the table below, and about 3.04x as fast as C with Lean's allocator.
 
 ### Small inputs, 1 core
 

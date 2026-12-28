@@ -201,5 +201,21 @@ class Progress(unittest.TestCase):
             f.write_text(json.dumps(r)); x = publish.layouts("x86", m); self.assertEqual((x["orders"], x["programs"]), (8, {"p": {"vs_stock": 1.5, "spread": 1.1, "stock_spread": 1.2}}))
             f.write_text(json.dumps({**r, "lean_native": "b" * 40})); self.assertEqual(list(publish.layouts("x86", m)), ["missing"])
             f.write_text(json.dumps({**r, "host": {"machine": "other"}})); self.assertRaises(SystemExit, publish.layouts, "x86", m)
+    def test_the_allocator_is_only_compared_as_in_the_published_run(self):
+        d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, d); f = d / "x.json"; t = {f"programs/{p}/naive.c": "1" for p in publish.PROGRAMS}; v = {"clang": "c1", "lean": "l1"}
+        def cell(a=[300.0] * 11, b=[150.0] * 11, digest="7", **more): return {"program": "expr_trees", "cell": "small-1core", "complete": True, "digest": digest, "results": {"c_naive": {"samples_ns": a}, "c_naive_lean_alloc": {"samples_ns": b}}, **more}
+        run = {"versions": v, "cells": [cell()]}; m = {"suite": "a"}
+        r = {"host": {"machine": publish.MACHINES["x86"][0], "cpu": "C"}, "date": "D", "suite": "b", "versions": v, "planned": ["expr_trees/small-1core"], "cells": [cell()]}
+        with mock.patch.object(publish, "ROOT", d), mock.patch.object(publish, "ALLOCATOR", {"x86": "x.json"}), mock.patch.object(publish, "tree", lambda c: {**t, **({"programs/life/naive.c": "2"} if c == "other" else {})}):
+            get = lambda **k: (f.write_text(json.dumps({**r, **k})), publish.allocator("x86", m, run))[1]
+            self.assertEqual(publish.allocator("x86", m, run), {"missing": "not measured on this machine"})
+            for same in ({}, {"versions": {**v, "clang": "c1 (https://x)"}}): self.assertEqual(get(**same)["programs"], {"expr_trees": {"small-1core": [2.0, 2.0, 2.0]}})
+            for other in ({"suite": "other"}, {"versions": {**v, "clang": "c2"}}, {"versions": {**v, "lean": "l2"}}, {"target_cpu": "native"}): self.assertEqual(list(get(**other)), ["missing"], other)
+            for bad in ({"suite": "b-dirty"}, {"host": {"machine": "other"}}, {"cells": []}, {"cells": [cell(digest="8")]}, {"cells": [cell(b=[])]}, {"cells": [cell(b=[1.0] * 10)]}, {"cells": [cell([1.0] * 10, [1.0] * 10)]}, {"cells": [cell(complete=False)]}): self.assertRaises(SystemExit, get, **bad)
+    def test_the_tables_give_the_lead_with_and_without_the_allocator(self):
+        import report; say = lambda x, cpu="C", lead=6.0: report.allocator({"file": "F", "cpu": "C", "programs": {"expr_trees": {"large-1core": x}}}, cpu, lambda p, cell: lead)
+        self.assertIn("- expr_trees, large input: C is 2.00x as fast with it. lean-native LLVM only is 6.00x as fast as C in the table below, and about 3.00x as fast as C with Lean's allocator.", say([2, 1.9, 2.1]))
+        self.assertIn("is 0.50x as fast", say([0.5, 0.4, 0.6])); self.assertNotIn("lean-native LLVM only", say([2, 1.9, 2.1], lead=None)); self.assertIn("not clearly more than 10%", say([1.2, 1.05, 1.3]))
+        self.assertIn("on another CPU, C:", say([2, 1.9, 2.1], "D")); self.assertNotIn("another CPU", say([2, 1.9, 2.1])); self.assertIn("not measured", report.allocator({"missing": "not measured on this machine"}, "C", None))
 
 if __name__ == "__main__": unittest.main()

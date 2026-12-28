@@ -43,11 +43,14 @@ def lanes(arch=platform.machine()): return [l["id"] for l in lanes_on(arch) if a
 NO_RATTLE = os.environ.get("NO_RATTLE", "") not in ("", "0")
 # ONLY=c_naive,rust,rattle builds, checks and times just these versions, for example on a CPU without AVX-512.
 ONLY = set(filter(None, os.environ.get("ONLY", "").split(",")))
-VERSIONS = {"c_naive", "c_expert", "rust", "zig", "lean_stock", "rattle", "cuda", "python", *(l["id"] for l in LANES)}
+VERSIONS = {"c_naive", "c_naive_lean_alloc", "c_expert", "rust", "zig", "lean_stock", "rattle", "cuda", "python", *(l["id"] for l in LANES)}
 if unknown := ONLY - VERSIONS: raise SystemExit(f"ONLY: no such version: {', '.join(sorted(unknown))}")
 if (x := ONLY & {l["id"] for l in LANES[1:]}) and not PUBLISH: raise SystemExit(f"ONLY: {', '.join(sorted(x))} needs PUBLISH=1")
 if ONLY and "c_naive" not in ONLY: raise SystemExit("ONLY needs c_naive: the answers are compared with it")
 def wanted(impl): return not ONLY or impl.removesuffix("_gpu") in ONLY
+# Naive C with the allocator of Lean's own objects. It is only made when ONLY names it, and is no part of a whole run:
+# ONLY=c_naive,c_naive_lean_alloc runner/build.py, then the same with runner/bench.py --out results/checks/<machine>-lean-allocator.json
+EXTRA = "c_naive_lean_alloc" in ONLY
 RATTLE_COMMIT = "3237c1496bb7566637d2bacf51c67d8c984d4e56"
 
 RESULTS = f"results/{'runs' if PUBLISH else 'local'}/{time.strftime('%Y-%m-%d', time.gmtime())}-{'lean-ci' if X86 else 'spark'}.json"  # runs/ is only for what can be published
@@ -56,7 +59,7 @@ def cells():
     """(program, cell, n, cpus, [(implementation, iterations)])"""
     if ACCEPT: yield from accept_cells(); return  # ONLY chooses what to build; the gate always needs both versions
     for p, cell, n, cpus, impls in all_cells():
-        impls = [(i, k) for i, k in impls if wanted(i)]
+        impls = [y for i, k in impls for y in [(i, k)] + ([("c_naive_lean_alloc", k)] if EXTRA and i == "c_naive" else []) if wanted(i)]
         # Where the naive algorithm is too slow, expert C gives the reference answer.
         if impls and (cell.startswith("small") or PROGRAMS[p][2] or wanted("c_expert")): yield p, cell, n, cpus, impls
 # ACCEPT=1 times lean-native against the expert in every cell, for runner/accept.py.

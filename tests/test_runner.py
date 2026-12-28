@@ -9,7 +9,7 @@ import bench, host
 SUITE = f"""X86 = True
 GPU = []; NO_RATTLE = True; RATTLE_COMMIT = ""; FAST = [{CPU}]; RESULTS = "results/results.json"
 def wanted(i): return True
-LANES = [{{"id": "lean_native", "commit": "x", "kind": "production", "switches": {{}}, "arch": []}}]; PUBLISH = False; ONLY = set()
+LANES = [{{"id": "lean_native", "commit": "x", "kind": "production", "switches": {{}}, "arch": []}}]; EXTRA = False; PUBLISH = False; ONLY = set()
 def lanes(): return ["lean_native"]
 PROGRAMS = {{"p": (5, 9, True)}}
 def cells():
@@ -169,6 +169,9 @@ class Only(unittest.TestCase):
         small = [c for c in some if c[1] == "small-1core"]; self.assertEqual(len(small), 13); self.assertEqual({tuple(c[2]) for c in some}, {("c_naive", "rust", "rattle")})
         self.assertEqual({c[0] for c in some if c[1] == "large-1core"}, {"pipeline", "chacha20", "life", "compaction", "crc32c", "expr_trees"})
         self.assertIn("ONLY needs c_naive", self.cells("rust")); self.assertIn("no such version: lean-native", self.cells("c_naive,lean-native"))
+    def test_naive_c_with_leans_allocator_is_only_there_on_request(self):
+        self.assertNotIn("c_naive_lean_alloc", {i for c in self.cells("") for i in c[2]}); some = self.cells("c_naive,c_naive_lean_alloc")
+        self.assertEqual({tuple(c[2]) for c in some}, {("c_naive", "c_naive_lean_alloc")}); self.assertEqual(len(some), 13 + 6)
     def test_check_all_checks_only_these_versions_and_finds_a_wrong_answer(self):
         d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, d); (d / "tests").mkdir(); shutil.copy(ROOT / "tests/check_all.sh", d / "tests"); shutil.copytree(ROOT / "runner", d / "runner"); (d / "build").mkdir()
         programs = "divisor_sum walsh_hadamard max_subarray pipeline chacha20 matmul life histogram compaction lower_bound crc32c nqueens expr_trees".split()
