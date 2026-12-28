@@ -1,6 +1,6 @@
 [
  {"id": "lean_native", "label": "lean-native, LLVM only", "kind": "production",
-  "commit": "e40691f4bb0bec1a2210824530cba0a14188e4e8", "switches": {}, "arch": ["x86_64", "aarch64"], "build": ["lean-native"],
+  "commit": "258c07f661ad6ff197bd3538b977f5770fe35426", "switches": {}, "arch": ["x86_64", "aarch64"], "build": ["lean-native"],
   "note": "A commit on lean-native's main, without experimental switches. It is told not to replace any loop by a prepared kernel (--no-kernel)."},
  {"id": "lean_native_hybrid", "label": "lean-native hybrid, LLVM + proved machine code", "kind": "experimental",
   "arch": ["x86_64", "aarch64"], "note": "The filter loop of compaction becomes machine code that is not made by LLVM. The rest is compiled by LLVM.",

@@ -25,7 +25,7 @@ static u32 crc(u32 c, const u8 *p, u64 n) {
     for (int i = 0; i < A; i++) v[i] = _mm512_loadu_si512(p + 64 * i);
     v[0] = _mm512_xor_si512(v[0], _mm512_zextsi128_si512(_mm_cvtsi32_si128((int)c)));
     for (p += B, n -= B; n >= B; p += B, n -= B) {
-        if (far) for (int i = 0; i < A; i++) __builtin_prefetch(p + PF + 64 * i);
+        if (far) for (int i = 0; i < A; i++) __builtin_prefetch((void *)((uintptr_t)p + PF + 64 * i));
         for (int i = 0; i < A; i++) v[i] = fold(v[i], kb, _mm512_loadu_si512(p + 64 * i));
     }
     for (int i = 1; i < A; i++) v[i] = fold(v[i - 1], k64, v[i]);

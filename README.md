@@ -37,8 +37,29 @@ What lean-native is missing: [`GAPS.md`](GAPS.md).
 - C, Rust, Zig, stock Lean and the lean-native prototypes with switches in `runner/lanes.json` are built for the exact CPU. lean-native's default settings, used for the production configuration and the x86-64 hybrid one, build for a generic CPU of the architecture, and Rattle's ordinary code uses AVX2 at most. Rattle only runs on x86-64 Linux, so it has no DGX Spark times.
 - Each of the 11 rounds runs every version once, in rotating order, on pinned cores (the Cortex-X925 ones on the DGX Spark). One version runs twice per round to show the noise. All versions get huge pages.
 - A run disturbed by other work on the machine is discarded and repeated. On one core, other work only counts if the kernel had to take the program off its core for it. On several cores a run is discarded if tasks waited more than 2% of it on one core while other work ran that long on the pinned cores, because one late thread delays the others. For a GPU run, other work may take 2% of the pinned cores on average, because the driver's own threads run there too. On the DGX Spark that includes GPU work above 10% during large CPU cells, because the GPU shares its memory with the CPU. On the virtual machine it includes time taken by the host, and runs next to a neighbour that slows the pinned cores: a lean.ci VM has no cores of its own, so a small probe is timed before and after each run. It is compared with the fastest single CPU of the VM at any time of the run, so a neighbour that is there from the start is found too, unless it slows every CPU for the whole run; `compare.py` finds that if the repeat was quieter. The results of 2026-12-23 were measured before that probe existed. `MAX_OTHER_CORES`, `GPU_SHARE` and `RETRIES` change the limits; discarded runs are in the result files.
-- Where the linker puts a function in memory changes the time of short loops. Each published time is from one build, so it includes that luck. `runner/layouts.py` links every C and Lean program in 8 random function orders. On the DGX Spark ([data](results/checks/spark-code-layouts.json), small input, one core), the slowest order of lean-native's `matmul` took 1.35 times as long as the fastest, and its `nqueens` 1.20 times. The largest spread was 1.10 for lean-native's other programs, 1.06 for stock Lean and 1.03 for C. The published `matmul` build is among the fastest, 10% below the median order. On x86-64 the loop of `crc32c` became about 25% slower between two lean-native commits with the same instructions. So do not read a difference between two compiler commits, or a small one between two versions, as a better or worse compiler without a test of other orders.
+- Where the linker puts a function in memory changes the time of short loops. Each published time is from one build, so it includes that luck. `runner/layouts.py` links every C and Lean program in 8 random function orders and times them with the small input on one core (lean-native `258c07f`: [lean.ci](results/checks/lean-ci-code-layouts.json), [DGX Spark](results/checks/spark-code-layouts.json); `e40691f`: [DGX Spark](results/checks/spark-code-layouts-e40691f.json)). The table below has the medians over the random orders. Of lean-native's programs, the slowest order took up to 1.50 times as long as the fastest on lean.ci (`histogram`) and 1.23 times on the DGX Spark (`matmul`). On lean.ci stock Lean's `crc32c` varies by 1.32: the published build of lean-native is 1.26 times as fast as that of stock Lean, but over the random orders both are equal. So do not read a difference between two compiler commits, or a small one between two versions, as a better or worse compiler without a test of other orders.
 - Times on the two machines are not comparable with each other.
+
+### Speed against stock Lean over random code layouts
+
+Stock Lean's time / lean-native's time (production, `258c07f`), each the median of 8 random function orders; above 1, lean-native is faster. "Spread" is lean-native's slowest order / its fastest.
+
+| Program | lean.ci | Spread | DGX Spark | Spread |
+|:--|--:|--:|--:|--:|
+| `divisor_sum` | 1.01 | 1.00 | 1.04 | 1.00 |
+| `walsh_hadamard` | 1.68 | 1.06 | 2.40 | 1.01 |
+| `max_subarray` | 1.47 | 1.01 | 1.75 | 1.00 |
+| `pipeline` | 1.05 | 1.12 | 1.11 | 1.12 |
+| `chacha20` | 1.69 | 1.02 | 1.34 | 1.02 |
+| `matmul` | 3.97 | 1.12 | 2.02 | 1.23 |
+| `life` | 2.49 | 1.02 | 2.18 | 1.01 |
+| `histogram` | 10.12 | 1.50 | 13.64 | 1.05 |
+| `compaction` | 1.04 | 1.11 | 1.00 | 1.05 |
+| `lower_bound` | 3.51 | 1.09 | 2.82 | 1.00 |
+| `crc32c` | 1.01 | 1.01 | 1.01 | 1.00 |
+| `nqueens` | 1.08 | 1.08 | 0.90 | 1.09 |
+| `expr_trees` | 0.98 | 1.09 | 1.01 | 1.06 |
+| Geometric mean | 1.78 | | 1.70 | |
 
 ## Run it
 
@@ -61,7 +82,7 @@ python3 runner/pack.py <folder to keep> results/local/<date>-lean-ci.json result
 - `compare.py` fails if either run is incomplete, or if the repeat gives another answer or a median that moved by more than 5%, or if a cell ran next to a neighbour judged by the quieter of the two runs. Files from before 2026-12-24 need `--legacy`.
 - `pack.py` keeps the measured binaries, their hashes and the logs, in parts small enough to copy off a VM. Do this before the VM goes away.
 
-lean.ci VMs do not all have the same CPU: the results of 26 December come from a Ryzen 9 9950X3D, those of 23 and 27 December from a 9950X. Each run file names its CPU. Compare times only between runs on the same CPU; `compare.py` refuses the others.
+lean.ci VMs do not all have the same CPU: the results of 26 December and the last ones of 27 December (`2026-12-27-3`) come from a Ryzen 9 9950X3D, those of 23 December and the earlier ones of 27 December from a 9950X. Each run file names its CPU. Compare times only between runs on the same CPU; `compare.py` refuses the others.
 
 On an x86-64 CPU other than Zen 5, set `TARGET_CPU=native` for both setup and runs. That tests the suite; its times do not belong next to the published ones.
 Without AVX-512 the expert C does not compile: also set `ONLY=c_naive,rust,rattle` (any list with `c_naive`) for setup, checks and runs.
@@ -94,7 +115,7 @@ RETRIES=60 python3 runner/bench.py            # results/runs/<date>-lean-ci.json
 python3 runner/publish.py write               # results/dataset.json, results/sources.json, RESULTS.md and PROGRESS.md
 ```
 
-- One file per machine is published, the newest in `results/runs/`. Times from two files are never combined.
+- One file per machine is published, the newest in `results/runs/`. Times from two files are never combined. The small cases of `2026-12-27-3-spark.json` were timed twice, because another job of ours ran beside the first timing; this was decided before the second one, which is published. The first one is [kept](results/checks/spark-2026-12-27-3-first-small-timing.json).
 - `publish.py` refuses a run that lacks a planned case or has an incomplete one on one core, was made with a changed suite, has fewer than 11 rounds, does not have the configurations, commits and switches that `lanes.json` named in its suite commit, or calls a commit production that is not on lean-native's main. It also refuses missing hashes, times that do not fit their medians, answers that differ between machines or core counts, and cases that are there twice or not planned.
 - A lean-native configuration without a time in a cell has the reason instead: no answer within `RUN_LIMIT` seconds (20), a crash with its message, it ran on the CPU when asked for the GPU, or, for the two prototypes, the program did not compile.
 - A case on several cores or on the GPU that other work disturbed too often, or for more than `CELL_LIMIT` seconds (2400), stays without any time, with that reason. `publish.py skip FILE REASON` does the same for the cases on several cores or on the GPU that a run never came to, for example because the VM was taken away. A case on one core has to be complete.
