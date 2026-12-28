@@ -5,7 +5,7 @@ If a version does not compile the others are still built, build.json names it, a
 Only a prototype in a run to be published may fail on some programs: the results then give the reason."""
 import concurrent.futures as cf, hashlib, json, os, subprocess, sys
 from pathlib import Path
-from suite import PROGRAMS, GPU, X86, NO_RATTLE, RATTLE_COMMIT, LANES, PUBLISH, lanes, wanted
+from suite import EXTRA, PROGRAMS, GPU, X86, NO_RATTLE, RATTLE_COMMIT, LANES, PUBLISH, lanes, wanted
 ROOT = Path(__file__).resolve().parent.parent
 B = ROOT / "build"
 LEAN_NATIVE = Path(os.environ.get("LEAN_NATIVE_DIR") or ROOT.parent / "lean-native").resolve()
@@ -61,11 +61,32 @@ def rattle_source(p):
     s = (ROOT / "programs" / p / "naive.rs").read_text(); head = '#[path = "../../common/harness.rs"] mod harness;'
     assert head in s
     (d / "main.rs").write_text(s.replace(head, "mod harness;")); return d / "main.rs"
+ALLOCATOR = """#include <errno.h>
+#include <stddef.h>
+#include <stdlib.h>
+#include "%s/include/lean/mimalloc.h"
+void lean_internal_panic_out_of_memory(void) { abort(); }
+void *malloc(size_t n) { return mi_malloc(n); }
+void free(void *p) { mi_free(p); }
+void *calloc(size_t n, size_t s) { return mi_calloc(n, s); }
+void *realloc(void *p, size_t n) { return mi_realloc(p, n); }
+void *reallocarray(void *p, size_t n, size_t s) { return mi_reallocarray(p, n, s); }
+void *aligned_alloc(size_t a, size_t n) { return mi_aligned_alloc(a, n); }
+void *memalign(size_t a, size_t n) { return mi_memalign(a, n); }
+int posix_memalign(void **p, size_t a, size_t n) { return mi_posix_memalign(p, a, n); }
+void *valloc(size_t n) { return mi_valloc(n); }
+void *pvalloc(size_t n) { return mi_pvalloc(n); }
+size_t malloc_usable_size(void *p) { return mi_usable_size(p); }
+"""
+def lean_allocator(t, out):
+    """What to link so that a C program and the C library use the allocator of Lean's own objects (mimalloc, from stock Lean's libleanrt.a). The program is compiled as without it."""
+    top = Path(sh([t["lean"], "--print-prefix"]).strip()); o = out / "alloc.o"; (out / "alloc.c").write_text(ALLOCATOR % top)
+    sh([t["clang"], "-O3", "-fno-builtin", "-c", out / "alloc.c", "-o", o]); return [o, top / "lib/lean/libleanrt.a", *(top / "lib" / f"lib{x}.a" for x in ("c++", "c++abi", "unwind"))]
 def rattle_files(): return [RATTLE / "build/rattle"] + [RATTLE / f"bazel-bin/library/{c}/{c}.rti" for c in RATTLE_LIBS]
 RATTLE_LIBS = ["core", "os", "access", "heap", "global", "alloc", "std"]
-TOOLS = {"c_naive": ["clang"], "c_expert": ["clang"], "rust": ["rustc"], "zig": ["zig"], "lean_stock": ["lean"], "lean_native": ["lean", "lean-native"], "rattle": ["rattle"], "cuda": ["nvcc"]}
-IMPLS = ("c_naive", "c_expert", "rust", "zig", "lean_stock", "lean_native", "rattle", "cuda")
-def commands(p, t): return [(i, c) for i, c in all_commands(p, t) if wanted(i)]
+TOOLS = {"c_naive": ["clang"], "c_naive_lean_alloc": ["clang", "lean"], "c_expert": ["clang"], "rust": ["rustc"], "zig": ["zig"], "lean_stock": ["lean"], "lean_native": ["lean", "lean-native"], "rattle": ["rattle"], "cuda": ["nvcc"]}
+IMPLS = ("c_naive", "c_naive_lean_alloc", "c_expert", "rust", "zig", "lean_stock", "lean_native", "rattle", "cuda")
+def commands(p, t): return [(i, c) for i, c in all_commands(p, t) if wanted(i)] + ([("c_naive_lean_alloc", [[t["clang"], "-O3", *CFLAGS, "-pthread", ROOT / f"programs/{p}/naive.c", *lean_allocator(t, B), "-lm", "-o", B / f"{p}.c_naive_lean_alloc"]])] if EXTRA else [])
 def all_commands(p, t):
     d = ROOT / "programs" / p
     c = [t["clang"], "-O3", *CFLAGS, "-pthread", "-lm"]
@@ -107,7 +128,7 @@ def main(only):
     check_cpu(); t = tools(); git = lambda d: sh(["git", "-C", d, "describe", "--always", "--dirty", "--abbrev=40"]).strip()
     if USE_RATTLE and (have := git(RATTLE)) != RATTLE_COMMIT: raise SystemExit(f"Rattle is at {have}, the suite pins {RATTLE_COMMIT}")
     if unknown := set(only) - set(PROGRAMS): raise SystemExit(f"no such program: {', '.join(sorted(unknown))}")
-    if wanted("lean_native") or wanted("lean_stock"): check_lean(t)
+    if wanted("lean_native") or wanted("lean_stock") or EXTRA: check_lean(t)
     if PUBLISH: check_lanes(git)
     if wanted("lean_native"): check_fresh(t, LEAN_NATIVE, *([LANES[0]["build"], LANES[0].get("files", [])] if PUBLISH else []))
     for i in MORE:
@@ -131,7 +152,7 @@ def main(only):
     rel = lambda c: str(c).replace(str(ROOT), ".").replace(str(LEAN_NATIVE), "$LEAN_NATIVE_DIR").replace(str(LANES_DIR), "$LANES_DIR")
     version = {"clang": lambda: sh([t["clang"], "--version"]).splitlines()[0], "rustc": lambda: sh([t["rustc"], "--version"]).strip(), "zig": lambda: sh([t["zig"], "version"]).strip(),
                "lean": lambda: lean_version(t), "rattle": lambda: git(RATTLE), "nvcc": lambda: sh([t["nvcc"], "--version"]).splitlines()[-1], "lean-native": lambda: git(LEAN_NATIVE)}
-    used = {x for i, xs in TOOLS.items() if wanted(i) and (i != "rattle" or USE_RATTLE) and (i != "cuda" or GPU) for x in xs}
+    used = {x for i, xs in TOOLS.items() if wanted(i) and (i != "c_naive_lean_alloc" or EXTRA) and (i != "rattle" or USE_RATTLE) and (i != "cuda" or GPU) for x in xs}
     info = {"versions": {**{k: v() for k, v in version.items() if k in used}, "python": sys.version.split()[0]},
             "target_cpu": os.environ.get("TARGET_CPU") or "default",
             **({"lean_native": {"sha256": sha256(t["lean_native"]), "switches": switches()}} if wanted("lean_native") else {}),

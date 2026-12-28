@@ -14,6 +14,8 @@ AMD Ryzen 9 9950X3D 16-Core Processor. Medians of 11 rounds in microseconds, mea
 - hybrid (experimental): `29876c4e53da`, experimental, default settings
 - special kernels (prototype): `6c4d90d8921e`, specialised, built with `LEAN_NATIVE_E2=1` `LEAN_NATIVE_MARCH=native` `LEAN_NATIVE_RULES=1`
 
+Naive C with Lean's allocator: not measured on this machine.
+
 ### Small inputs, 1 core
 
 | Program | n | C | Rust | Zig | Rattle | Lean | lean-native LLVM only | hybrid (experimental) | special kernels (prototype) | Python | expert C | LLVM only / expert |
@@ -77,6 +79,8 @@ No times for max_subarray, pipeline, chacha20, matmul, life, histogram, compacti
 - lean-native LLVM only: `258c07f661ad`, production, default settings
 - hybrid (experimental): `b5a59fc6cc89`, experimental, default settings
 - special kernels (prototype): `6c4d90d8921e`, specialised, built with `LEAN_NATIVE_E2=1` `LEAN_NATIVE_MARCH=native` `LEAN_NATIVE_RULES=1`
+
+Naive C with Lean's allocator: not measured on this machine.
 
 ### Small inputs, 1 core
 

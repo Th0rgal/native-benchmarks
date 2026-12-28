@@ -201,5 +201,20 @@ class Progress(unittest.TestCase):
             f.write_text(json.dumps(r)); x = publish.layouts("x86", m); self.assertEqual((x["orders"], x["programs"]), (8, {"p": {"vs_stock": 1.5, "spread": 1.1, "stock_spread": 1.2}}))
             f.write_text(json.dumps({**r, "lean_native": "b" * 40})); self.assertEqual(list(publish.layouts("x86", m)), ["missing"])
             f.write_text(json.dumps({**r, "host": {"machine": "other"}})); self.assertRaises(SystemExit, publish.layouts, "x86", m)
+    def test_the_allocator_is_only_compared_for_the_published_naive_c(self):
+        d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, d); f = d / "x.json"; m = {"suite": "a", "versions": {"clang": "c1"}}; t = {f"programs/{p}/naive.c": "1" for p in publish.PROGRAMS}
+        cell = lambda *s: {"program": "expr_trees", "cell": "small-1core", "complete": True, "results": {"c_naive": {"samples_ns": [300.0] * 11}, "c_naive_lean_alloc": {"samples_ns": list(s) * 11}}}
+        r = {"host": {"machine": publish.MACHINES["x86"][0], "cpu": "C"}, "date": "D", "suite": "b", "versions": {"clang": "c1"}, "planned": ["expr_trees/small-1core"], "cells": [cell(150.0)]}
+        with mock.patch.object(publish, "ROOT", d), mock.patch.object(publish, "ALLOCATOR", {"x86": "x.json"}), mock.patch.object(publish, "tree", lambda c: {**t, **({"programs/life/naive.c": "2"} if c == "other" else {})}):
+            get = lambda **k: (f.write_text(json.dumps({**r, **k})), publish.allocator("x86", m))[1]
+            self.assertEqual(publish.allocator("x86", m), {"missing": "not measured on this machine"})
+            self.assertEqual(get()["programs"], {"expr_trees": {"small-1core": [2.0, 2.0, 2.0]}})
+            self.assertEqual(list(get(suite="other")), ["missing"]); self.assertEqual(list(get(versions={"clang": "c2"})), ["missing"])
+            for bad in ({"suite": "b-dirty"}, {"host": {"machine": "other"}}, {"cells": []}): self.assertRaises(SystemExit, get, **bad)
+    def test_the_tables_say_what_the_allocator_does(self):
+        import report; say = lambda x: report.allocator({"file": "F", "programs": {"expr_trees": {"large-1core": x}}})
+        self.assertIn("2.00x as fast on expr_trees (large input), and not clearly different elsewhere", say([2, 1.9, 2.1])); self.assertIn("lead over C there", say([2, 1.9, 2.1]))
+        self.assertIn("not clearly different anywhere", say([1.2, 1.05, 1.3])); self.assertNotIn("lead over C", say([0.5, 0.4, 0.6])); self.assertIn("0.50x", say([0.5, 0.4, 0.6]))
+        self.assertIn("not measured", report.allocator({"missing": "not measured on this machine"}))
 
 if __name__ == "__main__": unittest.main()
