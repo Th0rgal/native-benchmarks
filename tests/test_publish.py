@@ -213,8 +213,8 @@ class Progress(unittest.TestCase):
             for bad in ({"suite": "b-dirty"}, {"host": {"machine": "other"}}, {"cells": []}): self.assertRaises(SystemExit, get, **bad)
     def test_the_tables_say_what_the_allocator_does(self):
         import report; say = lambda x: report.allocator({"file": "F", "programs": {"expr_trees": {"large-1core": x}}})
-        self.assertIn("2.00x as fast on expr_trees (large input), and not clearly different elsewhere", say([2, 1.9, 2.1])); self.assertIn("lead over C there", say([2, 1.9, 2.1]))
-        self.assertIn("not clearly different anywhere", say([1.2, 1.05, 1.3])); self.assertNotIn("lead over C", say([0.5, 0.4, 0.6])); self.assertIn("0.50x", say([0.5, 0.4, 0.6]))
+        self.assertIn("2.00x as fast on expr_trees (large input), and elsewhere no difference of more than 10% is clear", say([2, 1.9, 2.1])); self.assertIn("lead over C there", say([2, 1.9, 2.1]))
+        self.assertIn("not clearly more than 10% faster or slower anywhere", say([1.2, 1.05, 1.3])); self.assertNotIn("lead over C", say([0.5, 0.4, 0.6])); self.assertIn("0.50x", say([0.5, 0.4, 0.6]))
         self.assertIn("not measured", report.allocator({"missing": "not measured on this machine"}))
 
 if __name__ == "__main__": unittest.main()

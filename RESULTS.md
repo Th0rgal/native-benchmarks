@@ -80,7 +80,7 @@ No times for max_subarray, pipeline, chacha20, matmul, life, histogram, compacti
 - hybrid (experimental): `b5a59fc6cc89`, experimental, default settings
 - special kernels (prototype): `6c4d90d8921e`, specialised, built with `LEAN_NATIVE_E2=1` `LEAN_NATIVE_MARCH=native` `LEAN_NATIVE_RULES=1`
 
-Naive C with Lean's allocator: not measured on this machine.
+The C times are with the allocator of the C library. With the allocator that Lean programs use, naive C is 1.64x as fast on expr_trees (small input), 1.39x as fast on expr_trees (large input), and elsewhere no difference of more than 10% is clear ([data](results/checks/spark-lean-allocator.json)). So much of lean-native's lead over C there comes from the allocator, not from the compiled code.
 
 ### Small inputs, 1 core
 

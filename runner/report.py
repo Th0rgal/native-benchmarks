@@ -12,7 +12,7 @@ def allocator(a):
     if "missing" in a: return f"Naive C with Lean's allocator: {a['missing']}.\n"
     fast = [f"{x[0]:.2f}x as fast on {p} ({cell.split('-')[0]} input)" for p, c in a["programs"].items() for cell, x in c.items() if x[1] > CLEAR]
     slow = [f"{x[0]:.2f}x as fast on {p} ({cell.split('-')[0]} input)" for p, c in a["programs"].items() for cell, x in c.items() if x[2] < 1 / CLEAR]
-    return f"The C times are with the allocator of the C library. With the allocator that Lean programs use, naive C is " + (", ".join(fast + slow) + ", and not clearly different elsewhere" if fast + slow else "not clearly different anywhere") + f" ([data]({a['file']}))." + (" So much of lean-native's lead over C there comes from the allocator, not from the compiled code." if fast else "") + "\n"
+    return f"The C times are with the allocator of the C library. With the allocator that Lean programs use, naive C is " + (", ".join(fast + slow) + ", and elsewhere no difference of more than 10% is clear" if fast + slow else "not clearly more than 10% faster or slower anywhere") + f" ([data]({a['file']}))." + (" So much of lean-native's lead over C there comes from the allocator, not from the compiled code." if fast else "") + "\n"
 def machine(path, name, outdated, alloc=None):
     r = json.loads(Path(path).read_text()); cells = {(c["program"], c["cell"]): c for c in r["cells"]}; h = r["host"]
     def med(p, cell, i): x = cells[p, cell]["results"] if cells[p, cell]["complete"] else {}; v = x.get(i) or x.get(f"{i}_gpu"); return v and statistics.median(v["samples_ns"])

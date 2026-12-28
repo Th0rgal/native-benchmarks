@@ -43,6 +43,6 @@
 },
 "allocator":{
 "x86":{"missing":"not measured on this machine"},
-"arm":{"missing":"not measured on this machine"}
+"arm":{"file":"results/checks/spark-lean-allocator.json","date":"2026-12-28T11:34:57Z","cpu":"10x Cortex-X925 + 10x Cortex-A725","programs":{"divisor_sum":{"small-1core":[1.0,0.9949,1.003]},"walsh_hadamard":{"small-1core":[0.9934,0.9614,1.001]},"max_subarray":{"small-1core":[0.9991,0.9955,1.004]},"pipeline":{"small-1core":[0.9931,0.9539,1.003],"large-1core":[0.9931,0.9877,1.011]},"chacha20":{"small-1core":[1.002,0.9292,1.011],"large-1core":[0.9999,0.9994,1.001]},"matmul":{"small-1core":[0.992,0.9644,1.007]},"life":{"small-1core":[1.0,0.9816,1.012],"large-1core":[1.0,1.0,1.001]},"histogram":{"small-1core":[0.998,0.9959,1.0]},"compaction":{"small-1core":[0.9831,0.9757,0.9941],"large-1core":[0.9621,0.9591,0.967]},"lower_bound":{"small-1core":[0.9985,0.994,1.003]},"crc32c":{"small-1core":[1.001,0.9973,1.03],"large-1core":[0.9998,0.9997,1.0]},"nqueens":{"small-1core":[0.9503,0.8198,1.079]},"expr_trees":{"small-1core":[1.643,1.632,1.67],"large-1core":[1.388,1.376,1.391]}}}
 }
 }
