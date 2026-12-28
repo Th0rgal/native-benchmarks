@@ -133,3 +133,10 @@ Two reviewers who are not in the compiler team then put each gain of 1.10 or mor
 - **pattern:** a rewrite that recognises a certain form of source or loop, and generates code for it;
 - **kernel:** a loop replaced by prepared code;
 - **not determined:** the evidence does not decide, or the two disagree.
+
+## Additions after the start of the work
+
+**28 December 2026, before the commitment and the evaluation; the coordinator knows none of the programs.**
+
+- *Allocator settings, not said above.* The runner starts every program, C and Lean alike, with `GLIBC_TUNABLES=glibc.malloc.mmap_threshold=1073741824:glibc.malloc.trim_threshold=2147483647:glibc.malloc.hugetlb=1`, as in the main suite. C then keeps freed memory and asks for huge pages, as Lean's allocator does. The authors, C experts and reviewers had not been told, so their own times may be from other settings.
+- *One more reference.* The runner also measures naive C with the allocator that Lean uses for its objects (mimalloc, from stock Lean's `libleanrt.a`). Only the names of the allocation calls change. A program that makes many small objects can gain from this allocator alone: `expr_trees`, one of the known programs, takes 1.51 times as long with glibc's (DGX Spark, small input). The scores give the speed of lean-native against both kinds of naive C. The main result stays the one against naive C with glibc.
