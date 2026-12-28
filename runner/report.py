@@ -7,19 +7,23 @@ COLS = [("c_naive", "C"), ("rust", "Rust"), ("zig", "Zig"), ("rattle", "Rattle")
 def us(ns): return "–" if ns is None else f"{ns / 1e3:,.2f}" if ns < 1e5 else f"{ns / 1e3:,.0f}"
 def table(head, rows): print("| " + " | ".join(head) + " |\n|:--|" + "--:|" * (len(head) - 1)); [print("| " + " | ".join(r) + " |") for r in rows]; print()
 CLEAR = 1.1  # from this factor on, the tables name programs that Lean's allocator makes faster in C
-def allocator(a):
-    """Naive C uses the allocator of the C library; Lean programs bring their own."""
+def allocator(a, cpu, lead):
+    """Naive C uses the allocator of the C library; Lean programs bring their own. lead(p, cell) is how many times as fast as naive C lean-native is in the published run."""
     if "missing" in a: return f"Naive C with Lean's allocator: {a['missing']}.\n"
-    fast = [f"{x[0]:.2f}x as fast on {p} ({cell.split('-')[0]} input)" for p, c in a["programs"].items() for cell, x in c.items() if x[1] > CLEAR]
-    slow = [f"{x[0]:.2f}x as fast on {p} ({cell.split('-')[0]} input)" for p, c in a["programs"].items() for cell, x in c.items() if x[2] < 1 / CLEAR]
-    return f"The C times are with the allocator of the C library. With the allocator that Lean programs use, naive C is " + (", ".join(fast + slow) + ", and elsewhere no difference of more than 10% is clear" if fast + slow else "not clearly more than 10% faster or slower anywhere") + f" ([data]({a['file']}))." + (" So much of lean-native's lead over C there comes from the allocator, not from the compiled code." if fast else "") + "\n"
+    clear = [(p, cell, x[0]) for p, c in a["programs"].items() for cell, x in c.items() if x[1] > CLEAR or x[2] < 1 / CLEAR]
+    where = f"measured separately{f' on another CPU, {a["cpu"]}' if a['cpu'] != cpu else ''}: [data]({a['file']})"
+    if not clear: return f"The C times are with the allocator of the C library. With the one that Lean programs use, naive C is not clearly more than 10% faster or slower on any program ({where}).\n"
+    out = [f"The C times are with the allocator of the C library. With the one that Lean programs use, naive C differs clearly by more than 10% only here ({where}):\n"]
+    for p, cell, x in clear:
+        l = lead(p, cell); out.append(f"- {p}, {cell.split('-')[0]} input: C is {x:.2f}x as fast with it." + (f" lean-native LLVM only is {l:.2f}x as fast as C in the table below, and about {l / x:.2f}x as fast as C with Lean's allocator." if l else ""))
+    return "\n".join(out) + "\n"
 def machine(path, name, outdated, alloc=None):
     r = json.loads(Path(path).read_text()); cells = {(c["program"], c["cell"]): c for c in r["cells"]}; h = r["host"]
     def med(p, cell, i): x = cells[p, cell]["results"] if cells[p, cell]["complete"] else {}; v = x.get(i) or x.get(f"{i}_gpu"); return v and statistics.median(v["samples_ns"])
     print(f"## {h['machine']}\n\n{h['cpu']}. Medians of {r['rounds']} rounds in microseconds, measured on {r['date'][:10]} with suite `{r['suite'][:12]}`. All samples, versions, commands and discarded runs are in [`{name}`]({name}).\n")
     for i, l in r.get("lanes", {}).items(): print(f"- {SHORT.get(i, i)}: `{l['commit'][:12]}`, {l['kind']}" + (f", built with {' '.join(f'`{k}={v}`' for k, v in l["switches"].items())}" if l["switches"] else ", default settings"))
     print()
-    if alloc: print(allocator(alloc))
+    if alloc: print(allocator(alloc, h["cpu"], lambda p, cell: med(p, cell, "lean_native") and med(p, cell, "c_naive") / med(p, cell, "lean_native")))
     for p, i in outdated.items(): print(f"**{p} has changed since this run** ({', '.join(i)}); its times are those of the old source, and there is no ratio to an expert version that changed.\n")
     for cell in [c for c in ("small-1core", "large-1core", "large-8core", "large-10core", "large-gpu") if any(c == k for _, k in cells)]:
         here = [p for p in PROGRAMS if (p, cell) in cells]; cols = [c for c in COLS if any(med(p, cell, c[0]) for p in here)]; expert = "cuda" if cell == "large-gpu" else "c_expert"

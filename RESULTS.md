@@ -14,7 +14,10 @@ AMD Ryzen 9 9950X3D 16-Core Processor. Medians of 11 rounds in microseconds, mea
 - hybrid (experimental): `29876c4e53da`, experimental, default settings
 - special kernels (prototype): `6c4d90d8921e`, specialised, built with `LEAN_NATIVE_E2=1` `LEAN_NATIVE_MARCH=native` `LEAN_NATIVE_RULES=1`
 
-The C times are with the allocator of the C library. With the allocator that Lean programs use, naive C is 3.49x as fast on expr_trees (small input), 1.90x as fast on expr_trees (large input), and elsewhere no difference of more than 10% is clear ([data](results/checks/lean-ci-lean-allocator.json)). So much of lean-native's lead over C there comes from the allocator, not from the compiled code.
+The C times are with the allocator of the C library. With the one that Lean programs use, naive C differs clearly by more than 10% only here (measured separately on another CPU, AMD Ryzen 9 9950X 16-Core Processor: [data](results/checks/lean-ci-lean-allocator.json)):
+
+- expr_trees, small input: C is 3.49x as fast with it. lean-native LLVM only is 6.28x as fast as C in the table below, and about 1.80x as fast as C with Lean's allocator.
+- expr_trees, large input: C is 1.90x as fast with it. lean-native LLVM only is 4.19x as fast as C in the table below, and about 2.20x as fast as C with Lean's allocator.
 
 ### Small inputs, 1 core
 
@@ -80,7 +83,10 @@ No times for max_subarray, pipeline, chacha20, matmul, life, histogram, compacti
 - hybrid (experimental): `b5a59fc6cc89`, experimental, default settings
 - special kernels (prototype): `6c4d90d8921e`, specialised, built with `LEAN_NATIVE_E2=1` `LEAN_NATIVE_MARCH=native` `LEAN_NATIVE_RULES=1`
 
-The C times are with the allocator of the C library. With the allocator that Lean programs use, naive C is 1.64x as fast on expr_trees (small input), 1.39x as fast on expr_trees (large input), and elsewhere no difference of more than 10% is clear ([data](results/checks/spark-lean-allocator.json)). So much of lean-native's lead over C there comes from the allocator, not from the compiled code.
+The C times are with the allocator of the C library. With the one that Lean programs use, naive C differs clearly by more than 10% only here (measured separately: [data](results/checks/spark-lean-allocator.json)):
+
+- expr_trees, small input: C is 1.64x as fast with it. lean-native LLVM only is 6.14x as fast as C in the table below, and about 3.74x as fast as C with Lean's allocator.
+- expr_trees, large input: C is 1.39x as fast with it. lean-native LLVM only is 4.22x as fast as C in the table below, and about 3.04x as fast as C with Lean's allocator.
 
 ### Small inputs, 1 core
 
