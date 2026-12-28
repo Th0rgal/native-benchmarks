@@ -4,7 +4,7 @@ One run file per machine is published: the newest one in results/runs/. Times of
 checks every file there and derives from it (PROGRESS.md: from all of them):
 
 results/dataset.json   what the web page shows: times, ratios with 95% intervals, compilers, machines, history,
-                       and the reason for every time that is missing
+                       progress, medians over random code layouts, and the reason for every time that is missing
 results/sources.json   the program texts as they were measured
 RESULTS.md             the same results as tables
 PROGRESS.md            the change from run to run; it also reads results/history/ and results/acceptance/*-main-*
@@ -189,6 +189,16 @@ def past(files_):
         if before.setdefault(e["machine"], e["cpu"]) != e["cpu"]:
             e["note"] = "; ".join([*([e["note"]] if "note" in e else []), f"another CPU than in the run before ({before[e['machine']]}), so compare ratios and not times"]); before[e["machine"]] = e["cpu"]
     return out
+LAYOUTS = {"x86": "results/checks/lean-ci-code-layouts.json", "arm": "results/checks/spark-code-layouts.json"}
+def layouts(key, m):
+    """Production lean-native over random orders of the functions, if runner/layouts.py measured the published commit; otherwise only the reason."""
+    f = LAYOUTS[key]; commit = m["lanes"]["lean_native"]["commit"]
+    if not (ROOT / f).exists(): return {"missing": "not measured on this machine"}
+    r = json.loads((ROOT / f).read_text())
+    if r["host"]["machine"] != MACHINES[key][0]: raise SystemExit(f"{f} was measured on {r['host']['machine']}")
+    if r["lean_native"] != commit: return {"missing": f"measured for {r['lean_native'][:12]}, not for the published commit"}
+    return {"file": f, "date": r["date"], "cpu": r["host"]["cpu"], "commit": commit, "orders": len(r["seeds"]) - 1,
+            "programs": {p: {"vs_stock": float(f"{x['lean_stock']['median_ns'] / x['lean_native']['median_ns']:.4g}"), "spread": x["lean_native"]["spread"], "stock_spread": x["lean_stock"]["spread"]} for p, x in r["programs"].items()}}
 def comparable(history):
     """PROGRESS.md measures against naive C. Of each machine it takes the runs that timed naive C on every program with the small input, and
     in which naive C, the Lean sources, their harness, clang, the target CPU and the input are the same as in the newest such run."""
@@ -222,10 +232,13 @@ def make():
             "statistics": "ns is the median time of one run in nanoseconds; vs_naive and vs_expert are the median over rounds of the time divided by that of naive C and of the expert version in the same round, so below 1 is faster. Each is [median, low, high] with a sign-test interval of at least 95%.",
             "configurations": [{k: l[k] for k in ("id", "label", "kind", "note")} for l in lanes_on(None)], "machines": machines,
             "history": past(old + [name for k in runs for _, name, _ in runs[k]])}
+    shown = (comparable(data["history"]), data["configurations"], [("x86", "lean.ci (x86-64)"), ("arm", "DGX Spark (ARM64)")], lambda f: json.loads((ROOT / f).read_text()))
+    data["progress"] = progress.data(*shown)
+    data["layouts"] = {k: layouts(k, machines[k]) for k in MACHINES}
     with contextlib.redirect_stdout(io.StringIO()) as md: report.main([str(ROOT / newest[k][1]) for k in MACHINES], [newest[k][1] for k in MACHINES], [machines[k]["outdated"] for k in MACHINES])
     text = lambda d: json.dumps(d, indent=None, separators=(",", ":"), ensure_ascii=False)
     lines = "{\n" + ",\n".join(f"{json.dumps(k)}:" + ("[\n" + ",\n".join(map(text, v)) + "\n]" if isinstance(v, list) else "{\n" + ",\n".join(f"{json.dumps(a)}:{text(b)}" for a, b in v.items()) + "\n}" if isinstance(v, dict) else text(v)) for k, v in data.items()) + "\n}\n"
-    return data, dict(zip(OUT, (lines, json.dumps({"schema": "native-benchmarks.sources.v2", "machines": where, "texts": dict(sorted(blobs.items()))}, indent=1, ensure_ascii=False) + "\n", md.getvalue().rstrip("\n") + "\n", progress.text(comparable(data["history"]), data["configurations"], [("x86", "lean.ci (x86-64)"), ("arm", "DGX Spark (ARM64)")], lambda f: json.loads((ROOT / f).read_text())))))
+    return data, dict(zip(OUT, (lines, json.dumps({"schema": "native-benchmarks.sources.v2", "machines": where, "texts": dict(sorted(blobs.items()))}, indent=1, ensure_ascii=False) + "\n", md.getvalue().rstrip("\n") + "\n", progress.text(*shown))))
 def stale(data, days, now=None):
     now = now or datetime.datetime.now(datetime.timezone.utc)
     for k, m in data["machines"].items():

@@ -184,5 +184,22 @@ class Progress(unittest.TestCase):
         self.assertEqual(kept(), ["01", "02"])
         for f in same: self.assertEqual(kept({f: "2"}), ["02"], f)
         self.assertEqual([kept(n=2), kept(programs="a"), kept(target_cpu="native"), kept(versions={"clang": "clang 2 (x)"})], [["02"]] * 4)
+    def test_the_dataset_has_the_same_numbers_as_the_page(self):
+        self.run["lanes"]["hybrid"]["switches"] = {"LEAN_NATIVE_RULES": "1"}; self.h[0]["note"] = "stock Lean was built without -DNDEBUG"; c = [{"id": i, "label": i, "kind": "k"} for i in ("lean_native", "hybrid")]
+        d = progress.data(self.h, c, [("x86", "X")], lambda f: self.run)["x86"]; a, b = d["configurations"]["lean_native"]; r = self.rows()[1]
+        self.assertEqual(list(d["configurations"]), ["lean_native"])  # a build with hidden kernels is not shown as progress
+        for k, v in ("vs_naive", "naive"), ("step", "step"), ("vs_stock", "stock"), ("vs_latest_expert", "expert_last"), ("vs_first_expert", "expert_first"):
+            for x, y in zip(b[k], r[v]): self.assertAlmostEqual(x / y, 1, places=3)
+        self.assertNotIn("step", a); self.assertEqual((a.get("stock_without_ndebug"), b.get("stock_without_ndebug"), b["commit"]), (True, None, r["commit"]))
+        self.assertEqual([x["file"] for x in d["expert_c"]], ["01", "02"]); self.assertAlmostEqual(d["expert_c"][1]["vs_naive"][0] / d["expert_c"][0]["vs_naive"][0], 2)
+        self.h[0]["experts"] = {}; self.assertEqual([x["file"] for x in progress.data(self.h, c, [("x86", "X")], lambda f: self.run)["x86"]["expert_c"]], ["02"])
+    def test_layouts_are_only_shown_for_the_published_commit(self):
+        d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, d); m = {"lanes": {"lean_native": {"commit": "a" * 40}}}; f = d / "x.json"; row = lambda ns, s: {"median_ns": ns, "spread": s}
+        r = {"host": {"machine": publish.MACHINES["x86"][0], "cpu": "C"}, "date": "D", "lean_native": "a" * 40, "seeds": list(range(9)), "programs": {"p": {"lean_stock": row(300.0, 1.2), "lean_native": row(200.0, 1.1)}}}
+        with mock.patch.object(publish, "ROOT", d), mock.patch.object(publish, "LAYOUTS", {"x86": "x.json"}):
+            self.assertEqual(publish.layouts("x86", m), {"missing": "not measured on this machine"})
+            f.write_text(json.dumps(r)); x = publish.layouts("x86", m); self.assertEqual((x["orders"], x["programs"]), (8, {"p": {"vs_stock": 1.5, "spread": 1.1, "stock_spread": 1.2}}))
+            f.write_text(json.dumps({**r, "lean_native": "b" * 40})); self.assertEqual(list(publish.layouts("x86", m)), ["missing"])
+            f.write_text(json.dumps({**r, "host": {"machine": "other"}})); self.assertRaises(SystemExit, publish.layouts, "x86", m)
 
 if __name__ == "__main__": unittest.main()

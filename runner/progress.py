@@ -49,6 +49,16 @@ def notes(r):
     for x in r:
         if "cpu" in x: cpus.setdefault(x["cpu"], []).append(x["date"][:16].replace("T", " "))
     return o + (["", "CPU: " + "; ".join(f"{c} ({', '.join(d)})" for c, d in cpus.items()) + "."] if len(cpus) > 1 else [])
+def experts(history, configurations, machine, load):
+    """One row per run with an identified expert C, oldest first."""
+    r = [x for x in {x["file"]: x for c in configurations for x in rows(history, machine, c["id"], load) if "left_out" not in x}.values() if x["expert_naive"]]; return sorted(r, key=lambda x: x["date"])
+def data(history, configurations, machines, load):
+    """The tables of PROGRESS.md for the web page. Every number is [mean, low, high] over programs, above 1 is faster; below 3 programs it is [mean]."""
+    num = lambda g: g and [float(f"{x:.4g}") for x in g if x is not None]
+    keep = lambda x: {k: x[k] for k in ("date", "file", "commit", "cpu", "programs", "of", "missing")} | {k: num(v) for k, v in (("vs_naive", x["naive"]), ("step", x.get("step")), ("vs_stock", x["stock"]), ("vs_latest_expert", x["expert_last"]), ("vs_first_expert", x["expert_first"])) if v} | {
+        k: {p: round(v, 3) for p, v in x[k].items()} for k in ("slower_than_stock", "slower_than_before") if k in x} | ({} if x["ndebug"] else {"stock_without_ndebug": True}) | ({} if x["identified"] else {"unidentified": True})
+    return {m: {"configurations": {c["id"]: r for c in configurations if (r := [keep(x) for x in rows(history, m, c["id"], load) if "left_out" not in x])},
+                "expert_c": [{**{k: x[k] for k in ("date", "file", "cpu")}, "vs_naive": num(x["expert_naive"])} for x in experts(history, configurations, m, load)]} for m, _ in machines}
 def text(history, configurations, machines, load=lambda f: json.loads((ROOT / f).read_text())):
     o = ["# Progress", "", "Made by `runner/publish.py` from the measured runs; do not edit. Small input, one core, the thirteen known programs.", "",
          "Every number in the tables is a geometric mean over the programs, with its 95% interval over programs (t-interval of the logarithms); **above 1 is faster**. The interval says how much the mean depends on which programs are in the suite. It is wide because the programs differ a lot, and it is not the noise of the measurement.", "",
@@ -64,6 +74,6 @@ def text(history, configurations, machines, load=lambda f: json.loads((ROOT / f)
             if any("left_out" not in x and not x["ndebug"] for x in r): o += ["", "\\* Stock Lean was built without `-DNDEBUG` in this run, which makes it slower than later."]
             o += notes(r)
             x = [x for x in r if "left_out" not in x][-1]; o += ["", f"- Slower than stock Lean in the last run: {names(x['slower_than_stock'])}.", f"- Slower than in the run before: {names(x['slower_than_before']) if 'slower_than_before' in x else 'no run before'}.", f"- No time in the last run: {', '.join(f'`{p}` ({why})' for p, why in x['missing'].items()) or 'none'}.", *([f"- First expert C: the run of {x['first']}."] if x["first"] else []), ""]
-        r = [x for x in {x["file"]: x for c in configurations for x in rows(history, key, c["id"], load) if "left_out" not in x}.values() if x["expert_naive"]]; r.sort(key=lambda x: x["date"])
-        o += ["### Expert C", "", "| Run | Against naive C |", "|:--|--:|"] + [f"| {x['date'][:16].replace('T', ' ')} | {show(x['expert_naive'])} |" for x in r] + [y for d in sorted({h["date"][:16].replace("T", " ") for h in history if h["machine"] == key and not h["experts"]}) for y in ("", f"No row for {d}: the checkout had changes that were not committed, so its expert C is not identified.")] + [""]
+        r = experts(history, configurations, key, load)
+        o += ["### Expert C", "", "| Run | Against naive C |", "|:--|--:|"] + [f"| {x['date'][:16].replace('T', ' ')} | {show(x['expert_naive'])} |" for x in r] + [y for y in notes(r) if not y.startswith("†")] + [y for d in sorted({h["date"][:16].replace("T", " ") for h in history if h["machine"] == key and not h["experts"]}) for y in ("", f"No row for {d}: the checkout had changes that were not committed, so its expert C is not identified.")] + [""]
     return "\n".join(o).rstrip("\n") + "\n"
