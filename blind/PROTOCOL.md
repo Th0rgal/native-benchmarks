@@ -147,3 +147,7 @@ Two reviewers who are not in the compiler team then put each gain of 1.10 or mor
   4. A "clearly faster" method is at least 1.10 times as fast at one of the two sizes, less than 1.10 times slower at the other, and outside the noise of two builds of the same code. So expert C can be up to about 10% slower than the best known method, and the share "at 99% of the speed of expert C" is measured against such an expert.
 
   The custodian then timed naive and expert C of all new programs on x86-64 with the runner's settings named above. Expert C was faster than naive C in all of them, at both sizes. The expert C for ARM64 and the variants are not written yet; the four points hold for them too.
+
+**28 December 2026, 13:25 UTC, before the commitment and the evaluation.**
+
+- *The frozen commit is named early.* At 12:46 UTC the compiler team named lean-native `f520f45f2e54ab73084a2691c4bb7b09ae448d85` ([comment](https://github.com/Th0rgal/native-benchmarks/pull/7#issuecomment-8150679508)), which was then the newest commit on `main`. The order above puts this after the commitment; it is earlier, so no later work on the compiler can count, whatever becomes known about the suite. The commit is in `blind/configs.json` from now on and will not be exchanged for a later one. `blind/COMMITMENT.md` will record it as step 5 says.
