@@ -5,6 +5,7 @@ kind ("new", "variant" or "known"), family, author, the original of a variant, a
 import argparse, json, math, statistics as st, sys
 from pathlib import Path
 STOCK, GENERIC, NAIVE, EXPERT = "lean_stock", "lean_stock_generic", "c_naive", "c_expert"
+ALLOC = "c_naive_alloc"  # naive C with the allocator of Lean's own objects; the first rehearsals do not have it
 FROZEN, BASELINE = "lean_native", "lean_native_baseline"
 PENALTY = 10  # a timeout, a crash and a wrong answer count as this many times stock Lean's time
 ARCH = {"x86_64": "x86-64", "aarch64": "ARM64"}
@@ -58,6 +59,7 @@ class Cell:
     def over(self, a, b, limit):
         """Whether time(a) / time(b) is above the limit, and whether that is clear."""
         above = self.time(a) / self.time(b) > limit; return above, clear([(1, self.orders(a)), (-1, self.orders(b))], math.log(limit), above)
+def references(cells): return (NAIVE, *([ALLOC] if cells and all(ALLOC in c.v for c in cells) else []), EXPERT)
 def speed(cells, v, other, finished=False, target=False):
     """Geometric mean of time(other) / time(v). With `target`, a program that does not compile takes the time of this other stock Lean. Programs on which the other one fails have no ratio; they are named."""
     use = [c for c in cells if c.ok(other) and (not finished or c.ok(v))]
@@ -67,7 +69,7 @@ def table(cells, v, same=GENERIC):
     """Everything about one configuration on one machine and input."""
     done = [c for c in cells if c.ok(v)]; out = {"programs": len(cells), "finished": len(done), "failures": [{"program": c.p, "kind": c.failure(v)[0], "detail": c.failure(v)[1]} for c in cells if not c.ok(v)]}
     out["failures"].sort(key=lambda f: (f["kind"] != "wrong answer", f["kind"], f["program"]))
-    out["speed"] = {o: {"all": speed(cells, v, o), "finished": speed(cells, v, o, True)} for o in (STOCK, NAIVE, EXPERT)}; out["speed"]["same_target"] = {"all": speed(cells, v, same, target=True), "finished": speed(cells, v, same, True)}
+    out["speed"] = {o: {"all": speed(cells, v, o), "finished": speed(cells, v, o, True)} for o in (STOCK, *references(cells))}; out["speed"]["same_target"] = {"all": speed(cells, v, same, target=True), "finished": speed(cells, v, same, True)}
     ref = [c for c in cells if c.ok(EXPERT)]; out["expert"] = {}
     for name, limit in ("within_2x", 2), ("99_percent", 1 / 0.99):
         got = [(c, *c.over(v, EXPERT, limit)) for c in ref if c.ok(v)]
@@ -104,6 +106,7 @@ def score(res):
         for k in "new", "variant", "known":
             if not (cs := kind(k)): continue
             g = o[k] = {"configs": {i: table(cs, i, same[i]) for i in ids}}
+            if ALLOC in references(cs): g["allocator"] = speed(cs, ALLOC, NAIVE, True)
             both = [c for c in cs if all(c.ok(i) for i in ids)]; g["common"] = {"programs": len(both), "speed": {i: speed(both, i, STOCK) for i in ids}}
             if {FROZEN, BASELINE} <= set(ids): g["progress"] = paired(cs)
             if bad := [c.p for c in cs if c.meta.get("defect")]:
@@ -112,7 +115,7 @@ def score(res):
             for by in "family", "author":
                 if groups := sorted({c.meta[by] for c in cs if by in c.meta}, key=str): g[by] = {str(x): {i: speed([c for c in cs if c.meta.get(by) == x], i, STOCK) for i in ids} for x in groups}
         if vs := kind("variant"): o["survival"] = {i: variants(vs, {c.p: c for c in kind("known")}, i) for i in ids}
-        o["programs"] = {c.p: {"time_ns": {v: c.time(v) if c.ok(v) else c.failure(v)[0] for v in (NAIVE, EXPERT, STOCK, GENERIC, *ids)}, "normal_order_ns": {v: c.v[v]["order_ns"][0] for v in (NAIVE, EXPERT, STOCK, GENERIC, *ids) if c.ok(v)}} for c in every}
+        o["programs"] = {c.p: {"time_ns": {v: c.time(v) if c.ok(v) else c.failure(v)[0] for v in (*references(every), STOCK, GENERIC, *ids)}, "normal_order_ns": {v: c.v[v]["order_ns"][0] for v in (*references(every), STOCK, GENERIC, *ids) if c.ok(v)}} for c in every}
     return out
 def machines(results):
     """The machines next to each other, for each configuration over the programs that it finishes on all of them."""
@@ -130,7 +133,7 @@ TITLE = {"new": "new programs", "variant": "variants", "known": "known programs"
 def headline(arch, g, size, kind):
     f, b = (g["configs"].get(i) for i in (FROZEN, BASELINE))
     if not f or not b: return []
-    return [f"| | frozen commit | baseline commit |", "|:--|--:|--:|", *[f"| speed against {n} | {x(f['speed'][o]['all'])} | {x(b['speed'][o]['all'])} |" for o, n in ((STOCK, "stock Lean"), (NAIVE, "naive C"), (EXPERT, "expert C"))],
+    return [f"| | frozen commit | baseline commit |", "|:--|--:|--:|", *[f"| speed against {n} | {x(f['speed'][o]['all'])} | {x(b['speed'][o]['all'])} |" for o, n in ((STOCK, "stock Lean"), (NAIVE, "naive C"), (ALLOC, "naive C with Lean's allocator"), (EXPERT, "expert C")) if o in f["speed"]],
             f"| finished | {f['finished']} of {f['programs']} | {b['finished']} of {b['programs']} |", "", f"Frozen against baseline commit, same programs: **{x(g['progress'])}**.", ""]
 def markdown(scores, across=()):
     lines = ["# Scores", "", "Made by `blind/score.py`; the rules are in [PROTOCOL.md](PROTOCOL.md). A speed is (time of the other) / (time of lean-native), as a geometric mean with its 95% interval: above 1, lean-native is faster. \"All\" counts a program that does not compile with stock Lean's time, and a timeout, crash or wrong answer with 10 times that.", ""]
@@ -148,15 +151,16 @@ def markdown(scores, across=()):
                 g = o[k]; lines += [f"## {ARCH[s['host']['arch']]}, {size} input, {TITLE[k]}", ""]
                 for tag, h in (("", g), *([("without programs with a defect", g["without_defects"])] if "defects" in g else [])):
                     if tag: lines += [f"With a defect: {'; '.join(f'{p}: {d}' for p, d in g['defects'].items())}. The same {tag}:", ""]
-                    lines += ["| configuration | finished | stock Lean, all | stock Lean, finished | stock Lean for the same target CPU, all | naive C, all | expert C, all | the same three, finished | within 2x of expert C | 99% of expert C | slower than stock Lean | own functions left to stock Lean's C |", "|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|"]
+                    lines += ["| configuration | finished | stock Lean, all | stock Lean, finished | stock Lean for the same target CPU, all | naive C, all | naive C with Lean's allocator, all | expert C, all | the same four, finished | within 2x of expert C | 99% of expert C | slower than stock Lean | own functions left to stock Lean's C |", "|:--|" + "--:|" * 12]
                     for i, t in h["configs"].items():
                         sl = t["slower"]; unclear = sum(not q["clear"] for q in sl["programs"]); pct = f" ({100 * len(sl['programs']) / sl['of']:.0f}%)" if sl["of"] else ""; sp = t["speed"]
-                        lines.append(f"| {label[i]} | {t['finished']} of {t['programs']} | {x(sp[STOCK]['all'])} | {x(sp[STOCK]['finished'])} | {x(sp['same_target']['all'])} | {x(sp[NAIVE]['all'])} | {x(sp[EXPERT]['all'])} | {'; '.join(x(sp[o]['finished']) for o in ('same_target', NAIVE, EXPERT))} | {share(t['expert']['within_2x'])} | {share(t['expert']['99_percent'])} | {len(sl['programs'])} of {sl['of']}{pct}{f', {unclear} unclear' if unclear else ''} | {t['fallbacks']['left']} of {t['fallbacks']['of']} |")
+                        lines.append(f"| {label[i]} | {t['finished']} of {t['programs']} | {x(sp[STOCK]['all'])} | {x(sp[STOCK]['finished'])} | {x(sp['same_target']['all'])} | {x(sp[NAIVE]['all'])} | {x(sp.get(ALLOC, {}).get('all'))} | {x(sp[EXPERT]['all'])} | {'; '.join(x(sp.get(o, {}).get('finished')) for o in ('same_target', NAIVE, ALLOC, EXPERT))} | {share(t['expert']['within_2x'])} | {share(t['expert']['99_percent'])} | {len(sl['programs'])} of {sl['of']}{pct}{f', {unclear} unclear' if unclear else ''} | {t['fallbacks']['left']} of {t['fallbacks']['of']} |")
                     lines.append("")
                 for i, t in g["configs"].items():
                     if t["failures"]: lines.append(f"- {label[i]}, failures: " + "; ".join(f"{f['program']} ({f['kind']})" for f in t["failures"]))
                     if t["slower"]["programs"]: lines.append(f"- {label[i]}, slower than stock Lean: " + ", ".join(f"{q['program']} {q['ratio']:.2f}x{'' if q['clear'] else ' (unclear)'}" for q in sorted(t["slower"]["programs"], key=lambda q: -q["ratio"])))
                     if gone := t["speed"][EXPERT]["all"] and t["speed"][EXPERT]["all"].get("without"): lines.append(f"- expert C fails, so there is no ratio to it: {', '.join(gone)}") if i == FROZEN else None
+                if g.get("allocator"): lines.append(f"- The allocator alone: naive C with Lean's allocator against naive C: {x(g['allocator'])}.")
                 lines += ["", f"Over the {g['common']['programs']} programs that finish in every configuration, against stock Lean: " + ", ".join(f"{label[i]} {x(r)}" for i, r in g["common"]["speed"].items()) + ".", ""]
                 for by in "family", "author":
                     if by in g: lines += [f"| {by} | " + " | ".join(label[i] for i in g["configs"]) + " |", "|:--|" + "--:|" * len(g["configs"]), *[f"| {n} | " + " | ".join(x(r) for r in row.values()) + " |" for n, row in g[by].items()], ""]
@@ -164,7 +168,7 @@ def markdown(scores, across=()):
                 lines += [f"## {ARCH[s['host']['arch']]}, {size} input: do gains survive another way of writing?", "", "| variant | of | configuration | gain of the original | gain of the variant | time, variant / original | the same, stock Lean | verdict |", "|:--|:--|:--|--:|--:|--:|--:|:--|"]
                 n = lambda v: "–" if v is None else f"{v:.2f}"
                 lines += [f"| {r['program']} | {r['original']} | {label[i]} | {n(r.get('original_gain'))} | {n(r.get('gain'))} | {n(r.get('native_ratio'))} | {n(r.get('stock_ratio'))} | {r['verdict']} |" for i, rows in o["survival"].items() for r in rows] + [""]
-            ids = [NAIVE, EXPERT, STOCK, GENERIC, *label]; name = {NAIVE: "naive C", EXPERT: "expert C", STOCK: "stock Lean", GENERIC: "stock Lean, generic CPU", **label}
+            ids = [NAIVE, *([ALLOC] if any(ALLOC in q["time_ns"] for q in o["programs"].values()) else []), EXPERT, STOCK, GENERIC, *label]; name = {NAIVE: "naive C", ALLOC: "naive C, Lean's allocator", EXPERT: "expert C", STOCK: "stock Lean", GENERIC: "stock Lean, generic CPU", **label}
             lines += [f"## {ARCH[s['host']['arch']]}, {size} input: all times in ms", "", "| program | " + " | ".join(name[i] for i in ids) + " |", "|:--|" + "--:|" * len(ids)]
             lines += [f"| {p} | " + " | ".join(t if isinstance(t, str) else f"{t / 1e6:.4g}" for t in (q["time_ns"][i] for i in ids)) + " |" for p, q in o["programs"].items()] + [""]
     if across: lines += ["## The machines compared", "", "Each row over the programs that this configuration finishes on both machines.", "", "| input | programs | configuration | number | " + " | ".join(f"{ARCH[a]}, against {n}" for a in across[0]["speed"] for n in ("stock Lean", "naive C")) + " |", "|:--|:--|:--|--:|" + "--:|" * 2 * len(across[0]["speed"])]

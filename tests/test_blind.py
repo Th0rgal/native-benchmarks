@@ -38,6 +38,11 @@ class Scores(unittest.TestCase):
             self.assertAlmostEqual(s["all"]["ratio"], math.sqrt(2 * 1 / factor), msg=kind); self.assertAlmostEqual(s["finished"]["ratio"], 2)
             self.assertAlmostEqual(t["speed"]["c_naive"]["all"]["ratio"], math.sqrt(1 * 0.5 / factor))
             self.assertEqual((t["finished"], [(f["program"], f["kind"]) for f in t["failures"]]), (1, [("b", kind)])); self.assertEqual((t["expert"]["within_2x"]["k"], t["expert"]["within_2x"]["n"]), (0, 2))
+    def test_naive_c_with_leans_allocator_is_its_own_reference(self):
+        r = result({"a": ({}, {}), "b": ({}, {})}); self.assertNotIn("c_naive_alloc", new(r)["speed"])
+        for c in r["cells"].values(): c["versions"]["c_naive_alloc"] = {k: v / 2 if k == "median_ns" else [t / 2 for t in v] if k == "order_ns" else v for k, v in c["versions"]["c_naive"].items()}
+        s = score.score(r); g = s["sizes"]["small"]["new"]; self.assertAlmostEqual(g["allocator"]["ratio"], 2); t = g["configs"]["lean_native"]["speed"]
+        self.assertAlmostEqual(t["c_naive_alloc"]["all"]["ratio"], t["c_naive"]["all"]["ratio"] / 2); self.assertIn("The allocator alone: naive C with Lean's allocator against naive C: 2", score.markdown([s]))
     def test_wrong_answers_come_first(self):
         t = new(result({"a": ({}, {"lean_native": "crash"}), "z": ({}, {"lean_native": "wrong answer"})})); self.assertEqual([f["program"] for f in t["failures"]], ["z", "a"])
     def test_close_to_the_expert(self):

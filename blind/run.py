@@ -18,7 +18,7 @@ TIMED, PROCESS_NS, CHECK_NS = 3, 5e9, 60e9  # timed iterations at least; more on
 FACTOR, GRACE = 10, 10  # the limit of one run, in times of stock Lean; seconds that a process gets on top
 MEMORY, COMPILE = 16 << 30, 600  # bytes; seconds
 B = ROOT / "build/blind"
-OTHERS = ("c_naive", "c_expert", "lean_stock", "lean_stock_generic")
+OTHERS = ("c_naive", "c_naive_alloc", "c_expert", "lean_stock", "lean_stock_generic")
 STRICT = "-ffp-contract=off"
 class NotBuilt(Exception): """This version does not compile. That is a result."""
 def pids(session):
@@ -58,10 +58,17 @@ def orders(name, make):
     """Link in the normal order and in 8 random ones; `make` gets the options and the output."""
     for s in (0, *SEEDS): make([f"--shuffle-sections=.text*={s}"] if s else [], B / f"{name}.{s}")
     if len({sha(B / f"{name}.{s}") for s in (0, *SEEDS)}) < 3: raise SystemExit(f"{name}: the random orders are all the same program")
-def build_c(suite, p, v, t):
-    d = folder(suite, p); src = d / ("naive.c" if v == "c_naive" else "expert_x86.c" if X86 and (d / "expert_x86.c").exists() else "expert.c"); o = B / f"{p}.{v}.o"
-    build.sh([t["clang"], "-O3", *build.CFLAGS, STRICT, "-ffunction-sections", "-pthread", "-c", src, "-o", o])
-    orders(f"{p}.{v}", lambda opt, out: build.sh([t["clang"], "-fuse-ld=lld", f"-B{Path(t['lean']).parent}", f"-Wl,--dynamic-linker={LOADER}", "-pthread", o, "-lm", *[f"-Wl,{x}" for x in opt], "-o", out]))
+RENAMED = ("malloc", "calloc", "realloc", "reallocarray", "free", "aligned_alloc", "posix_memalign", "memalign", "strdup", "strndup")
+def lean_allocator(t):
+    """Options that give C the allocator of Lean's own objects (mimalloc, from stock Lean's libleanrt.a): only the names of the calls change, and only that part of Lean's runtime is linked."""
+    top = Path(build.sh([t["lean"], "--print-prefix"]).strip()); h, o = B / "alloc.h", B / "alloc.o"
+    h.write_text("#define _GNU_SOURCE\n" + "".join(f"#include <{x}.h>\n" for x in ("stdlib", "string", "stdio", "wchar", "malloc")) + f'#include "{top}/include/lean/mimalloc.h"\n' + "".join(f"#define {x} mi_{x}\n" for x in RENAMED))
+    (B / "alloc.c").write_text("#include <stdlib.h>\nvoid lean_internal_panic_out_of_memory(void) { abort(); }\n"); build.sh([t["clang"], "-O3", "-c", B / "alloc.c", "-o", o])
+    return ["-include", h], [o, top / "lib/lean/libleanrt.a", *(top / "lib" / f"lib{x}.a" for x in ("c++", "c++abi", "unwind"))]
+def build_c(suite, p, v, t, alloc=([], [])):
+    d = folder(suite, p); src = d / ("naive.c" if v.startswith("c_naive") else "expert_x86.c" if X86 and (d / "expert_x86.c").exists() else "expert.c"); o = B / f"{p}.{v}.o"
+    build.sh([t["clang"], "-O3", *build.CFLAGS, STRICT, "-ffunction-sections", "-pthread", *alloc[0], "-c", src, "-o", o])
+    orders(f"{p}.{v}", lambda opt, out: build.sh([t["clang"], "-fuse-ld=lld", f"-B{Path(t['lean']).parent}", f"-Wl,--dynamic-linker={LOADER}", "-pthread", o, *alloc[1], "-lm", *[f"-Wl,{x}" for x in opt], "-o", out]))
 def folder(suite, p):
     """The original of a variant can be left out of the suite: it is then the one of this repository."""
     d = suite / "programs" / p; return d if d.exists() else ROOT / "programs" / p
@@ -238,9 +245,10 @@ def main():
     for p in todo:
         for f in B.glob(f"{p}.*"): shutil.rmtree(f) if f.is_dir() else f.unlink()
         (B / f"{p}.lean").write_text(source(suite, p)); build.sh([t["lean"], "-c", B / f"{p}.c", B / f"{p}.lean"], env=env)
+    alloc = lean_allocator(t) if todo else None
     def job(j):
         p, v = j; c = next((c for c in configs if c["id"] == v), None)
-        try: r = build_c(suite, p, v, t) if v.startswith("c_") else build_stock(p, v, t) if v.startswith("lean_stock") else build_native(p, c, env); return j, None, r
+        try: r = build_c(suite, p, v, t, *([alloc] if v == "c_naive_alloc" else [])) if v.startswith("c_") else build_stock(p, v, t) if v.startswith("lean_stock") else build_native(p, c, env); return j, None, r
         except NotBuilt as e: [f.unlink() for f in B.glob(f"{p}.{v}.[0-9]")]; return j, str(e), None
     with cf.ThreadPoolExecutor(jobs) as ex:
         for (p, v), why, r in ex.map(job, [(p, v) for p in todo for v in versions]):
