@@ -59,7 +59,7 @@ class Cell:
     def over(self, a, b, limit):
         """Whether time(a) / time(b) is above the limit, and whether that is clear."""
         above = self.time(a) / self.time(b) > limit; return above, clear([(1, self.orders(a)), (-1, self.orders(b))], math.log(limit), above)
-def references(cells): return (NAIVE, *([ALLOC] if cells and all(ALLOC in c.v for c in cells) else []), EXPERT)
+def references(cells): return (NAIVE, *([ALLOC] if cells and all(ALLOC in c.v or ALLOC in c.built["failed"] for c in cells) else []), EXPERT)
 def speed(cells, v, other, finished=False, target=False):
     """Geometric mean of time(other) / time(v). With `target`, a program that does not compile takes the time of this other stock Lean. Programs on which the other one fails have no ratio; they are named."""
     use = [c for c in cells if c.ok(other) and (not finished or c.ok(v))]
@@ -130,10 +130,12 @@ def machines(results):
 def x(r): return "–" if not r else f"{r['ratio']:.3g}" + (f" ({r['ci'][0]:.3g} to {r['ci'][1]:.3g})" if r["ci"] else "")
 def share(w): return f"{w['k']} of {w['n']} ({100 * w['ci'][0]:.0f}% to {100 * w['ci'][1]:.0f}%)" + (f", {len(w['unclear'])} unclear" if w["unclear"] else "") if "k" in w else "–"
 TITLE = {"new": "new programs", "variant": "variants", "known": "known programs"}
+def missing(t, v): return ((t["speed"].get(v) or {}).get("all") or {}).get("without", [])
 def headline(arch, g, size, kind):
     f, b = (g["configs"].get(i) for i in (FROZEN, BASELINE))
     if not f or not b: return []
-    return [f"| | frozen commit | baseline commit |", "|:--|--:|--:|", *[f"| speed against {n} | {x(f['speed'][o]['all'])} | {x(b['speed'][o]['all'])} |" for o, n in ((STOCK, "stock Lean"), (NAIVE, "naive C"), (ALLOC, "naive C with Lean's allocator"), (EXPERT, "expert C")) if o in f["speed"]],
+    gone = missing(f, ALLOC)
+    return [f"| | frozen commit | baseline commit |", "|:--|--:|--:|", *[f"| speed against {n} | {x(f['speed'][o]['all'])} | {x(b['speed'][o]['all'])} |" for o, n in ((STOCK, "stock Lean"), (NAIVE, "naive C"), (ALLOC, "naive C with Lean's allocator" + (f", which {len(gone)} of the {f['programs']} programs do not have" if gone else "")), (EXPERT, "expert C")) if o in f["speed"]],
             f"| finished | {f['finished']} of {f['programs']} | {b['finished']} of {b['programs']} |", "", f"Frozen against baseline commit, same programs: **{x(g['progress'])}**.", ""]
 def markdown(scores, across=()):
     lines = ["# Scores", "", "Made by `blind/score.py`; the rules are in [PROTOCOL.md](PROTOCOL.md). A speed is (time of the other) / (time of lean-native), as a geometric mean with its 95% interval: above 1, lean-native is faster. \"All\" counts a program that does not compile with stock Lean's time, and a timeout, crash or wrong answer with 10 times that.", ""]
@@ -159,7 +161,8 @@ def markdown(scores, across=()):
                 for i, t in g["configs"].items():
                     if t["failures"]: lines.append(f"- {label[i]}, failures: " + "; ".join(f"{f['program']} ({f['kind']})" for f in t["failures"]))
                     if t["slower"]["programs"]: lines.append(f"- {label[i]}, slower than stock Lean: " + ", ".join(f"{q['program']} {q['ratio']:.2f}x{'' if q['clear'] else ' (unclear)'}" for q in sorted(t["slower"]["programs"], key=lambda q: -q["ratio"])))
-                    if gone := t["speed"][EXPERT]["all"] and t["speed"][EXPERT]["all"].get("without"): lines.append(f"- expert C fails, so there is no ratio to it: {', '.join(gone)}") if i == FROZEN else None
+                    for v, n in (EXPERT, "expert C"), (ALLOC, "naive C with Lean's allocator"):
+                        if i == FROZEN and (gone := missing(t, v)): lines.append(f"- {n} fails, so there is no ratio to it: {', '.join(gone)}")
                 if g.get("allocator"): lines.append(f"- The allocator alone: naive C with Lean's allocator against naive C: {x(g['allocator'])}.")
                 lines += ["", f"Over the {g['common']['programs']} programs that finish in every configuration, against stock Lean: " + ", ".join(f"{label[i]} {x(r)}" for i, r in g["common"]["speed"].items()) + ".", ""]
                 for by in "family", "author":
