@@ -1,0 +1,78 @@
+name: Track lean-native main
+
+on:
+  schedule:
+    - cron: "7 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      LEAN_NATIVE_DIR: ${{ github.workspace }}/../lean-native
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Clone lean-native history
+        run: git clone -q --filter=tree:0 --no-checkout https://github.com/lfglabs-dev/lean-native "$LEAN_NATIVE_DIR"
+      - name: Compute drift against lean-native main and manage tracking issue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 runner/refresh.py status --json > status.json
+          python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+
+          info = json.loads(Path("status.json").read_text())
+          head = info["lean_native_main"]
+          rows = []
+          for k, m in info["machines"].items():
+              behind = m["behind_main"]
+              lay = "ok" if m["layouts_commit"] == m["published_commit"] else (m["layouts_missing"] or "mismatch")
+              rows.append(f"| `{k}` (`{m['arch']}`) | `{m['published_commit'][:12]}` | {behind} commits | {m['age_days']} d | `{m['lanes_pinned_commit'][:12]}` | {lay} |")
+
+          summary = "\n".join([
+              f"### `lean-native` benchmark freshness (`main` @ `{head[:12]}`)",
+              "",
+              "| Machine | Published commit | Behind `main` | Age | `lanes.json` pin | Code layouts |",
+              "|:--|:--|--:|--:|:--|:--|",
+              *rows,
+              "",
+              "Status: **" + ("UP TO DATE" if info["up_to_date"] else "REFRESH NEEDED") + "**",
+          ])
+          if p := os.environ.get("GITHUB_STEP_SUMMARY"):
+              Path(p).write_text(summary + "\n")
+          print(summary)
+
+          repo = os.environ.get("GITHUB_REPOSITORY", "Th0rgal/native-benchmarks")
+          title_prefix = "[benchmark-refresh] Published dataset behind lean-native main"
+          existing = json.loads(subprocess.check_output([
+              "gh", "issue", "list", "-R", repo, "--state", "open", "--search", f'"{title_prefix}" in:title', "--json", "number,title"
+          ], text=True))
+          issue_num = existing[0]["number"] if existing else None
+
+          if info["up_to_date"]:
+              if issue_num:
+                  subprocess.run([
+                      "gh", "issue", "close", str(issue_num), "-R", repo,
+                      "-c", f"Published dataset and code layouts now match `lean-native` `main` (`{head[:12]}`)."
+                  ], check=True)
+          else:
+              max_behind = max((m["behind_main"] or 0) for m in info["machines"].values())
+              max_age = max(m["age_days"] for m in info["machines"].values())
+              if max_behind >= 25 or max_age >= 2.0:
+                  body = summary + "\n\nRun `python3 runner/refresh.py pin " + head + "` before measuring `lean.ci` (x86-64) and `DGX Spark` (ARM64), then `python3 runner/refresh.py integrate ... --sync-website`."
+                  title = f"{title_prefix} ({head[:12]}, {max_behind} commits)"
+                  if issue_num:
+                      subprocess.run(["gh", "issue", "edit", str(issue_num), "-R", repo, "--title", title, "--body", body], check=True)
+                  else:
+                      subprocess.run(["gh", "issue", "create", "-R", repo, "--title", title, "--body", body], check=True)
+          PY
