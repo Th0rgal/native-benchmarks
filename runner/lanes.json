@@ -3,7 +3,7 @@
   "id": "lean_native",
   "label": "lean-native, LLVM only",
   "kind": "production",
-  "commit": "9cde88d70da807a008f68ec08808447dc1b7207c",
+  "commit": "f1d741d72a4fab508a10f0910bd48a0e473bc23a",
   "switches": {},
   "arch": [
    "x86_64",
