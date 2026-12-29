@@ -1,18 +1,80 @@
 [
- {"id": "lean_native", "label": "lean-native, LLVM only", "kind": "production",
-  "commit": "258c07f661ad6ff197bd3538b977f5770fe35426", "switches": {}, "arch": ["x86_64", "aarch64"], "build": ["lean-native"],
-  "note": "A commit on lean-native's main, without experimental switches. It is told not to replace any loop by a prepared kernel (--no-kernel)."},
- {"id": "lean_native_hybrid", "label": "lean-native hybrid, LLVM + proved machine code", "kind": "experimental",
-  "arch": ["x86_64", "aarch64"], "note": "The filter loop of compaction becomes machine code that is not made by LLVM. The rest is compiled by LLVM.",
-  "x86_64": {"commit": "29876c4e53dac8e06bd478f283b642b415c4b86a", "branch": "exp/mc-build-exe-gate", "switches": {},
-   "build": ["lean-native", "LeanNativeProofs"], "files": ["verification/machine-code/x86-64/entry/.lake/build/bin/x86-entry"],
-   "note": "The filter loop of compaction becomes machine code that is not made by LLVM. The rest is compiled by LLVM, at another commit than LLVM only."},
-  "aarch64": {"commit": "b5a59fc6cc89e8663aa1f803747c597762bc858f", "branch": "exp/mc-build-exe-arm", "switches": {},
-   "build": ["lean-native"], "files": ["verification/machine-code/arm64/entry/.lake/build/bin/arm64-entry"],
-   "note": "The filter loop of compaction becomes machine code that is not made by LLVM. The rest is compiled by LLVM, at another commit than LLVM only."}},
- {"id": "lean_native_kernels", "label": "lean-native, LLVM + specialised kernels", "kind": "specialised",
-  "commit": "6c4d90d8921e802ff4393a420f35535a8129e852", "branch": "exp/int-16", "arch": ["x86_64", "aarch64"],
-  "switches": {"LEAN_NATIVE_E2": "1", "LEAN_NATIVE_MARCH": "native", "LEAN_NATIVE_RULES": "1"},
-  "build": ["lean-native", "LeanNative.Roadmap.Loop.WrapCompact", "LeanNative.Roadmap.Loop.WrapUser", "LeanNative.Roadmap.Loop.WrapUserPar", "LeanNative.Roadmap.Loop.WrapUserWalshPar", "LeanNative.Roadmap.Loop.WrapUserLifePar", "LeanNative.Roadmap.Loop.WrapUserMatmul", "LeanNative.Roadmap.Loop.WrapUserMatmulPar", "LeanNative.Roadmap.Loop.TreeOnce"],
-  "note": "A prototype that recognises some loops and replaces them by prepared kernels. Its gains are not general compiler gains."}
+ {
+  "id": "lean_native",
+  "label": "lean-native, LLVM only",
+  "kind": "production",
+  "commit": "9cde88d70da807a008f68ec08808447dc1b7207c",
+  "switches": {},
+  "arch": [
+   "x86_64",
+   "aarch64"
+  ],
+  "build": [
+   "lean-native"
+  ],
+  "note": "A commit on lean-native's main, without experimental switches. It is told not to replace any loop by a prepared kernel (--no-kernel)."
+ },
+ {
+  "id": "lean_native_hybrid",
+  "label": "lean-native hybrid, LLVM + proved machine code",
+  "kind": "experimental",
+  "arch": [
+   "x86_64",
+   "aarch64"
+  ],
+  "note": "The filter loop of compaction becomes machine code that is not made by LLVM. The rest is compiled by LLVM.",
+  "x86_64": {
+   "commit": "29876c4e53dac8e06bd478f283b642b415c4b86a",
+   "branch": "exp/mc-build-exe-gate",
+   "switches": {},
+   "build": [
+    "lean-native",
+    "LeanNativeProofs"
+   ],
+   "files": [
+    "verification/machine-code/x86-64/entry/.lake/build/bin/x86-entry"
+   ],
+   "note": "The filter loop of compaction becomes machine code that is not made by LLVM. The rest is compiled by LLVM, at another commit than LLVM only."
+  },
+  "aarch64": {
+   "commit": "b5a59fc6cc89e8663aa1f803747c597762bc858f",
+   "branch": "exp/mc-build-exe-arm",
+   "switches": {},
+   "build": [
+    "lean-native"
+   ],
+   "files": [
+    "verification/machine-code/arm64/entry/.lake/build/bin/arm64-entry"
+   ],
+   "note": "The filter loop of compaction becomes machine code that is not made by LLVM. The rest is compiled by LLVM, at another commit than LLVM only."
+  }
+ },
+ {
+  "id": "lean_native_kernels",
+  "label": "lean-native, LLVM + specialised kernels",
+  "kind": "specialised",
+  "commit": "6c4d90d8921e802ff4393a420f35535a8129e852",
+  "branch": "exp/int-16",
+  "arch": [
+   "x86_64",
+   "aarch64"
+  ],
+  "switches": {
+   "LEAN_NATIVE_E2": "1",
+   "LEAN_NATIVE_MARCH": "native",
+   "LEAN_NATIVE_RULES": "1"
+  },
+  "build": [
+   "lean-native",
+   "LeanNative.Roadmap.Loop.WrapCompact",
+   "LeanNative.Roadmap.Loop.WrapUser",
+   "LeanNative.Roadmap.Loop.WrapUserPar",
+   "LeanNative.Roadmap.Loop.WrapUserWalshPar",
+   "LeanNative.Roadmap.Loop.WrapUserLifePar",
+   "LeanNative.Roadmap.Loop.WrapUserMatmul",
+   "LeanNative.Roadmap.Loop.WrapUserMatmulPar",
+   "LeanNative.Roadmap.Loop.TreeOnce"
+  ],
+  "note": "A prototype that recognises some loops and replaces them by prepared kernels. Its gains are not general compiler gains."
+ }
 ]
