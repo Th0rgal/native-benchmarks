@@ -110,9 +110,19 @@ def replaced(receipt):
 def may_fail(i):
     """A prototype that cannot compile a program does not stop a run: the reason is recorded in place of a time."""
     return i in MORE
+NON_SWITCH_ENV = (
+    "LEAN_NATIVE_DIR", "LEAN_NATIVE_TELEMETRY", "LEAN_NATIVE_CACHE_DISABLE",
+    "LEAN_NATIVE_CACHE_DIR", "LEAN_NATIVE_REMOTE_READONLY",
+    "LEAN_NATIVE_COLAB_TOKEN", "LEAN_NATIVE_COLAB_API_URL",
+)
+SAFE_VALUE_SWITCHES = (
+    "LEAN_NATIVE_E2", "LEAN_NATIVE_GPU", "LEAN_NATIVE_MARCH", "LEAN_NATIVE_RULES",
+    "LEAN_NATIVE_USE_PREBUILT_OLEAN", "LEAN_NATIVE_INGEST_MUTANT", "LEAN_NATIVE_PGO", "LEAN_NATIVE_LTO",
+)
 def switches():
-    """Settings that change what lean-native generates. A build with any of them is not the default one."""
-    return {k: v for k, v in sorted(os.environ.items()) if k.startswith("LEAN_NATIVE_") and k not in ("LEAN_NATIVE_DIR", "LEAN_NATIVE_TELEMETRY", "LEAN_NATIVE_CACHE_DISABLE")}
+    """Settings that change what lean-native generates. Unknown or credential-like values are redacted fail-closed."""
+    def fmt(k, v): return v if k in SAFE_VALUE_SWITCHES and v.isascii() and 0 < len(v) <= 32 and all(c.isalnum() or c in "_.-" for c in v) else "<redacted>"
+    return {k: fmt(k, v) for k, v in sorted(os.environ.items()) if k.startswith("LEAN_NATIVE_") and k not in NON_SWITCH_ENV and not k.startswith("LEAN_NATIVE_COLAB_")}
 def check_lanes(git):
     """A run to be published is made with exactly the commits and settings that lanes.json names."""
     if switches(): raise SystemExit(f"PUBLISH=1 sets the switches itself: unset {', '.join(switches())}")
