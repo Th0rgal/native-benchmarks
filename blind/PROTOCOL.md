@@ -159,3 +159,53 @@ Two reviewers who are not in the compiler team then put each gain of 1.10 or mor
 - *How it is used.* The four points above hold for the variants too. The timed part of the expert C starts from the same form of the input as the variant's own naive C, so the expert C of the original can be used unchanged only where this form is the same. Otherwise it is adapted, with every conversion timed, or written anew.
 - *Variants that resemble each other.* Two authors write a variant of the same original without seeing the other's. If a pair has both the same structure and the same representation of the data, the custodian says so, and the author who finished later writes theirs again. The author is told which form is taken, and nothing else about it.
 - *Forms that an author drops before any review*, for example because stock Lean is outside the time limits with them, are kept with the reason and published with the rejected versions.
+
+**31 December 2026, before the commitment and the evaluation.** All 32 programs have an accepted expert C for both architectures now. This is what went differently from the rules above on the way, and what they left open.
+
+*What the coordinator has seen.* The coordinator also writes rewrites for lean-native, so the rule that the compiler team gets no hints about the suite holds for the coordinator too. It was broken. The coordinator has read no program, but some final messages of the agents contained more than they should:
+
+| Time (UTC) | What the message contained | The freeze |
+|:--|:--|:--|
+| 27 December, 19:32 | general features of the six programs of one author, such as the kind of numbers and data in them, without names or algorithms | 17 hours later |
+| 29 December, 13:19 | the input sizes of four programs, two of them variants | before |
+| 29 December, 19:24 | the names of three folders of new programs | before |
+| 29 December, 19:41 | techniques of the expert C, without the program | before |
+
+- The first message came before the compiler was frozen at 12:46 UTC on 28 December. In these 17 hours the coordinator's own work was on the measurements and this suite. The coordinator's messages to the compiler team from that time are public, in pull request [#7](https://github.com/Th0rgal/native-benchmarks/pull/7). None of this was passed on. Nobody can prove that, so strictly only the baseline commit is free of any influence of this message.
+- The other three came after the freeze and cannot have changed the frozen compiler. With `SIZES.json` the sizes could tell which originals the two variants have; the coordinator has not looked.
+- During the reviews the coordinator also read counts, speed ratios between versions of the C code, and reasons for rejections such as "a faster method is known".
+- The final messages of all sessions are published with the suite, so that everybody can judge what they contained.
+- The report names the message of 27 December next to the main result.
+- For later commits nobody can rule out an influence, so a result of the suite with a later commit is not a blind one.
+
+*Versions that are lost.* On 29 December four rented machines ended before their results had been copied. The expert C for ARM64 of the 24 new programs, and the last repairs of the variants' expert C, were lost, and were written and reviewed again. No Lean program, generator or naive C was written on these machines, so none was lost. But the archive does not have every version of the expert C that a reviewer saw. The custodian lists what is known to be lost. The report names this as a limitation.
+
+*The search for lean-native in the transcripts.* The custodian cannot read the stored records of the other sessions. So the coordinator does this search after the evaluation, when the suite is no secret any more, with a command that the custodian fixes in the archive. The coordinator has an interest in the result. So the searched records are published with it, without credentials, and everybody can repeat the search. Sessions whose records cannot be published are named, and count as sessions whose records are gone.
+
+*Marks.* For a program on which a session without a record worked, nobody can show that lean-native was not started. It gets a mark. The custodian decides which programs these are: all that the session was asked to work on, by its message and the log of the suite.
+
+*Sizes and times.*
+- Two new programs were too fast for the limits of the large input, or only just inside. The custodian made their large size 10 and 5 times larger. The answers were compared again. Their expert C for ARM64 was written and reviewed after this change. The one for x86-64 was reviewed at the old size, so a reviewer checks it once more at the new one, on lean.ci, before the commitment. The sizes of the variants are those of `SIZES.json`.
+- On 29 December the shared x86-64 machine had come back with a Zen 4 CPU, so the speeds of the variants' expert C were first taken on the wrong CPU. They were measured, repaired where needed, and reviewed again on Zen 5 machines of lean.ci. The new programs had been done before.
+- lean.ci has the Ryzen 9950X and the 9950X3D, both Zen 5. The evaluation uses only one of them, and the results name it. The time limits of the two programs with changed sizes are checked once more on lean.ci, with the final files, before the commitment. A program that is outside the limits only on the evaluation machine stays, and the report says so.
+
+*Expert C.*
+- Where a folder has an `expert_x86.c`, x86-64 uses that file, and the evaluation builds `expert.c` for ARM64 only. Where it has none, `expert.c` is for both.
+- None of the rented ARM64 machines had the CPU of the DGX Spark, so the build for that CPU runs for the first time in the evaluation. If an expert C crashes or is wrong there, that is a defect as above.
+- The suite was built with clang 23.1.5 from LLVM's own release. The evaluation uses clang 23.1.5 from nixpkgs, as the main suite does.
+- The expert C of the known programs came from commit `42347418`. Its folder `programs/` is the same as in `15d28a79`, which is named above.
+
+*Rejected forms of variants.* If a variant is written again because it resembles the other one, its first form is kept with the rejected versions, and the custodian writes down why the two were too similar.
+
+*Keys.* The second copies of the custodian's key and of the secret of the draw are not encrypted with a passphrase, as the instructions say, but time-locked to a round of drand on 6 January 2027. If the evaluation is not over on 5 January, the coordinator deletes these copies and all archives made for the key, and the custodian makes new ones. From 6 January on, whoever still has a copy and an archive can read the suite, the coordinator included, and nobody can show that everything was deleted. If it comes to that, the report says so next to the results.
+
+*How the evaluation runs.*
+1. The commitment is published. Then the custodian encrypts the committed archive for each of the two evaluation machines.
+2. On lean.ci the custodian runs it.
+3. On the DGX Spark no session of the custodian can run. So the coordinator decrypts the archive there and starts the committed `blind/run.py` with a command that the custodian gives. The runner prints no speeds, but the coordinator could open the programs and the result file. That neither happens before both machines are done is a promise, not something this method shows. All commands of that session are published, and every start of the runner is listed with its time and reason: the first, one after each interruption, and the repeats.
+4. After each run, whoever ran it makes the list of cells with a failure or a dropped run with `python3 blind/cells.py RESULT.json`. It has no times. Error messages in it can quote names from a program, and the coordinator reads them there. The coordinator sends the complete list for the DGX Spark to the custodian.
+5. The custodian decides about repeats from this list alone. On the DGX Spark the coordinator then starts `blind/run.py --again CELL --reason TEXT` with the custodian's text, word for word. The result file keeps the reason, the time and the old result.
+
+*Who judges afterwards.* Two new sessions, of models from two vendors, that have worked neither on the suite nor on lean-native, decide about defects without the times. If they disagree, the program counts as one with a defect, and both reasons are published. Two more put the gains into classes.
+
+*How defects and marks enter the scores.* The custodian writes them into one file, `{"defect": {program: reason}, "mark": {program: reason}}`, and gives its SHA-256 in the final message, before the scores are computed. `blind/score.py --judged FILE` then gives each table up to three times: over all programs, without those with a defect, and without those with a defect or a mark. The main result is the one over all programs; the other two stand next to it. A defect on one machine counts for both, so that the tables of the two machines cover the same programs.

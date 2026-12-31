@@ -265,7 +265,6 @@ def main():
             if old := res["cells"].get(f"{p}/{size}"): keep_failures(old, c); res.setdefault("again", []).append({"cell": f"{p}/{size}", "why": "the probe was slower than later in the run", "date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "before": {f"{p}/{size}": old}})
             res["cells"][f"{p}/{size}"] = c
             if probe: res["probe"] = {"best_ns": probe.best}
-            bench.save(out, res); stock = c["versions"]["lean_stock"]["median_ns"]
-            print(f"{p:16} {size:5} {c['seconds']:5} s  " + "  ".join(f"{v} {r.get('failed') or format(stock / r['median_ns'], '.2f')}" for v, r in c["versions"].items()), flush=True)
+            bench.save(out, res); print(f"{p:16} {size:5} measured", *(f"{v}: {r['failed']}" for v, r in c["versions"].items() if "failed" in r), sep="  ", flush=True)  # no speeds: who starts this must not need to see them
     else: raise SystemExit("the machine does not become quiet")
 if __name__ == "__main__": main()

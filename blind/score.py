@@ -1,7 +1,8 @@
-"""The scores of blind/PROTOCOL.md. Usage: blind/score.py [--json FILE] RESULT.json ... > SCORES.md
+"""The scores of blind/PROTOCOL.md. Usage: blind/score.py [--json FILE] [--judged FILE] RESULT.json ... > SCORES.md
 
 Every result file is one machine, from blind/run.py. suite.json, which the result holds, says for each program its
-kind ("new", "variant" or "known"), family, author, the original of a variant, and a defect if reviewers found one."""
+kind ("new", "variant" or "known"), family, author and the original of a variant. The file of --judged says what was
+decided after the evaluation: {"defect": {program: reason}, "mark": {program: reason}}, see PROTOCOL.md."""
 import argparse, json, math, statistics as st, sys
 from pathlib import Path
 STOCK, GENERIC, NAIVE, EXPERT = "lean_stock", "lean_stock_generic", "c_naive", "c_expert"
@@ -109,9 +110,10 @@ def score(res):
             if ALLOC in references(cs): g["allocator"] = speed(cs, ALLOC, NAIVE, True)
             both = [c for c in cs if all(c.ok(i) for i in ids)]; g["common"] = {"programs": len(both), "speed": {i: speed(both, i, STOCK) for i in ids}}
             if {FROZEN, BASELINE} <= set(ids): g["progress"] = paired(cs)
-            if bad := [c.p for c in cs if c.meta.get("defect")]:
-                good = [c for c in cs if not c.meta.get("defect")]; g["defects"] = {c.p: c.meta["defect"] for c in cs if c.meta.get("defect")}
-                g["without_defects"] = {"configs": {i: table(good, i, same[i]) for i in ids}, **({"progress": paired(good)} if "progress" in g else {})}
+            for what, without, out_for in ("defects", "without_defects", ("defect",)), ("marks", "without_defects_and_marks", ("defect", "mark")):
+                if not (named := {c.p: c.meta[out_for[-1]] for c in cs if c.meta.get(out_for[-1])}): continue
+                good = [c for c in cs if not any(c.meta.get(w) for w in out_for)]; g[what] = named
+                g[without] = {"configs": {i: table(good, i, same[i]) for i in ids}, **({"progress": paired(good)} if "progress" in g else {})}
             for by in "family", "author":
                 if groups := sorted({c.meta[by] for c in cs if by in c.meta}, key=str): g[by] = {str(x): {i: speed([c for c in cs if c.meta.get(by) == x], i, STOCK) for i in ids} for x in groups}
         if vs := kind("variant"): o["survival"] = {i: variants(vs, {c.p: c for c in kind("known")}, i) for i in ids}
@@ -151,8 +153,8 @@ def markdown(scores, across=()):
             for k in "new", "variant", "known":
                 if k not in o: continue
                 g = o[k]; lines += [f"## {ARCH[s['host']['arch']]}, {size} input, {TITLE[k]}", ""]
-                for tag, h in (("", g), *([("without programs with a defect", g["without_defects"])] if "defects" in g else [])):
-                    if tag: lines += [f"With a defect: {'; '.join(f'{p}: {d}' for p, d in g['defects'].items())}. The same {tag}:", ""]
+                for what, named, h in (("", {}, g), *(("With a defect", g["defects"], g["without_defects"]) for _ in [0] if "defects" in g), *(("With a mark", g["marks"], g["without_defects_and_marks"]) for _ in [0] if "marks" in g)):
+                    if what: lines += [f"{what}: {'; '.join(f'{p}: {d}' for p, d in named.items())}. The same without programs with a defect{' or a mark' if what == 'With a mark' else ''}" + (f"; frozen against baseline commit {x(h['progress'])}" if h.get("progress") else "") + ":", ""]
                     lines += ["| configuration | finished | stock Lean, all | stock Lean, finished | stock Lean for the same target CPU, all | naive C, all | naive C with Lean's allocator, all | expert C, all | the same four, finished | within 2x of expert C | 99% of expert C | slower than stock Lean | own functions left to stock Lean's C |", "|:--|" + "--:|" * 12]
                     for i, t in h["configs"].items():
                         sl = t["slower"]; unclear = sum(not q["clear"] for q in sl["programs"]); pct = f" ({100 * len(sl['programs']) / sl['of']:.0f}%)" if sl["of"] else ""; sp = t["speed"]
@@ -177,9 +179,17 @@ def markdown(scores, across=()):
     if across: lines += ["## The machines compared", "", "Each row over the programs that this configuration finishes on both machines.", "", "| input | programs | configuration | number | " + " | ".join(f"{ARCH[a]}, against {n}" for a in across[0]["speed"] for n in ("stock Lean", "naive C")) + " |", "|:--|:--|:--|--:|" + "--:|" * 2 * len(across[0]["speed"])]
     label = {c["id"]: c["label"] for s in scores for c in s["configs"]}; lines += [f"| {q['size']} | {TITLE[q['kind']]} | {label[q['config']]} | {q['programs']} | " + " | ".join(x(q["speed"][a][o]) for a in q["speed"] for o in (STOCK, NAIVE)) + " |" for q in across]
     return "\n".join(lines).rstrip() + "\n"
+def judged(res, said):
+    """Adds the defects and marks to the programs of a result."""
+    if bad := set(said) - {"defect", "mark"}: raise SystemExit(f"--judged: unknown {', '.join(sorted(bad))}")
+    for what, programs in said.items():
+        for p, why in programs.items():
+            if p not in res["programs"] or not why: raise SystemExit(f"--judged: {p}: " + ("no reason" if p in res["programs"] else "no such program"))
+            res["programs"][p][what] = why
+    return res
 def main():
-    a = argparse.ArgumentParser(); a.add_argument("--json", type=Path); a.add_argument("results", nargs="+", type=Path); a = a.parse_args()
-    results = [json.loads(f.read_text()) for f in a.results]; scores = [score(r) for r in results]; across = machines(results)
+    a = argparse.ArgumentParser(); a.add_argument("--json", type=Path); a.add_argument("--judged", type=Path); a.add_argument("results", nargs="+", type=Path); a = a.parse_args()
+    said = json.loads(a.judged.read_text()) if a.judged else {}; results = [judged(json.loads(f.read_text()), said) for f in a.results]; scores = [score(r) for r in results]; across = machines(results)
     if a.json: a.json.write_text(json.dumps({"machines": scores, "across": across}, indent=1) + "\n")
     sys.stdout.write(markdown(scores, across))
 if __name__ == "__main__": main()
