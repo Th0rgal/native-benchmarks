@@ -98,6 +98,7 @@ class Runner(Base):
         self.run_("bench", RETRIES="50", QUIET_WAIT="10"); r = self.read(); r["cells"][0].update(complete=False, dropped=["rust: noise"]); r["cells"].append({"program": "p", "cell": "large-gpu", "n": 9, "complete": False, "failed": "no answer"}); r["extra"] = [1]
         (self.d / "results/results.json").write_text(json.dumps(r)); self.run_("bench", "--resume", "--cell", "large-1core", ok=False); new = self.read()
         self.assertEqual({c["cell"]: c["complete"] for c in new["cells"]}, {"small-1core": False, "large-1core": True, "large-gpu": False}); self.assertEqual((new["cells"][0]["dropped"], new["extra"]), (["rust: noise"], [1]))
+        self.assertRegex(new["cells"][1]["ended"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
         self.run_("bench", "--resume", "--cell", "small-1core", ok=False, RETRIES="50", QUIET_WAIT="10"); self.assertEqual({c["cell"]: c["complete"] for c in self.read()["cells"]}, {"small-1core": True, "large-1core": True, "large-gpu": False})
     def test_compare_refuses_an_unfinished_run(self):
         self.run_("bench", RETRIES="50", QUIET_WAIT="10"); r = self.read(); r["cells"].pop(); (self.d / "b.json").write_text(json.dumps(r))

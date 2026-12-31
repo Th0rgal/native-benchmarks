@@ -74,7 +74,7 @@ class Publish(unittest.TestCase):
                        ("say clearly if lean_native compiled", lambda r: (r["cells"][0]["results"].pop("lean_native"), r["cells"][0]["unmeasured"].update(lean_native="did not compile: x"))),
                        ("binary of lean_native was not recorded", lambda r: (r["cells"][0]["results"].pop("lean_native"), r["cells"][0]["unmeasured"].update(lean_native="slow"), r["binaries"].pop("divisor_sum/lean_native"))),
                        ("no valid hash", lambda r: r["binaries"].update({"matmul/rust": ""})), ("not that of its samples", lambda r: r["cells"][0]["results"]["rust"].update(median_ns=1.0)),
-                       ("more than once", lambda r: r["cells"].insert(0, {**r["cells"][0], "threads": 9})), ("unexpected: divisor_sum/small-9core", lambda r: r["cells"].append({**r["cells"][0], "cell": "small-9core"})),
+                       ("is marked complete, and has no rounds", lambda r: r["cells"][0].pop("threads")), ("more than once", lambda r: r["cells"].insert(0, {**r["cells"][0], "threads": 9})), ("unexpected: divisor_sum/small-9core", lambda r: r["cells"].append({**r["cells"][0], "cell": "small-9core"})),
                        ("not measured, and has no reason", lambda r: r["cells"][2].update(complete=False, not_measured=" ")), ("says that it was not", lambda r: r["cells"][2].update(complete=False, not_measured="off")), ("says that it was not", lambda r: (r["cells"][2].update(complete=False, not_measured="off", rejected="slow"), r["cells"][2].pop("results"))), ("incomplete: divisor_sum/small-1core", lambda r: r["cells"][0].update(complete=False, not_measured="off")), ("nothing was discarded", lambda r: r["cells"][2].update(complete=False)), ("n is -1", lambda r: r["cells"][2].update(complete=False, dropped=["noise"], n=-1)),
                        ("compiled no program", lambda r: none(r)), ("has a binary", lambda r: r.update(failed={"expr_trees/lean_native_hybrid": "x"})), ("the case does not say so", lambda r: r.update(failed={"expr_trees/lean_native_hybrid": "x"})),
                        ("without -DNDEBUG", lambda r: r["commands"].pop("matmul/lean_stock")), ("no probe on 8", lambda r: r["probe"]["best_ns"].pop("8")), ("loose limit", lambda r: r["probe"].update(limit=float("nan"))),
@@ -165,6 +165,20 @@ class Progress(unittest.TestCase):
         self.h[1]["programs"]["a"]["small-1core"]["lean_native"] = 3000.0; del self.h[1]["programs"]["b"]["small-1core"]["lean_native"]; self.run["failed"] = {"b/lean_native": "error"}
         b = self.rows()[1]; self.assertEqual((list(b["slower_than_stock"]), list(b["slower_than_before"]), b["missing"], b["programs"], b["of"]), (["a"], ["a"], {"b": "did not compile"}, 3, 4))
         t = progress.text(self.h, [{"id": "lean_native", "label": "L", "kind": "production"}], [("x86", "X")], lambda f: self.run); self.assertIn("`b` (did not compile)", t); self.assertIn("| 3 of 4 |", t)
+    def test_a_loss_against_the_best_run_stays_visible(self):
+        """Slower once and the same after that: the run before does not show it any more, the best one does."""
+        slow = copy.deepcopy(self.h[1]); slow.update(date="2026-12-03T00:00:00Z", file="03"); slow["compilers"]["lean_native"]["commit"] = "c" * 40
+        for p in slow["programs"].values(): p["small-1core"]["lean_native"] *= 2
+        self.h += [slow, {**copy.deepcopy(slow), "date": "2026-12-04T00:00:00Z", "file": "04"}]; r = self.rows(); best = r[1]["commit"][:8]
+        self.assertNotIn("slower_than_best", r[0]); self.assertEqual((r[1]["slower_than_best"], r[3]["slower_than_before"]), ({}, {}))
+        self.assertEqual({p: (round(x, 6), c, cpu) for p, (x, c, cpu) in r[3]["slower_than_best"].items()}, {p: (2, best, None) for p in self.h[0]["programs"]})
+        t = progress.text(self.h, [{"id": "lean_native", "label": "L", "kind": "production"}], [("x86", "X")], lambda f: self.run); self.assertIn(f"against naive C: `a` 2.00 (`{best}`)", t)
+        for h in self.h[2:]: h["cpu"] = "AMD D 16-Core Processor"
+        r = self.rows(); self.assertEqual((r[2]["cpu_before"], r[3]["cpu_before"], r[3]["slower_than_best"]["a"][2]), ("C", None, "C"))
+        c = [{"id": "lean_native", "label": "L", "kind": "production"}]; t = progress.text(self.h[:3], c, [("x86", "X")], lambda f: self.run)
+        self.assertIn("run before (on another CPU, C): `a` 2.00", t); self.assertIn(f"against naive C: `a` 2.00 (`{best}`, on another CPU, C)", t)
+        self.assertEqual(progress.data(self.h, c, [("x86", "X")], lambda f: self.run)["x86"]["configurations"]["lean_native"][3]["slower_than_best"]["a"], {"ratio": 2, "commit": best, "other_cpu": "C"})
+        self.h[0]["cpu"] = "AMD D 16-Core Processor"; self.assertIn("on another CPU, AMD D)", progress.text(self.h[:2], c, [("x86", "X")], lambda f: self.run))
     def test_a_build_with_hidden_kernels_is_left_out(self):
         self.run["lanes"]["hybrid"]["switches"] = {"LEAN_NATIVE_RULES": "1"}; self.assertEqual([x.get("left_out") for x in self.rows("hybrid")], [True, True])
         t = progress.text(self.h, [{"id": "hybrid", "label": "H", "kind": "experimental"}], [("x86", "X")], lambda f: self.run); self.assertNotIn("### H", t)
