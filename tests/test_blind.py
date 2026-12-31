@@ -3,7 +3,7 @@ import json, math, os, statistics as st, subprocess, sys, tempfile, time, unitte
 from pathlib import Path
 from unittest import mock
 ROOT = Path(__file__).resolve().parent.parent; sys.path[:0] = [str(ROOT / "blind"), str(ROOT / "runner")]
-import bench, run, score
+import bench, cells, run, score
 V = ("c_naive", "c_expert", "lean_stock", "lean_stock_generic", "lean_native", "lean_native_baseline")
 def times(ms, spread=0.0): return {"order_ns": [ms * 1e6 * (1 + spread * (i % 3 - 1)) for i in range(9)], "median_ns": ms * 1e6}
 def result(programs, spread=0.0):
@@ -66,6 +66,17 @@ class Scores(unittest.TestCase):
         s = score.score(r)["sizes"]["small"]; self.assertEqual([s[k]["configs"]["lean_native"]["programs"] for k in ("new", "variant", "known")], [2, 1, 1])
         self.assertAlmostEqual(s["new"]["without_defects"]["configs"]["lean_native"]["speed"]["lean_stock"]["all"]["ratio"], 2); self.assertEqual(list(s["new"]["family"]), ["1", "2"]); self.assertEqual(s["new"]["defects"], {"bad": "changes"})
         self.assertEqual(score.score(r)["missing"], [f"{p}/large" for p in ("a", "bad", "o", "v")])
+    def test_defects_and_marks_are_left_out_one_after_the_other(self):
+        r = score.judged(result({"a": ({}, {}), "bad": ({}, {"lean_native": 1}), "lost": ({}, {"lean_native": 2.5})}), {"defect": {"bad": "changes"}, "mark": {"lost": "no record"}}); g = score.score(r)["sizes"]["small"]["new"]
+        n = lambda h: (h["configs"]["lean_native"]["programs"], round(h["configs"]["lean_native"]["speed"]["lean_stock"]["all"]["ratio"], 3))
+        self.assertEqual([n(g), n(g["without_defects"]), n(g["without_defects_and_marks"])], [(3, round(80 ** (1 / 3), 3)), (2, round(8 ** 0.5, 3)), (1, 2.0)]); text = score.markdown([score.score(r)])
+        for w in ("With a defect: bad: changes. The same without programs with a defect; frozen", "With a mark: lost: no record. The same without programs with a defect or a mark; frozen"): self.assertIn(w, text)
+        for said in {"defect": {"nobody": "x"}}, {"mark": {"a": ""}}, {"other": {}}: self.assertRaises(SystemExit, score.judged, result({"a": ({}, {})}), said)
+    def test_the_list_for_the_custodian_has_no_times(self):
+        r = result({"a": ({}, {"lean_native": "timeout"}), "b": ({}, {"lean_native": "does not compile", "c_expert": "crash"})}); r["cells"]["a/small"]["versions"]["lean_native"]["detail"] = "order 3: stopped after 77 s"
+        r["cells"]["b/small"]["versions"]["c_expert"]["detail"] = "order 0: exit -11"; r["cells"]["a/small"]["dropped"] = ["c_naive.2: the probe was slow", "c_expert.0: GPU work at 11% shares the memory", "lean_native.1: GPU work at 25% shares the memory"]; r["cells"]["a/large"] = r["cells"]["b/large"] = {"versions": {}}
+        self.assertEqual(cells.lines(r), ["a/small: lean_native: timeout", "a/small: runs dropped and repeated: 1 because the probe was slow; 2 because GPU work at N% shares the memory", "b: lean_native: does not compile: why", "b/small: c_expert: crash: order 0: exit -11"])
+        self.assertIn("a/small: not measured", cells.lines({**r, "cells": {}}))
     def test_a_failing_expert_leaves_no_ratio_and_is_named(self):
         t = new(result({"a": ({}, {}), "b": ({}, {"c_expert": "crash"})})); self.assertEqual(t["speed"]["c_expert"]["all"]["without"], ["b"]); self.assertEqual(t["expert"]["within_2x"]["n"], 1)
     def test_survival(self):
