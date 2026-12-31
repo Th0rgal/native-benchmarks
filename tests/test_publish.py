@@ -171,8 +171,14 @@ class Progress(unittest.TestCase):
         for p in slow["programs"].values(): p["small-1core"]["lean_native"] *= 2
         self.h += [slow, {**copy.deepcopy(slow), "date": "2026-12-04T00:00:00Z", "file": "04"}]; r = self.rows(); best = r[1]["commit"][:8]
         self.assertNotIn("slower_than_best", r[0]); self.assertEqual((r[1]["slower_than_best"], r[3]["slower_than_before"]), ({}, {}))
-        self.assertEqual({p: (round(x, 6), c) for p, (x, c) in r[3]["slower_than_best"].items()}, {p: (2, best) for p in self.h[0]["programs"]})
+        self.assertEqual({p: (round(x, 6), c, cpu) for p, (x, c, cpu) in r[3]["slower_than_best"].items()}, {p: (2, best, None) for p in self.h[0]["programs"]})
         t = progress.text(self.h, [{"id": "lean_native", "label": "L", "kind": "production"}], [("x86", "X")], lambda f: self.run); self.assertIn(f"against naive C: `a` 2.00 (`{best}`)", t)
+        for h in self.h[2:]: h["cpu"] = "AMD D 16-Core Processor"
+        r = self.rows(); self.assertEqual((r[2]["cpu_before"], r[3]["cpu_before"], r[3]["slower_than_best"]["a"][2]), ("C", None, "C"))
+        c = [{"id": "lean_native", "label": "L", "kind": "production"}]; t = progress.text(self.h[:3], c, [("x86", "X")], lambda f: self.run)
+        self.assertIn("run before (on another CPU, C): `a` 2.00", t); self.assertIn(f"against naive C: `a` 2.00 (`{best}`, on another CPU, C)", t)
+        self.assertEqual(progress.data(self.h, c, [("x86", "X")], lambda f: self.run)["x86"]["configurations"]["lean_native"][3]["slower_than_best"]["a"], {"ratio": 2, "commit": best, "other_cpu": "C"})
+        self.h[0]["cpu"] = "AMD D 16-Core Processor"; self.assertIn("on another CPU, AMD D)", progress.text(self.h[:2], c, [("x86", "X")], lambda f: self.run))
     def test_a_build_with_hidden_kernels_is_left_out(self):
         self.run["lanes"]["hybrid"]["switches"] = {"LEAN_NATIVE_RULES": "1"}; self.assertEqual([x.get("left_out") for x in self.rows("hybrid")], [True, True])
         t = progress.text(self.h, [{"id": "hybrid", "label": "H", "kind": "experimental"}], [("x86", "X")], lambda f: self.run); self.assertNotIn("### H", t)

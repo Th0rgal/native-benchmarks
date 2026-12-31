@@ -3,7 +3,7 @@
 The sources of naive C and of the Lean programs, and clang, are the same in all runs that are used (`publish.comparable` sees to it).
 So naive C is the fixed measure: a run gives the speed of lean-native against it, and that of expert C against it, each
 on its own. Dividing two compilers' times of different runs directly would mix in the machine and the expert C."""
-import json, math, statistics as st
+import json, math, re, statistics as st
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 T95 = [0, 12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201, 2.179, 2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086, 2.080, 2.074, 2.069, 2.064, 2.060, 2.056, 2.052, 2.048, 2.045, 2.042]
@@ -34,14 +34,16 @@ def rows(history, machine, lane, load, cell="small-1core"):
              "slower_than_stock": {p: stock[p] / mine[p] for p in mine if p in stock and stock[p] / mine[p] > SLOWER}}
         if before:
             r["step"] = over(mine, before["mine"]); r["expert_step"] = over(expert, before["expert"]) if expert and before["expert"] else None
+            r["cpu_before"] = before["cpu"] if before["cpu"] != h["cpu"] else None
             r["slower_than_before"] = {p: before["mine"][p] / mine[p] for p in mine if p in before["mine"] and before["mine"][p] / mine[p] > SLOWER}
-            r["slower_than_best"] = {p: (best[p][0] / mine[p], best[p][1]) for p in mine if p in best and best[p][0] / mine[p] > SLOWER}
+            r["slower_than_best"] = {p: (best[p][0] / mine[p], best[p][1], best[p][2] if best[p][2] != h["cpu"] else None) for p in mine if p in best and best[p][0] / mine[p] > SLOWER}
         for p, x in mine.items():
-            if p not in best or x > best[p][0]: best[p] = (x, h["compilers"][lane]["commit"][:8])
-        before = {"mine": mine, "expert": expert}; out.append(r)
+            if p not in best or x > best[p][0]: best[p] = (x, h["compilers"][lane]["commit"][:8], h["cpu"])
+        before = {"mine": mine, "expert": expert, "cpu": h["cpu"]}; out.append(r)
     return out
 def names(d): return ", ".join(f"`{p}` {x:.2f}" for p, x in sorted(d.items(), key=lambda x: -x[1])) or "none"
-def bests(d): return ", ".join(f"`{p}` {x:.2f} (`{commit}`)" for p, (x, commit) in sorted(d.items(), key=lambda x: -x[1][0])) or "none"
+def on(cpu): return f"on another CPU, {re.sub(' [0-9]+-Core Processor$', '', cpu)}"
+def bests(d): return ", ".join(f"`{p}` {x:.2f} (`{commit}`{f', {on(cpu)}' if cpu else ''})" for p, (x, commit, cpu) in sorted(d.items(), key=lambda x: -x[1][0])) or "none"
 def cells(x):
     if "left_out" in x: return "| left out: this build also had the specialised kernels" + " |" * 6
     return f"| {x['programs']} of {x['of']} | {show(x['naive'])} | {show(x.get('step'))} | {show(x['stock'])}{'' if x['ndebug'] else ' *'} | {show(x['expert_last'])} | {show(x['expert_first'])} |"
@@ -61,7 +63,7 @@ def data(history, configurations, machines, load):
     num = lambda g: g and [float(f"{x:.4g}") for x in g if x is not None]
     keep = lambda x: {k: x[k] for k in ("date", "file", "commit", "cpu", "programs", "of", "missing")} | {k: num(v) for k, v in (("vs_naive", x["naive"]), ("step", x.get("step")), ("vs_stock", x["stock"]), ("vs_latest_expert", x["expert_last"]), ("vs_first_expert", x["expert_first"])) if v} | {
         k: {p: round(v, 3) for p, v in x[k].items()} for k in ("slower_than_stock", "slower_than_before") if k in x} | (
-        {"slower_than_best": {p: {"ratio": round(v, 3), "commit": commit} for p, (v, commit) in x["slower_than_best"].items()}} if "slower_than_best" in x else {}) | ({} if x["ndebug"] else {"stock_without_ndebug": True}) | ({} if x["identified"] else {"unidentified": True})
+        {"slower_than_best": {p: {"ratio": round(v, 3), "commit": commit} | ({"other_cpu": cpu} if cpu else {}) for p, (v, commit, cpu) in x["slower_than_best"].items()}} if "slower_than_best" in x else {}) | ({} if x["ndebug"] else {"stock_without_ndebug": True}) | ({} if x["identified"] else {"unidentified": True})
     return {m: {"configurations": {c["id"]: r for c in configurations if (r := [keep(x) for x in rows(history, m, c["id"], load) if "left_out" not in x])},
                 "expert_c": [{**{k: x[k] for k in ("date", "file", "cpu")}, "vs_naive": num(x["expert_naive"])} for x in experts(history, configurations, m, load)]} for m, _ in machines}
 def text(history, configurations, machines, load=lambda f: json.loads((ROOT / f).read_text())):
@@ -78,7 +80,7 @@ def text(history, configurations, machines, load=lambda f: json.loads((ROOT / f)
             o += [f"| {x['date'][:16].replace('T', ' ')} | `{x['commit'][:8]}`{mark(x)} {cells(x)}" for x in r]
             if any("left_out" not in x and not x["ndebug"] for x in r): o += ["", "\\* Stock Lean was built without `-DNDEBUG` in this run, which makes it slower than later."]
             o += notes(r)
-            x = [x for x in r if "left_out" not in x][-1]; o += ["", f"- Slower than stock Lean in the last run: {names(x['slower_than_stock'])}.", f"- Slower than in the run before: {names(x['slower_than_before']) if 'slower_than_before' in x else 'no run before'}.", *([f"- Slower than in the best run before, against naive C: {bests(x['slower_than_best'])}."] if "slower_than_best" in x else []), f"- No time in the last run: {', '.join(f'`{p}` ({why})' for p, why in x['missing'].items()) or 'none'}.", *([f"- First expert C: the run of {x['first']}."] if x["first"] else []), ""]
+            x = [x for x in r if "left_out" not in x][-1]; o += ["", f"- Slower than stock Lean in the last run: {names(x['slower_than_stock'])}.", f"- Slower than in the run before{f' ({on(c)})' if (c := x.get('cpu_before')) else ''}: {names(x['slower_than_before']) if 'slower_than_before' in x else 'no run before'}.", *([f"- Slower than in the best run before, against naive C: {bests(x['slower_than_best'])}."] if "slower_than_best" in x else []), f"- No time in the last run: {', '.join(f'`{p}` ({why})' for p, why in x['missing'].items()) or 'none'}.", *([f"- First expert C: the run of {x['first']}."] if x["first"] else []), ""]
         r = experts(history, configurations, key, load)
         o += ["### Expert C", "", "| Run | Against naive C |", "|:--|--:|"] + [f"| {x['date'][:16].replace('T', ' ')} | {show(x['expert_naive'])} |" for x in r] + [y for y in notes(r) if not y.startswith("†")] + [y for d in sorted({h["date"][:16].replace("T", " ") for h in history if h["machine"] == key and not h["experts"]}) for y in ("", f"No row for {d}: the checkout had changes that were not committed, so its expert C is not identified.")] + [""]
     return "\n".join(o).rstrip("\n") + "\n"
