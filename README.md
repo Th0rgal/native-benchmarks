@@ -47,11 +47,11 @@ Stock Lean's time / lean-native's time (production, `f33b661` on lean.ci and `b7
 
 | Program | lean.ci | Spread | DGX Spark | Spread |
 |:--|--:|--:|--:|--:|
-| `divisor_sum` | 1.00 | 1.00 | 1.04 | 1.00 |
+| `divisor_sum` | 1.01 | 1.00 | 1.04 | 1.00 |
 | `walsh_hadamard` | 1.65 | 1.06 | 2.39 | 1.01 |
 | `max_subarray` | 1.48 | 1.00 | 1.72 | 1.00 |
 | `pipeline` | 8.62 | 1.09 | 1.04 | 1.19 |
-| `chacha20` | 1.87 | 1.04 | 1.52 | 1.03 |
+| `chacha20` | 1.87 | 1.04 | 1.53 | 1.03 |
 | `matmul` | 3.95 | 1.13 | 2.27 | 1.44 |
 | `life` | 2.49 | 1.02 | 2.01 | 1.01 |
 | `histogram` | 10.20 | 1.51 | 13.94 | 1.04 |
