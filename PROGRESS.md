@@ -29,7 +29,7 @@ CPU: AMD Ryzen 9 9950X 16-Core Processor (2026-12-23 10:03, 2026-12-27 13:51, 20
 
 - Slower than stock Lean in the last run: `expr_trees` 1.09.
 - Slower than in the run before: `matmul` 1.13.
-- Slower than in the best run before, against naive C: `matmul` 1.13 (`b790ca12`), `walsh_hadamard` 1.06 (`f1d741d7`), `expr_trees` 1.05 (`8954f5bd`).
+- Slower than in the best run before, against naive C: `matmul` 1.13 (`b790ca12`), `walsh_hadamard` 1.06 (`f1d741d7`), `expr_trees` 1.05 (`8954f5bd`, on another CPU, AMD Ryzen 9 9950X3D).
 - No time in the last run: none.
 - First expert C: the run of 2026-12-23.
 
@@ -49,7 +49,7 @@ CPU: AMD Ryzen 9 9950X3D 16-Core Processor (2026-12-26 10:33, 2026-12-26 18:51, 
 
 - Slower than stock Lean in the last run: `matmul` 1.17, `histogram` 1.17, `pipeline` 1.12, `expr_trees` 1.07.
 - Slower than in the run before: none.
-- Slower than in the best run before, against naive C: `histogram` 1.39 (`29876c4e`), `compaction` 1.14 (`29876c4e`).
+- Slower than in the best run before, against naive C: `histogram` 1.39 (`29876c4e`), `compaction` 1.14 (`29876c4e`, on another CPU, AMD Ryzen 9 9950X3D).
 - No time in the last run: none.
 - First expert C: the run of 2026-12-23.
 
@@ -69,7 +69,7 @@ CPU: AMD Ryzen 9 9950X3D 16-Core Processor (2026-12-26 10:33, 2026-12-26 18:51, 
 
 - Slower than stock Lean in the last run: none.
 - Slower than in the run before: none.
-- Slower than in the best run before, against naive C: `matmul` 1.08 (`6c4d90d8`), `pipeline` 1.07 (`6c4d90d8`).
+- Slower than in the best run before, against naive C: `matmul` 1.08 (`6c4d90d8`, on another CPU, AMD Ryzen 9 9950X3D), `pipeline` 1.07 (`6c4d90d8`, on another CPU, AMD Ryzen 9 9950X3D).
 - No time in the last run: none.
 - First expert C: the run of 2026-12-23.
 

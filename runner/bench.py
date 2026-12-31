@@ -259,10 +259,11 @@ def main():
             for q, v in got.items(): t[q].append(v[0]); dev[q] += v[1:]
         if watch: watch.stop()
         full = len(t["A/A"]) >= a.rounds
-        if not t["A/A"]: print(f"{p:15} {cell:13} NO CLEAN ROUNDS: {dropped[-1]}", flush=True); res["cells"].append({"program": p, "cell": cell, "n": n, "complete": False, **({"unmeasured": unmeasured} if unmeasured else {}), "dropped": dropped}); save(o, res); continue
+        ended = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())  # a file can be filled over several days
+        if not t["A/A"]: print(f"{p:15} {cell:13} NO CLEAN ROUNDS: {dropped[-1]}", flush=True); res["cells"].append({"program": p, "cell": cell, "n": n, "complete": False, "ended": ended, **({"unmeasured": unmeasured} if unmeasured else {}), "dropped": dropped}); save(o, res); continue
         med = {q: st.median(v) for q, v in t.items()}; first = impls[0][0]
         noise = abs(med["A/A"] - med[first]) / min(med["A/A"], med[first])
-        res["cells"].append({"program": p, "cell": cell, "n": n, "cpus": cpus, "threads": len(cpus), "complete": full, "max_other_cores": MAX_OTHER, "aa_noise": round(noise, 4), "digest": want[impls[0][1]][2],
+        res["cells"].append({"program": p, "cell": cell, "n": n, "cpus": cpus, "threads": len(cpus), "complete": full, "ended": ended, "max_other_cores": MAX_OTHER, "aa_noise": round(noise, 4), "digest": want[impls[0][1]][2],
             **({"unmeasured": unmeasured} if unmeasured else {}), "dropped": dropped, "load1": [round(x, 2) for x in load], **({"probe_max_ns": max(probes)} if probe else {}),
             "results": {i: {"median_ns": med[i], "samples_ns": t[i], **({"kernel_median_ns": st.median(dev[i]), "kernel_samples_ns": dev[i]} if dev[i] else {})} for i, _ in impls}})
         print(f"{p:15} {cell:13} noise {100 * noise:4.1f}% dropped {len(dropped):2}{'' if full else ' INCOMPLETE'}  " + "  ".join(f"{i}={med[i] / 1e3:.1f}us" for i, _ in impls), flush=True)
