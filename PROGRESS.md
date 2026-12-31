@@ -6,7 +6,7 @@ Every number in the tables is a geometric mean over the programs, with its 95% i
 
 Naive C is the same in all runs of a table, and so are the Lean programs, the harness, the inputs and the compiler that builds C; runs with others are not shown. So "against naive C" is the fixed measure, for lean-native and for expert C separately. The change since the run before is the mean over the programs that both runs have. The last two columns compare every run with the same two expert versions: the first one and the latest one of this machine, each by its own speed against naive C. So a change within a column never comes from a new expert C, and the difference between the two columns is the progress of expert C.
 
-"Slower" lists programs whose time is more than 5% longer. Each run times one build, and the place of the code in memory alone can change a short loop by more than that (see the README), so an entry is a reason to look, not a proof.
+"Slower" lists programs whose time is more than 5% longer. Each run times one build, and the place of the code in memory alone can change a short loop by more than that (see the README), so an entry is a reason to look, not a proof. The best run before is the fastest of many, so its entries are partly luck; they show losses that stay over several runs.
 
 ## lean.ci (x86-64)
 
@@ -14,20 +14,22 @@ Naive C is the same in all runs of a table, and so are the Lean programs, the ha
 
 | Run | Commit | Programs | Against naive C | Change since the run before | Against stock Lean | Against latest expert C | Against first expert C |
 |:--|:--|--:|--:|--:|--:|--:|--:|
-| 2026-12-23 10:03 | `2c3b3bdf` | 13 of 13 | 0.23 (0.0932 to 0.566) |  | 1.02 (0.979 to 1.06) * | 0.00145 (0.000364 to 0.00576) | 0.00287 (0.000779 to 0.0105) |
-| 2026-12-26 10:33 | `8954f5bd` | 13 of 13 | 0.29 (0.123 to 0.684) | 1.26 (1.12 to 1.43) | 1.04 (0.949 to 1.13) | 0.00183 (0.000453 to 0.0074) | 0.00362 (0.000976 to 0.0134) |
-| 2026-12-26 18:51 | `cabc1177` | 13 of 13 | 0.294 (0.128 to 0.678) | 1.02 (0.957 to 1.08) | 1.06 (0.975 to 1.15) | 0.00186 (0.000463 to 0.00746) | 0.00368 (0.001 to 0.0135) |
-| 2026-12-27 13:51 | `e40691f4` | 13 of 13 | 0.481 (0.25 to 0.929) | 1.63 (1.05 to 2.54) | 1.72 (1.1 to 2.7) | 0.00304 (0.000751 to 0.0123) | 0.00601 (0.0016 to 0.0226) |
-| 2026-12-27 23:22 | `258c07f6` | 13 of 13 | 0.503 (0.261 to 0.969) | 1.04 (0.993 to 1.1) | 1.8 (1.17 to 2.77) | 0.00317 (0.000793 to 0.0127) | 0.00628 (0.0017 to 0.0232) |
-| 2026-12-29 12:24 | `f1d741d7` | 13 of 13 | 0.503 (0.261 to 0.967) | 1 (0.987 to 1.01) | 1.8 (1.17 to 2.79) | 0.00317 (0.000795 to 0.0126) | 0.00627 (0.0017 to 0.0231) |
-| 2026-12-31 02:41 | `b790ca12` | 13 of 13 | 0.505 (0.266 to 0.959) | 1 (0.94 to 1.07) | 1.79 (1.17 to 2.75) | 0.00318 (0.000791 to 0.0128) | 0.0063 (0.00172 to 0.023) |
+| 2026-12-23 10:03 | `2c3b3bdf` | 13 of 13 | 0.23 (0.0932 to 0.566) |  | 1.02 (0.979 to 1.06) * | 0.00145 (0.000366 to 0.00577) | 0.00287 (0.000779 to 0.0105) |
+| 2026-12-26 10:33 | `8954f5bd` | 13 of 13 | 0.29 (0.123 to 0.684) | 1.26 (1.12 to 1.43) | 1.04 (0.949 to 1.13) | 0.00184 (0.000455 to 0.00741) | 0.00362 (0.000976 to 0.0134) |
+| 2026-12-26 18:51 | `cabc1177` | 13 of 13 | 0.294 (0.128 to 0.678) | 1.02 (0.957 to 1.08) | 1.06 (0.975 to 1.15) | 0.00186 (0.000465 to 0.00748) | 0.00368 (0.001 to 0.0135) |
+| 2026-12-27 13:51 | `e40691f4` | 13 of 13 | 0.481 (0.25 to 0.929) | 1.63 (1.05 to 2.54) | 1.72 (1.1 to 2.7) | 0.00305 (0.000755 to 0.0123) | 0.00601 (0.0016 to 0.0226) |
+| 2026-12-27 23:22 | `258c07f6` | 13 of 13 | 0.503 (0.261 to 0.969) | 1.04 (0.993 to 1.1) | 1.8 (1.17 to 2.77) | 0.00318 (0.000797 to 0.0127) | 0.00628 (0.0017 to 0.0232) |
+| 2026-12-29 12:24 | `f1d741d7` | 13 of 13 | 0.503 (0.261 to 0.967) | 1 (0.987 to 1.01) | 1.8 (1.17 to 2.79) | 0.00318 (0.0008 to 0.0127) | 0.00627 (0.0017 to 0.0231) |
+| 2026-12-31 02:41 | `b790ca12` | 13 of 13 | 0.505 (0.266 to 0.959) | 1 (0.94 to 1.07) | 1.79 (1.17 to 2.75) | 0.0032 (0.000796 to 0.0128) | 0.0063 (0.00172 to 0.023) |
+| 2026-12-31 15:46 | `f33b661f` | 13 of 13 | 0.595 (0.29 to 1.22) | 1.18 (0.837 to 1.66) | 2.12 (1.31 to 3.44) | 0.00377 (0.000864 to 0.0164) | 0.00743 (0.00186 to 0.0296) |
 
 \* Stock Lean was built without `-DNDEBUG` in this run, which makes it slower than later.
 
-CPU: AMD Ryzen 9 9950X 16-Core Processor (2026-12-23 10:03, 2026-12-27 13:51, 2026-12-29 12:24, 2026-12-31 02:41); AMD Ryzen 9 9950X3D 16-Core Processor (2026-12-26 10:33, 2026-12-26 18:51, 2026-12-27 23:22).
+CPU: AMD Ryzen 9 9950X 16-Core Processor (2026-12-23 10:03, 2026-12-27 13:51, 2026-12-29 12:24, 2026-12-31 02:41, 2026-12-31 15:46); AMD Ryzen 9 9950X3D 16-Core Processor (2026-12-26 10:33, 2026-12-26 18:51, 2026-12-27 23:22).
 
-- Slower than stock Lean in the last run: `expr_trees` 1.10.
-- Slower than in the run before: `lower_bound` 1.36.
+- Slower than stock Lean in the last run: `expr_trees` 1.09.
+- Slower than in the run before: `matmul` 1.13.
+- Slower than in the best run before, against naive C: `matmul` 1.13 (`b790ca12`), `walsh_hadamard` 1.06 (`f1d741d7`), `expr_trees` 1.05 (`8954f5bd`).
 - No time in the last run: none.
 - First expert C: the run of 2026-12-23.
 
@@ -35,17 +37,19 @@ CPU: AMD Ryzen 9 9950X 16-Core Processor (2026-12-23 10:03, 2026-12-27 13:51, 20
 
 | Run | Commit | Programs | Against naive C | Change since the run before | Against stock Lean | Against latest expert C | Against first expert C |
 |:--|:--|--:|--:|--:|--:|--:|--:|
-| 2026-12-26 10:33 | `3ec051da` | 12 of 13 | 0.224 (0.0773 to 0.647) |  | 1.04 (0.588 to 1.84) | 0.00143 (0.000279 to 0.00737) | 0.00281 (0.000605 to 0.013) |
-| 2026-12-26 18:51 | `29876c4e` | 13 of 13 | 0.367 (0.122 to 1.1) | 1.3 (1.14 to 1.48) | 1.32 (0.772 to 2.26) | 0.00232 (0.000459 to 0.0117) | 0.00458 (0.000987 to 0.0213) |
-| 2026-12-27 13:51 | `29876c4e` | 13 of 13 | 0.374 (0.127 to 1.1) | 1.02 (0.952 to 1.09) | 1.34 (0.786 to 2.28) | 0.00236 (0.000475 to 0.0117) | 0.00467 (0.00103 to 0.0212) |
-| 2026-12-27 23:22 | `29876c4e` | 13 of 13 | 0.374 (0.123 to 1.14) | 1 (0.93 to 1.07) | 1.34 (0.765 to 2.33) | 0.00236 (0.000462 to 0.012) | 0.00467 (0.000995 to 0.0219) |
-| 2026-12-29 12:24 | `29876c4e` | 13 of 13 | 0.366 (0.123 to 1.09) | 0.977 (0.944 to 1.01) | 1.31 (0.775 to 2.22) | 0.00231 (0.000461 to 0.0115) | 0.00456 (0.000991 to 0.021) |
-| 2026-12-31 02:41 | `29876c4e` | 13 of 13 | 0.365 (0.122 to 1.09) | 0.999 (0.975 to 1.02) | 1.3 (0.763 to 2.21) | 0.00231 (0.000461 to 0.0115) | 0.00456 (0.000993 to 0.021) |
+| 2026-12-26 10:33 | `3ec051da` | 12 of 13 | 0.224 (0.0773 to 0.647) |  | 1.04 (0.588 to 1.84) | 0.00144 (0.00028 to 0.00735) | 0.00281 (0.000605 to 0.013) |
+| 2026-12-26 18:51 | `29876c4e` | 13 of 13 | 0.367 (0.122 to 1.1) | 1.3 (1.14 to 1.48) | 1.32 (0.772 to 2.26) | 0.00232 (0.000461 to 0.0117) | 0.00458 (0.000987 to 0.0213) |
+| 2026-12-27 13:51 | `29876c4e` | 13 of 13 | 0.374 (0.127 to 1.1) | 1.02 (0.952 to 1.09) | 1.34 (0.786 to 2.28) | 0.00237 (0.000478 to 0.0118) | 0.00467 (0.00103 to 0.0212) |
+| 2026-12-27 23:22 | `29876c4e` | 13 of 13 | 0.374 (0.123 to 1.14) | 1 (0.93 to 1.07) | 1.34 (0.765 to 2.33) | 0.00237 (0.000465 to 0.0121) | 0.00467 (0.000995 to 0.0219) |
+| 2026-12-29 12:24 | `29876c4e` | 13 of 13 | 0.366 (0.123 to 1.09) | 0.977 (0.944 to 1.01) | 1.31 (0.775 to 2.22) | 0.00231 (0.000464 to 0.0116) | 0.00456 (0.000991 to 0.021) |
+| 2026-12-31 02:41 | `29876c4e` | 13 of 13 | 0.365 (0.122 to 1.09) | 0.999 (0.975 to 1.02) | 1.3 (0.763 to 2.21) | 0.00231 (0.000463 to 0.0116) | 0.00456 (0.000993 to 0.021) |
+| 2026-12-31 15:46 | `29876c4e` | 13 of 13 | 0.37 (0.123 to 1.11) | 1.01 (0.99 to 1.03) | 1.32 (0.771 to 2.25) | 0.00234 (0.000465 to 0.0118) | 0.00462 (0.000997 to 0.0214) |
 
-CPU: AMD Ryzen 9 9950X3D 16-Core Processor (2026-12-26 10:33, 2026-12-26 18:51, 2026-12-27 23:22); AMD Ryzen 9 9950X 16-Core Processor (2026-12-27 13:51, 2026-12-29 12:24, 2026-12-31 02:41).
+CPU: AMD Ryzen 9 9950X3D 16-Core Processor (2026-12-26 10:33, 2026-12-26 18:51, 2026-12-27 23:22); AMD Ryzen 9 9950X 16-Core Processor (2026-12-27 13:51, 2026-12-29 12:24, 2026-12-31 02:41, 2026-12-31 15:46).
 
-- Slower than stock Lean in the last run: `matmul` 1.18, `histogram` 1.17, `pipeline` 1.15, `nqueens` 1.14, `expr_trees` 1.06.
-- Slower than in the run before: `nqueens` 1.12.
+- Slower than stock Lean in the last run: `matmul` 1.17, `histogram` 1.17, `pipeline` 1.12, `expr_trees` 1.07.
+- Slower than in the run before: none.
+- Slower than in the best run before, against naive C: `histogram` 1.39 (`29876c4e`), `compaction` 1.14 (`29876c4e`).
 - No time in the last run: none.
 - First expert C: the run of 2026-12-23.
 
@@ -53,17 +57,19 @@ CPU: AMD Ryzen 9 9950X3D 16-Core Processor (2026-12-26 10:33, 2026-12-26 18:51, 
 
 | Run | Commit | Programs | Against naive C | Change since the run before | Against stock Lean | Against latest expert C | Against first expert C |
 |:--|:--|--:|--:|--:|--:|--:|--:|
-| 2026-12-26 10:33 | `6c4d90d8` | 13 of 13 | 123 (34.5 to 436) |  | 438 (119 to 1.61e+03) | 0.773 (0.606 to 0.987) | 1.53 (1.03 to 2.27) |
-| 2026-12-26 18:51 | `6c4d90d8` | 13 of 13 | 121 (33.8 to 434) | 0.989 (0.973 to 1.01) | 436 (118 to 1.62e+03) | 0.765 (0.603 to 0.97) | 1.51 (1.02 to 2.25) |
-| 2026-12-27 13:51 | `6c4d90d8` | 13 of 13 | 122 (34.1 to 435) | 1.01 (0.989 to 1.02) | 436 (118 to 1.62e+03) | 0.769 (0.607 to 0.973) | 1.52 (1.03 to 2.25) |
-| 2026-12-27 23:22 | `6c4d90d8` | 13 of 13 | 123 (34.8 to 436) | 1.01 (0.989 to 1.03) | 440 (120 to 1.62e+03) | 0.777 (0.614 to 0.984) | 1.54 (1.04 to 2.28) |
-| 2026-12-29 12:24 | `6c4d90d8` | 13 of 13 | 122 (34.4 to 435) | 0.993 (0.973 to 1.01) | 439 (119 to 1.62e+03) | 0.772 (0.61 to 0.978) | 1.53 (1.03 to 2.26) |
-| 2026-12-31 02:41 | `6c4d90d8` | 13 of 13 | 122 (34.3 to 432) | 0.995 (0.981 to 1.01) | 433 (117 to 1.59e+03) | 0.768 (0.606 to 0.974) | 1.52 (1.02 to 2.26) |
+| 2026-12-26 10:33 | `6c4d90d8` | 13 of 13 | 123 (34.5 to 436) |  | 438 (119 to 1.61e+03) | 0.776 (0.609 to 0.99) | 1.53 (1.03 to 2.27) |
+| 2026-12-26 18:51 | `6c4d90d8` | 13 of 13 | 121 (33.8 to 434) | 0.989 (0.973 to 1.01) | 436 (118 to 1.62e+03) | 0.767 (0.606 to 0.972) | 1.51 (1.02 to 2.25) |
+| 2026-12-27 13:51 | `6c4d90d8` | 13 of 13 | 122 (34.1 to 435) | 1.01 (0.989 to 1.02) | 436 (118 to 1.62e+03) | 0.771 (0.61 to 0.975) | 1.52 (1.03 to 2.25) |
+| 2026-12-27 23:22 | `6c4d90d8` | 13 of 13 | 123 (34.8 to 436) | 1.01 (0.989 to 1.03) | 440 (120 to 1.62e+03) | 0.78 (0.617 to 0.986) | 1.54 (1.04 to 2.28) |
+| 2026-12-29 12:24 | `6c4d90d8` | 13 of 13 | 122 (34.4 to 435) | 0.993 (0.973 to 1.01) | 439 (119 to 1.62e+03) | 0.775 (0.613 to 0.98) | 1.53 (1.03 to 2.26) |
+| 2026-12-31 02:41 | `6c4d90d8` | 13 of 13 | 122 (34.3 to 432) | 0.995 (0.981 to 1.01) | 433 (117 to 1.59e+03) | 0.771 (0.609 to 0.977) | 1.52 (1.02 to 2.26) |
+| 2026-12-31 15:46 | `6c4d90d8` | 13 of 13 | 122 (34.3 to 434) | 1 (0.984 to 1.02) | 435 (118 to 1.61e+03) | 0.772 (0.608 to 0.981) | 1.52 (1.03 to 2.26) |
 
-CPU: AMD Ryzen 9 9950X3D 16-Core Processor (2026-12-26 10:33, 2026-12-26 18:51, 2026-12-27 23:22); AMD Ryzen 9 9950X 16-Core Processor (2026-12-27 13:51, 2026-12-29 12:24, 2026-12-31 02:41).
+CPU: AMD Ryzen 9 9950X3D 16-Core Processor (2026-12-26 10:33, 2026-12-26 18:51, 2026-12-27 23:22); AMD Ryzen 9 9950X 16-Core Processor (2026-12-27 13:51, 2026-12-29 12:24, 2026-12-31 02:41, 2026-12-31 15:46).
 
 - Slower than stock Lean in the last run: none.
-- Slower than in the run before: `crc32c` 1.07.
+- Slower than in the run before: none.
+- Slower than in the best run before, against naive C: `matmul` 1.08 (`6c4d90d8`), `pipeline` 1.07 (`6c4d90d8`).
 - No time in the last run: none.
 - First expert C: the run of 2026-12-23.
 
@@ -78,8 +84,9 @@ CPU: AMD Ryzen 9 9950X3D 16-Core Processor (2026-12-26 10:33, 2026-12-26 18:51, 
 | 2026-12-27 23:22 | 160 (43.9 to 582) |
 | 2026-12-29 12:24 | 158 (42.6 to 588) |
 | 2026-12-31 02:41 | 158 (43 to 584) |
+| 2026-12-31 15:46 | 158 (42.9 to 581) |
 
-CPU: AMD Ryzen 9 9950X 16-Core Processor (2026-12-23 10:03, 2026-12-27 13:51, 2026-12-29 12:24, 2026-12-31 02:41); AMD Ryzen 9 9950X3D 16-Core Processor (2026-12-26 10:33, 2026-12-26 18:51, 2026-12-27 23:22).
+CPU: AMD Ryzen 9 9950X 16-Core Processor (2026-12-23 10:03, 2026-12-27 13:51, 2026-12-29 12:24, 2026-12-31 02:41, 2026-12-31 15:46); AMD Ryzen 9 9950X3D 16-Core Processor (2026-12-26 10:33, 2026-12-26 18:51, 2026-12-27 23:22).
 
 ## DGX Spark (ARM64)
 
@@ -105,6 +112,7 @@ CPU: AMD Ryzen 9 9950X 16-Core Processor (2026-12-23 10:03, 2026-12-27 13:51, 20
 
 - Slower than stock Lean in the last run: `nqueens` 1.06.
 - Slower than in the run before: none.
+- Slower than in the best run before, against naive C: `lower_bound` 1.71 (`f1d741d7`), `life` 1.11 (`e40691f4`), `nqueens` 1.06 (`e40691f4`), `compaction` 1.05 (`9cde88d7`).
 - No time in the last run: none.
 - First expert C: the run of 2026-12-26.
 
@@ -125,6 +133,7 @@ CPU: AMD Ryzen 9 9950X 16-Core Processor (2026-12-23 10:03, 2026-12-27 13:51, 20
 
 - Slower than stock Lean in the last run: `matmul` 2.11, `chacha20` 1.84, `nqueens` 1.25, `histogram` 1.16, `walsh_hadamard` 1.15, `max_subarray` 1.11, `pipeline` 1.11, `lower_bound` 1.07.
 - Slower than in the run before: `nqueens` 1.05.
+- Slower than in the best run before, against naive C: `nqueens` 1.05 (`b5a59fc6`).
 - No time in the last run: `expr_trees` (did not compile).
 - First expert C: the run of 2026-12-26.
 
@@ -147,6 +156,7 @@ CPU: AMD Ryzen 9 9950X 16-Core Processor (2026-12-23 10:03, 2026-12-27 13:51, 20
 
 - Slower than stock Lean in the last run: none.
 - Slower than in the run before: `nqueens` 1.06.
+- Slower than in the best run before, against naive C: `nqueens` 1.06 (`6c4d90d8`).
 - No time in the last run: none.
 - First expert C: the run of 2026-12-26.
 
