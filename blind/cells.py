@@ -1,6 +1,6 @@
 """What failed or was disturbed, without a time. Usage: blind/cells.py RESULT.json
 
-The custodian decides about repeats from this list alone (PROTOCOL.md). It leaves out the details of a failure where they would tell a time."""
+The custodian decides about repeats from this list alone (PROTOCOL.md). It leaves out the details of a timeout and of a wrong answer, which would tell a time or the number of iterations."""
 import collections, json, re, sys
 from pathlib import Path
 def lines(res):
@@ -10,7 +10,7 @@ def lines(res):
         for size in "small", "large":
             c = res["cells"].get(f"{p}/{size}")
             if not c: out.append(f"{p}/{size}: not measured"); continue
-            out += [f"{p}/{size}: {v}: {r['failed']}" + (f": {r['detail']}" if r["failed"] != "timeout" and r.get("detail") else "") for v, r in c["versions"].items() if "failed" in r]
+            out += [f"{p}/{size}: {v}: {r['failed']}" + (f": {r['detail']}" if r["failed"] == "crash" and r.get("detail") else "") for v, r in c["versions"].items() if "failed" in r]
             why = collections.Counter(re.sub(r"\d+(\.\d+)?", "N", d.split(": ", 1)[1]) for d in c.get("dropped", []))
             if why: out.append(f"{p}/{size}: runs dropped and repeated: " + "; ".join(f"{n} because {w}" for w, n in why.items()))
     return out + [f"{a['cell']}: measured again: {a['why']}" for a in res.get("again", [])]

@@ -73,9 +73,9 @@ class Scores(unittest.TestCase):
         for w in ("With a defect: bad: changes. The same without programs with a defect; frozen", "With a mark: lost: no record. The same without programs with a defect or a mark; frozen"): self.assertIn(w, text)
         for said in {"defect": {"nobody": "x"}}, {"mark": {"a": ""}}, {"other": {}}: self.assertRaises(SystemExit, score.judged, result({"a": ({}, {})}), said)
     def test_the_list_for_the_custodian_has_no_times(self):
-        r = result({"a": ({}, {"lean_native": "timeout"}), "b": ({}, {"lean_native": "does not compile", "c_expert": "crash"})}); r["cells"]["a/small"]["versions"]["lean_native"]["detail"] = "order 3: stopped after 77 s"
+        r = result({"a": ({}, {"lean_native": "timeout"}), "b": ({}, {"lean_native": "does not compile", "c_expert": "crash", "lean_native_baseline": "wrong answer"})}); r["cells"]["b/small"]["versions"]["lean_native_baseline"]["detail"] = "4096 7"; r["cells"]["a/small"]["versions"]["lean_native"]["detail"] = "order 3: stopped after 77 s"
         r["cells"]["b/small"]["versions"]["c_expert"]["detail"] = "order 0: exit -11"; r["cells"]["a/small"]["dropped"] = ["c_naive.2: the probe was slow", "c_expert.0: GPU work at 11% shares the memory", "lean_native.1: GPU work at 25% shares the memory"]; r["cells"]["a/large"] = r["cells"]["b/large"] = {"versions": {}}
-        self.assertEqual(cells.lines(r), ["a/small: lean_native: timeout", "a/small: runs dropped and repeated: 1 because the probe was slow; 2 because GPU work at N% shares the memory", "b: lean_native: does not compile: why", "b/small: c_expert: crash: order 0: exit -11"])
+        self.assertEqual(cells.lines(r), ["a/small: lean_native: timeout", "a/small: runs dropped and repeated: 1 because the probe was slow; 2 because GPU work at N% shares the memory", "b: lean_native: does not compile: why", "b/small: c_expert: crash: order 0: exit -11", "b/small: lean_native_baseline: wrong answer"])
         self.assertIn("a/small: not measured", cells.lines({**r, "cells": {}}))
     def test_a_failing_expert_leaves_no_ratio_and_is_named(self):
         t = new(result({"a": ({}, {}), "b": ({}, {"c_expert": "crash"})})); self.assertEqual(t["speed"]["c_expert"]["all"]["without"], ["b"]); self.assertEqual(t["expert"]["within_2x"]["n"], 1)
