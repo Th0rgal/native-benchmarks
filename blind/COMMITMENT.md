@@ -11,7 +11,7 @@ Both are in [`draw.txt`](draw.txt), and `draw.txt.ots` is its OpenTimestamps pro
 
 ## 2. The suite
 
-Not yet.
+Not yet. The additions of 31 December in [PROTOCOL.md](PROTOCOL.md) say what is still checked before the commitment.
 
 ## 3. The frozen commits, 28 December 2026
 
