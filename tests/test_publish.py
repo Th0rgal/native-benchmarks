@@ -15,7 +15,7 @@ def run(key, suite, date="2026-12-26T00:00:00Z"):
         cells.append({"program": p, "cell": cell, "n": PROGRAMS[p][0 if cell.startswith("small") else 1], "threads": 1 if cell.endswith("-1core") else 8 if x86 else 10, "complete": True, "max_other_cores": 4.0, "aa_noise": 0.01,
             "digest": p + cell.split("-")[0] + "1" * cell.endswith("-1core"), "probe_max_ns": 1.05, "dropped": [], "unmeasured": gone, "results": {i: {"median_ns": 100.0 * 2 ** k, "samples_ns": [100.0 * 2 ** k] * 11} for k, i in enumerate(impls)}})
         for i in [*impls, *gone]: bins[f"{p}/{i.removesuffix('_gpu')}"] = h(p + i.removesuffix("_gpu"))
-    main = LANES[0]["commit"]
+    main = lanes_on("x86_64" if x86 else "aarch64")[0]["commit"]
     return {"schema": "native-benchmarks.v2", "date": date, "rounds": 11, "host": {"machine": publish.MACHINES[key][0], "cpu": "cpu"}, "planned": [f"{c['program']}/{c['cell']}" for c in cells], "suite": suite, "target_cpu": "default", "failed": {},
             "probe": {"limit": 1.1, "best_ns": {"1": 1, "8": 1}}, "lean_native": {"sha256": h("lean_native"), "switches": {}}, "versions": {"lean-native": main, "clang": "1"}, "lanes": {l["id"]: {"commit": l["commit"], "kind": l["kind"], "switches": l["switches"], "sha256": h(l["id"])} for l in lanes_on("x86_64" if x86 else "aarch64") if l["id"] in ids},
             "binaries": bins, "commands": {k: [f"cc -DNDEBUG {k}"] for k in bins}, "cells": cells}
@@ -64,7 +64,7 @@ class Publish(unittest.TestCase):
         self.good = copy.deepcopy(self.r["x86"])
         for why, f in (("10 rounds", lambda r: r.update(rounds=10)), ("suite was changed", lambda r: r.update(suite=self.head + "-dirty")), ("not part of this history", lambda r: r.update(suite="0" * 40)),
                        ("incomplete: divisor_sum/small-1core", lambda r: r["cells"][0].update(complete=False)), ("was not measured", lambda r: (r["cells"].pop(0), r["planned"].pop(0))), ("does not have 11 rounds", lambda r: r["cells"][0]["results"]["rust"]["samples_ns"].pop()),
-                       ("impossible times", lambda r: r["cells"][0]["results"]["rust"]["samples_ns"].__setitem__(0, 0)), (f"and {LANES[0]['commit'][:12]} is a prototype build", lambda r: r["lanes"]["lean_native"].update(switches={"LEAN_NATIVE_E2": "1"})),
+                       ("impossible times", lambda r: r["cells"][0]["results"]["rust"]["samples_ns"].__setitem__(0, 0)), (f"and {lanes_on('x86_64')[0]['commit'][:12]} is a prototype build", lambda r: r["lanes"]["lean_native"].update(switches={"LEAN_NATIVE_E2": "1"})),
                        ("lean_native_kernels is called production", lambda r: r["lanes"]["lean_native_kernels"].update(kind="production")), ("TARGET_CPU", lambda r: r.update(target_cpu="native")), ("did not compile", lambda r: r.update(failed={"a/b": "x"})), ("loose limit", lambda r: r["probe"].update(limit=9)),
                        ("lean_native is called specialised", lambda r: (r["lanes"]["lean_native"].update(r["lanes"]["lean_native_kernels"]), r["versions"].update({"lean-native": r["lanes"]["lean_native"]["commit"]}))),
                        ("built with switches", lambda r: r["lean_native"].update(switches={"LEAN_NATIVE_E2": "1"})), ("two different compilers", lambda r: r["lean_native"].update(sha256=h("x"))), ("without -DNDEBUG", lambda r: r["commands"].update({"matmul/lean_stock": ["cc"]})),

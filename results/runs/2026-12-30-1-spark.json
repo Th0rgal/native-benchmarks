@@ -1,0 +1,5792 @@
+{
+ "schema": "native-benchmarks.v2",
+ "date": "2026-12-30T13:09:12Z",
+ "rounds": 11,
+ "host": {
+  "machine": "NVIDIA DGX Spark (GB10)",
+  "cpu": "10x Cortex-X925 + 10x Cortex-A725",
+  "kernel": "6.14.0-1015-nvidia",
+  "gpu": "NVIDIA GB10, 580.95.05"
+ },
+ "planned": [
+  "divisor_sum/small-1core",
+  "walsh_hadamard/small-1core",
+  "max_subarray/small-1core",
+  "pipeline/small-1core",
+  "chacha20/small-1core",
+  "matmul/small-1core",
+  "life/small-1core",
+  "histogram/small-1core",
+  "compaction/small-1core",
+  "lower_bound/small-1core",
+  "crc32c/small-1core",
+  "nqueens/small-1core",
+  "expr_trees/small-1core",
+  "divisor_sum/large-1core",
+  "divisor_sum/large-10core",
+  "walsh_hadamard/large-1core",
+  "walsh_hadamard/large-10core",
+  "max_subarray/large-1core",
+  "max_subarray/large-10core",
+  "pipeline/large-1core",
+  "pipeline/large-10core",
+  "chacha20/large-1core",
+  "chacha20/large-10core",
+  "chacha20/large-gpu",
+  "matmul/large-1core",
+  "matmul/large-10core",
+  "matmul/large-gpu",
+  "life/large-1core",
+  "life/large-10core",
+  "life/large-gpu",
+  "histogram/large-1core",
+  "histogram/large-10core",
+  "histogram/large-gpu",
+  "compaction/large-1core",
+  "compaction/large-10core",
+  "compaction/large-gpu",
+  "lower_bound/large-1core",
+  "lower_bound/large-10core",
+  "crc32c/large-1core",
+  "crc32c/large-10core",
+  "nqueens/large-1core",
+  "nqueens/large-10core",
+  "expr_trees/large-1core",
+  "expr_trees/large-10core"
+ ],
+ "suite": "9cf52aacdb4d813c4b8f6c5d78d01b824d28cdd3",
+ "versions": {
+  "clang": "clang version 23.1.5",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "zig": "0.17.1",
+  "lean": "Lean (version 4.37.1, aarch64-unknown-linux-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+  "nvcc": "Build cuda_13.0.r13.0/compiler.36424714_0",
+  "lean-native": "4a3980b11fce6a4e96dd9fbfe2b3516bb452661c",
+  "python": "3.12.3"
+ },
+ "target_cpu": "default",
+ "lean_native": {
+  "sha256": "aa0a50a5b68dd4a19b5b822da4a9c1e95ec9d07634027a03d82c93148a416168",
+  "switches": {}
+ },
+ "lanes": {
+  "lean_native": {
+   "commit": "4a3980b11fce6a4e96dd9fbfe2b3516bb452661c",
+   "kind": "production",
+   "switches": {},
+   "sha256": "aa0a50a5b68dd4a19b5b822da4a9c1e95ec9d07634027a03d82c93148a416168"
+  },
+  "lean_native_hybrid": {
+   "commit": "b5a59fc6cc89e8663aa1f803747c597762bc858f",
+   "kind": "experimental",
+   "switches": {},
+   "sha256": "01d3ca6c98a14c350a483f59553d383e3e0f69c8e7043090b53fd44932875447"
+  },
+  "lean_native_kernels": {
+   "commit": "6c4d90d8921e802ff4393a420f35535a8129e852",
+   "kind": "specialised",
+   "switches": {
+    "LEAN_NATIVE_E2": "1",
+    "LEAN_NATIVE_MARCH": "native",
+    "LEAN_NATIVE_RULES": "1"
+   },
+   "sha256": "763fdf5df4ca696c5d1dac99d74f21e486b35f273f09777cd38854838f0700d3"
+  }
+ },
+ "binaries": {
+  "divisor_sum/c_naive": "e19f092ccccd42c6dedbaa8e84406ea790875c94a92d62260f0b303ea0d6c314",
+  "divisor_sum/c_expert": "aa0bcb4703f76f2e05e498dd257065a5dd8a4692ba3dc577b377ba0a140dc9e8",
+  "divisor_sum/rust": "eaa060c6d1c0930bcf7ad19eee02e4740989ccb5a8428a382295ce135391effb",
+  "divisor_sum/zig": "43859759c4e9366bab60e54f161361273c06bfb80f4d5cfa7e18d912f0a22b86",
+  "divisor_sum/lean_stock": "5efee4ab54b5fc3a3179787da65d3abae4861d0954c5a531e1d0a407971f4823",
+  "divisor_sum/lean_native": "f3b8030691b55d869d6a7770ca0a8060687bcb76668137b3ad3ed102aa47bf2c",
+  "divisor_sum/lean_native_hybrid": "2e221e0897fe93e96bd1ad8c575fbe547e058371a187b2582dc50d2d9662e454",
+  "divisor_sum/lean_native_kernels": "e0cd776ee0eec282be18ab944bf26249609b9b61cc9636a7892096e7f654e4fb",
+  "walsh_hadamard/c_naive": "80fbcecf8f7496d6a7483a7a724c1c3520702d405ecd3dc2d8794de44b7cde3e",
+  "walsh_hadamard/c_expert": "dbff0637ff0d6c30e46fa7bda18ec29d3b621bc3e1b5343b2b40175292201608",
+  "walsh_hadamard/rust": "5c02d4e199c8af22a10cd075b745b9609abd65beb8bf9ce9d6e1135c3c0edb33",
+  "walsh_hadamard/zig": "3013f389322aa1fb577b83000ade78872be28917e926533c1f52fb5bc9066558",
+  "walsh_hadamard/lean_stock": "0a43f126611c702cbbb7b0382b2266524faa705567003ef30cee45e22673b864",
+  "walsh_hadamard/lean_native": "e679e93e5a38445cde6a61a9449245a33a525224c452dd198a0ac9cfd51a1cf7",
+  "walsh_hadamard/lean_native_hybrid": "988d18ac53940d1ae9d46b6c07ead302077cfeb15eb7415e55f4a88c3c2dc3e3",
+  "walsh_hadamard/lean_native_kernels": "67cd5a4485bb577e8929e1777a6ba81501b996877d04581f6ec983e66dadb237",
+  "max_subarray/c_naive": "56223177fed8981be740d9c05aaac602c2a01862d3c0e2b629fee75c19f21992",
+  "max_subarray/c_expert": "4d297d9095816b53b4c5c36d0e1aa54c96a3cbc231e1f34b1b6882e1fde58987",
+  "max_subarray/rust": "d0f0e4b0174f3f0edf8625ed994c70e7977657c307ef32fcd636b151347b8fa7",
+  "max_subarray/zig": "956cd2776afe832daab0dcda76f531242c90ffb6d07548ad51ed5ac74fab5fb2",
+  "max_subarray/lean_stock": "2d6c6ee8caafb21edebc490e9b090922ef9a54bf31297cb79519b465a7d68b19",
+  "max_subarray/lean_native": "91d8eae5a0e698656bb8ea139e48c83ed77bc7e3cb838cadb42fbbb58741e396",
+  "max_subarray/lean_native_hybrid": "50176daba696231d6e4e238b5da8e3981183bfd1cffb921a9c2c20c81cd60c31",
+  "max_subarray/lean_native_kernels": "6eda7a4d6ea65e301dacf6a35eeb90bf7a33d0bdb9795b28e082e979e7a786ff",
+  "pipeline/c_naive": "4aa0ce624a016db3cfc76606acc2d88174e7283d83e7f51c42469e546bf38f6a",
+  "pipeline/c_expert": "fab97e6e0e7defe4480d9ef3d18c03ef821116ebe0251683caca2fd43813704b",
+  "pipeline/rust": "ea15eafa7308e3fbf1c37ce3fc8f0271ecef2612e62c7993e71f313a0522a782",
+  "pipeline/zig": "3d14ee9f6535e2e3924e6c716ffd12cebb99392eade0b193ba81b9cf1dc7f48b",
+  "pipeline/lean_stock": "7443f1e6b5503088fd781a0a381997d45f4ea40c464941c51c98c955becade75",
+  "pipeline/lean_native": "33e99929842dcd2954ae6f86ee99d53491c7df303d6c2499deb6b1d345777af8",
+  "pipeline/lean_native_hybrid": "a10860aff0db1b3e3d2d819aebb08c512ce23b0d3b796a2fd3f75efd285f1608",
+  "pipeline/lean_native_kernels": "7635d5199e0ba2f9741f61073456623663d4db80814481ef830453a6451f2a7f",
+  "chacha20/c_naive": "30136a4ca2c69ef785a2b03ed809e3734228679e6c90b76b8195b240481f4e69",
+  "chacha20/c_expert": "01dbfad367a71f4748efcf92f290ba72ba60f6f343f86810c7a51f8cefeb091f",
+  "chacha20/rust": "afbe8a65d402ec997b42bec42100aee97b491018cbf9bd59fffc1a0748c21257",
+  "chacha20/zig": "5ac5c03113ac7a7a206f64daf5221307d60f708bd3f9d7e146043b02cde77b8e",
+  "chacha20/lean_stock": "7017f35a222123909657de51db7174f2db82ea4babdcd814ce00309557098888",
+  "chacha20/lean_native": "ce1f139c458fae292e23f4653b77923355f005423460fd05579833b18c233654",
+  "chacha20/lean_native_hybrid": "74ea28bdea63caa237b29ce1173c9ffdee3bf9c806fbd580b9ec9708e4cf19eb",
+  "chacha20/lean_native_kernels": "5a4ed9618daddacae83612ebeba8216a818c2f2bfeb2b9bab626d6267f76febf",
+  "chacha20/cuda": "b4d4c1291b910657015d2be5740546c43ecd3a11ab0ca53dc99ca4b8f7af0fad",
+  "matmul/c_naive": "e4f634efc8e5702c64c29636bbcf86846f97b0b040ae5dd20909f4f92a81f794",
+  "matmul/c_expert": "aa8d1d248f06a1bdc28df6d13a226ad384fe15fbbdaa029e6e4535a749ae0e67",
+  "matmul/rust": "4a68de3fc62659858bcead3d3d192ea12a204adf4bd62c2670c2c24ca182c80f",
+  "matmul/zig": "9011797cbc70fc00e900282e7e9206adebffa893a23e369d16ee7511b3b900d7",
+  "matmul/lean_stock": "1edb4833a0e4f11f8d2c98247f27fadfacc49e8133a9533eeec01776653c5a23",
+  "matmul/lean_native": "67ea514128f9cb16c3cd31c8a3364e8cbbb3a8d8e5c0a2e1f8cc5233aa4c0d31",
+  "matmul/lean_native_hybrid": "0f0d6850e7d153c7df47a1c6281ed23120a55b471c752518af29b1bfbbfe6f9c",
+  "matmul/lean_native_kernels": "573345b70f2e504c1a97338b45f8696c1cc7c295c8ad8e2e315b434fd0b21242",
+  "matmul/cuda": "b226b1c7895575973773d80f782f1ddd13b38c668138362d168346f4947d6d0e",
+  "life/c_naive": "5b6bedca4c0f20f869ea4c79ff683756333b2e126c1c8ec3bc7d628737482256",
+  "life/c_expert": "03a8957849aa5c2d14d224a62f6c397ab3ad2f2a524b86db97b529409036c474",
+  "life/rust": "f1acd895fffa07d02b23eb1d4c88083db7e488b7ed5ef06af8a87fd1087c3edf",
+  "life/zig": "975e4a9531c889f05a29a26e0837e37a6be773582d1c972f8e39d3d8e1182a89",
+  "life/lean_stock": "0319b64f70d1a1204c65d78087bd57ddb7d0969945fa20cbae535153c9e65fe8",
+  "life/lean_native": "993b04a3bcda19c40591df6e7c4b06b0cca2c49144d637ee3b2531028c5a93c7",
+  "life/lean_native_hybrid": "e3d0c9b396412f047847eb7d051691bd18763923dd70d0248a4a31e05c206171",
+  "life/lean_native_kernels": "41bfd4271db2b5f04006e32e19605b8282eb4af3e16774e140ef913d8953eb59",
+  "life/cuda": "6b7cd882f9029889fd5eb87c424b540619ba4668d6ef9dd05adaa112f957b702",
+  "histogram/c_naive": "f63f8a4d4af1b31c4ace53985caada1550234197aa841e4e53776c2a408e2f7d",
+  "histogram/c_expert": "f2e325460285db45f4b3fc6b15361056b3be24c6b8f2615e8892a9eb21872264",
+  "histogram/rust": "8e7781b8b7500e521fbbba131ce4113fd8b75ef44c78f42f4559d9099b91de9a",
+  "histogram/zig": "7991f4c18a8b07cd02e2a50a50c8bf4b839f8c3049f9cc01bf14eb136bb50faf",
+  "histogram/lean_stock": "5173a9818e824360017128d42c6899198316cb7eeb6e366a56c01bbaed47fa00",
+  "histogram/lean_native": "8c4c8a5b638a160f72da929ba5ab5d240eb142e1272761b5cde854f05476a84c",
+  "histogram/lean_native_hybrid": "40e7440fdc00f272050fa3e552b51d5d5315883212fbc7fb897b433eb67136df",
+  "histogram/lean_native_kernels": "0f18e9fd2f91392a2b80248d7675d06c32a64be8d4ce0ae3854d3bc8a323c583",
+  "histogram/cuda": "98b5caa9c4f68340065d36655bf18cc2ed1fd2df2f00813e6e49fcc87ea3ef99",
+  "compaction/c_naive": "cfd0f8c8f0e798e118d53345a8a04de73f8a481301319af224087666ac5610e4",
+  "compaction/c_expert": "947a4af2a25037f964786d5a614ef98d8fb5d8db9866a7c712214efc4ea5e236",
+  "compaction/rust": "abc23cedcfbac5013f407dd2ba8ce4ea6d8743efdfafa4697a71b65476f2790b",
+  "compaction/zig": "221a4b61dbbeb08522962e1e5ddf6198c8f3729a2386a80c43b741aac54bb492",
+  "compaction/lean_stock": "d3900d6d2d200fd9455c09e2cf48a5c93070ff4bcdc9e894d946a5ef993897c3",
+  "compaction/lean_native": "e5e14a8bd4536750985a6c58fb38225ae12d9479c4af9f3bf9ebeabbd868eb52",
+  "compaction/lean_native_hybrid": "4abc2486bfa75d0206475910a8c15f4d1a9aca51d0f2cc4567c583db12f7505d",
+  "compaction/lean_native_kernels": "0e9909779838a684106bac267a2ec5c637df59c0eaf0e61da4c556954d7bad35",
+  "compaction/cuda": "4e25444336a416d45f6d9a17e5d74b36545a6fa943809a369f374e7bc6b9e95c",
+  "lower_bound/c_naive": "0fa1326388c6bce89364623b6455557e33ed3eb3de90d9d2e048b84facc2eb96",
+  "lower_bound/c_expert": "d03c2b17eff63079b0124dd8dbfd525982025dbb323deffdbc129b384e74e596",
+  "lower_bound/rust": "935b4811ab1f2bd2856dd951f8d6f0bc6beb4f9934d97d088bd763d6346265f7",
+  "lower_bound/zig": "88a89288e31394218bfd3831d22d5b3638991c28ccd611ce2baf3cc803e1aa19",
+  "lower_bound/lean_stock": "833f890115a1d65934369ef3502ab211e18458acab0101b6db32faf7469fe9c8",
+  "lower_bound/lean_native": "dc91bd81cc6f2b787a96e8db4a062f6f3e3fcb380900d79cf2c622edbc89be42",
+  "lower_bound/lean_native_hybrid": "14932ae388cb52bcce4d07d942651e38e36d187d3b5568f3a039e2d169992238",
+  "lower_bound/lean_native_kernels": "cf029aa300fc950a587bb114860b5510872a8991a5960f8e6c66216cae33eb98",
+  "crc32c/c_naive": "48362563b8e056fba9207e051b3c0a33ab6509ad0e464b759d2921719df2d942",
+  "crc32c/c_expert": "181e4928e9b014d95b150f4d7968e6ee46581d10349e1e00fc98a2d203b08970",
+  "crc32c/rust": "4d204703f8448b3db33caf35c009fd7230bc4ffa185fb511c947f101d94841a7",
+  "crc32c/zig": "204e007dc8d5bd1a2554dce0a06bd2fcd22b43e0321c83d5f738721731f4aec3",
+  "crc32c/lean_stock": "7e115b4f58e517d8d32ef8add9eef4e650aa417600980878cecfd1e189981b73",
+  "crc32c/lean_native": "8d5ff96157aabad50d80647cc0f957d4700c3ac74778f0f5d0a5dbab3d45a7a0",
+  "crc32c/lean_native_hybrid": "807436c8709be8d90e6b85d7f8564aedd611522972734e63b76db707f571a993",
+  "crc32c/lean_native_kernels": "6bd7156455a96c5708ad7eb6dfb716b231d69094d28f8b7427031cb9afc0d713",
+  "nqueens/c_naive": "72bf55a5300c9c6b8d7a560109f37ff4f19a405d7f780f571f734e6a1169ba8d",
+  "nqueens/c_expert": "79b00e55b2e3681d43420735bb62666c44c01c86b3173c9cf9c4870924ce3335",
+  "nqueens/rust": "20a0f81b36fe48f2d1690f98df708f8653493881e17eaa33ef1f6d24a8a0a02c",
+  "nqueens/zig": "b91857e56b110388f276bcccbf2c2c065dcffc825275e652d8543aadf8e6470b",
+  "nqueens/lean_stock": "fd27abdcb4d1bf4ae6de2e59b289c074f88973c34198e80eacf4e995f714f28f",
+  "nqueens/lean_native": "02f3be7e59f3db23d65b739acdb33d848425dccb0b7f9bc760d9214894f84d5c",
+  "nqueens/lean_native_hybrid": "8d4d689f8bc43f11df238b8b348bd79d02614dc563c0cf4fe7ed5cc3da24aad7",
+  "nqueens/lean_native_kernels": "cb12cbf4525ac513b5109a5dc0c447b36e4fcb96c9fc9b6643c7b33041f8db17",
+  "expr_trees/c_naive": "eaac38dd20e5c1ee4012b64a2b7335680826065c2f61cac2dd72454531bb5a12",
+  "expr_trees/c_expert": "b9455a31a8669ec0559a2d9c950aaff5f888c805ea283a9a4b0468af39e54a0c",
+  "expr_trees/rust": "f0aa31c4e8e6816f3ccdb0fc1374e7f8ae43db75baab4b1c1f7d5e843dd1302b",
+  "expr_trees/zig": "7ddfb9cf4a8031012d4fcbbf346263e167dfb2690bca3680394caf54673ba0a3",
+  "expr_trees/lean_stock": "3795e070ad32db7841110e0d9f6899baeb4397e02d59279d92480194ea975374",
+  "expr_trees/lean_native": "3372de7b1da759fc7d2d659111292c9430f05645b84502d26993f924c3a9d475",
+  "expr_trees/lean_native_kernels": "0c1a65874d54580a21dad268ec941f5a077f1c16efe0431c73116a214a75c31c"
+ },
+ "failed": {
+  "expr_trees/lean_native_hybrid": "unexpected bound variable #0"
+ },
+ "commands": {
+  "divisor_sum/c_naive": [
+   "/nix/store/ziink854mikn559fl635jri6bj5vhzcn-clang-23.1.5/bin/clang -O3 -mcpu=cortex-x925+crc+aes+sha2+sha3 -pthread -lm ./programs/divisor_sum/naive.c -o ./build/divisor_sum.c_naive"
+  ],
+  "divisor_sum/c_expert": [
+   "/nix/store/ziink854mikn559fl635jri6bj5vhzcn-clang-23.1.5/bin/clang -O3 -mcpu=cortex-x925+crc+aes+sha2+sha3 -pthread -lm ./programs/divisor_sum/expert.c -o ./build/divisor_sum.c_expert"
+  ],
+  "divisor_sum/rust": [
+   "rustc -C opt-level=3 -C target-cpu=cortex-x925 -C codegen-units=1 -o ./build/divisor_sum.rust ./programs/divisor_sum/naive.rs"
+  ],
+  "divisor_sum/zig": [
+   "zig build-exe -O ReleaseFast -mcpu=cortex_x925 -lc --dep harness -Mroot=./programs/divisor_sum/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/divisor_sum.zig"
+  ],
+  "divisor_sum/lean_stock": [
+   "/var/lib/spark-admin/jobs/caches/elan/toolchains/leanprover--lean4---v4.37.1/bin/lean -c ./build/divisor_sum.lean.c ./build/divisor_sum.lean",
+   "/var/lib/spark-admin/jobs/caches/elan/toolchains/leanprover--lean4---v4.37.1/bin/leanc -O3 -DNDEBUG -mcpu=cortex-x925 -o ./build/divisor_sum.lean_stock ./build/divisor_sum.lean.c"
+  ],
+  "divisor_sum/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/divisor_sum.lean -o ./build/divisor_sum.lean_native --backend=hybrid --lto=thin --enable-dataflow --no-kernel --backend-receipt ./build/divisor_sum.receipt.json"
+  ],
+  "divisor_sum/lean_native_hybrid": [
+   "$LANES_DIR/lean_native_hybrid/.lake/build/bin/lean-native build-exe ./build/divisor_sum.lean -o ./build/divisor_sum.lean_native_hybrid --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/divisor_sum.lean_native_hybrid.receipt.json"
+  ],
+  "divisor_sum/lean_native_kernels": [
+   "$LANES_DIR/lean_native_kernels/.lake/build/bin/lean-native build-exe ./build/divisor_sum.lean -o ./build/divisor_sum.lean_native_kernels --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/divisor_sum.lean_native_kernels.receipt.json"
+  ],
+  "walsh_hadamard/c_naive": [
+   "/nix/store/ziink854mikn559fl635jri6bj5vhzcn-clang-23.1.5/bin/clang -O3 -mcpu=cortex-x925+crc+aes+sha2+sha3 -pthread -lm ./programs/walsh_hadamard/naive.c -o ./build/walsh_hadamard.c_naive"
+  ],
+  "walsh_hadamard/c_expert": [
+   "/nix/store/ziink854mikn559fl635jri6bj5vhzcn-clang-23.1.5/bin/clang -O3 -mcpu=cortex-x925+crc+aes+sha2+sha3 -pthread -lm ./programs/walsh_hadamard/expert.c -o ./build/walsh_hadamard.c_expert"
+  ],
+  "walsh_hadamard/rust": [
+   "rustc -C opt-level=3 -C target-cpu=cortex-x925 -C codegen-units=1 -o ./build/walsh_hadamard.rust ./programs/walsh_hadamard/naive.rs"
+  ],
+  "walsh_hadamard/zig": [
+   "zig build-exe -O ReleaseFast -mcpu=cortex_x925 -lc --dep harness -Mroot=./programs/walsh_hadamard/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/walsh_hadamard.zig"
+  ],
+  "walsh_hadamard/lean_stock": [
+   "/var/lib/spark-admin/jobs/caches/elan/toolchains/leanprover--lean4---v4.37.1/bin/lean -c ./build/walsh_hadamard.lean.c ./build/walsh_hadamard.lean",
+   "/var/lib/spark-admin/jobs/caches/elan/toolchains/leanprover--lean4---v4.37.1/bin/leanc -O3 -DNDEBUG -mcpu=cortex-x925 -o ./build/walsh_hadamard.lean_stock ./build/walsh_hadamard.lean.c"
+  ],
+  "walsh_hadamard/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/walsh_hadamard.lean -o ./build/walsh_hadamard.lean_native --backend=hybrid --lto=thin --enable-dataflow --no-kernel --backend-receipt ./build/walsh_hadamard.receipt.json"
+  ],
+  "walsh_hadamard/lean_native_hybrid": [
+   "$LANES_DIR/lean_native_hybrid/.lake/build/bin/lean-native build-exe ./build/walsh_hadamard.lean -o ./build/walsh_hadamard.lean_native_hybrid --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/walsh_hadamard.lean_native_hybrid.receipt.json"
+  ],
+  "walsh_hadamard/lean_native_kernels": [
+   "$LANES_DIR/lean_native_kernels/.lake/build/bin/lean-native build-exe ./build/walsh_hadamard.lean -o ./build/walsh_hadamard.lean_native_kernels --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/walsh_hadamard.lean_native_kernels.receipt.json"
+  ],
+  "max_subarray/c_naive": [
+   "/nix/store/ziink854mikn559fl635jri6bj5vhzcn-clang-23.1.5/bin/clang -O3 -mcpu=cortex-x925+crc+aes+sha2+sha3 -pthread -lm ./programs/max_subarray/naive.c -o ./build/max_subarray.c_naive"
+  ],
+  "max_subarray/c_expert": [
+   "/nix/store/ziink854mikn559fl635jri6bj5vhzcn-clang-23.1.5/bin/clang -O3 -mcpu=cortex-x925+crc+aes+sha2+sha3 -pthread -lm ./programs/max_subarray/expert.c -o ./build/max_subarray.c_expert"
+  ],
+  "max_subarray/rust": [
+   "rustc -C opt-level=3 -C target-cpu=cortex-x925 -C codegen-units=1 -o ./build/max_subarray.rust ./programs/max_subarray/naive.rs"
+  ],
+  "max_subarray/zig": [
+   "zig build-exe -O ReleaseFast -mcpu=cortex_x925 -lc --dep harness -Mroot=./programs/max_subarray/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/max_subarray.zig"
+  ],
+  "max_subarray/lean_stock": [
+   "/var/lib/spark-admin/jobs/caches/elan/toolchains/leanprover--lean4---v4.37.1/bin/lean -c ./build/max_subarray.lean.c ./build/max_subarray.lean",
+   "/var/lib/spark-admin/jobs/caches/elan/toolchains/leanprover--lean4---v4.37.1/bin/leanc -O3 -DNDEBUG -mcpu=cortex-x925 -o ./build/max_subarray.lean_stock ./build/max_subarray.lean.c"
+  ],
+  "max_subarray/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/max_subarray.lean -o ./build/max_subarray.lean_native --backend=hybrid --lto=thin --enable-dataflow --no-kernel --backend-receipt ./build/max_subarray.receipt.json"
+  ],
+  "max_subarray/lean_native_hybrid": [
+   "$LANES_DIR/lean_native_hybrid/.lake/build/bin/lean-native build-exe ./build/max_subarray.lean -o ./build/max_subarray.lean_native_hybrid --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/max_subarray.lean_native_hybrid.receipt.json"
+  ],
+  "max_subarray/lean_native_kernels": [
+   "$LANES_DIR/lean_native_kernels/.lake/build/bin/lean-native build-exe ./build/max_subarray.lean -o ./build/max_subarray.lean_native_kernels --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/max_subarray.lean_native_kernels.receipt.json"
+  ],
+  "pipeline/c_naive": [
+   "/nix/store/ziink854mikn559fl635jri6bj5vhzcn-clang-23.1.5/bin/clang -O3 -mcpu=cortex-x925+crc+aes+sha2+sha3 -pthread -lm ./programs/pipeline/naive.c -o ./build/pipeline.c_naive"
+  ],
+  "pipeline/c_expert": [
+   "/nix/store/ziink854mikn559fl635jri6bj5vhzcn-clang-23.1.5/bin/clang -O3 -mcpu=cortex-x925+crc+aes+sha2+sha3 -pthread -lm ./programs/pipeline/expert.c -o ./build/pipeline.c_expert"
+  ],
+  "pipeline/rust": [
+   "rustc -C opt-level=3 -C target-cpu=cortex-x925 -C codegen-units=1 -o ./build/pipeline.rust ./programs/pipeline/naive.rs"
+  ],
+  "pipeline/zig": [
+   "zig build-exe -O ReleaseFast -mcpu=cortex_x925 -lc --dep harness -Mroot=./programs/pipeline/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/pipeline.zig"
+  ],
+  "pipeline/lean_stock": [
+   "/var/lib/spark-admin/jobs/caches/elan/toolchains/leanprover--lean4---v4.37.1/bin/lean -c ./build/pipeline.lean.c ./build/pipeline.lean",
+   "/var/lib/spark-admin/jobs/caches/elan/toolchains/leanprover--lean4---v4.37.1/bin/leanc -O3 -DNDEBUG -mcpu=cortex-x925 -o ./build/pipeline.lean_stock ./build/pipeline.lean.c"
+  ],
+  "pipeline/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/pipeline.lean -o ./build/pipeline.lean_native --backend=hybrid --lto=thin --enable-dataflow --no-kernel --backend-receipt ./build/pipeline.receipt.json"
+  ],
+  "pipeline/lean_native_hybrid": [
+   "$LANES_DIR/lean_native_hybrid/.lake/build/bin/lean-native build-exe ./build/pipeline.lean -o ./build/pipeline.lean_native_hybrid --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/pipeline.lean_native_hybrid.receipt.json"
+  ],
+  "pipeline/lean_native_kernels": [
+   "$LANES_DIR/lean_native_kernels/.lake/build/bin/lean-native build-exe ./build/pipeline.lean -o ./build/pipeline.lean_native_kernels --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/pipeline.lean_native_kernels.receipt.json"
+  ],
+  "chacha20/c_naive": [
+   "/nix/store/ziink854mikn559fl635jri6bj5vhzcn-clang-23.1.5/bin/clang -O3 -mcpu=cortex-x925+crc+aes+sha2+sha3 -pthread -lm ./programs/chacha20/naive.c -o ./build/chacha20.c_naive"
+  ],
+  "chacha20/c_expert": [
+   "/nix/store/ziink854mikn559fl635jri6bj5vhzcn-clang-23.1.5/bin/clang -O3 -mcpu=cortex-x925+crc+aes+sha2+sha3 -pthread -lm ./programs/chacha20/expert.c -o ./build/chacha20.c_expert"
+  ],
+  "chacha20/rust": [
+   "rustc -C opt-level=3 -C target-cpu=cortex-x925 -C codegen-units=1 -o ./build/chacha20.rust ./programs/chacha20/naive.rs"
+  ],
+  "chacha20/zig": [
+   "zig build-exe -O ReleaseFast -mcpu=cortex_x925 -lc --dep harness -Mroot=./programs/chacha20/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/chacha20.zig"
+  ],
+  "chacha20/lean_stock": [
+   "/var/lib/spark-admin/jobs/caches/elan/toolchains/leanprover--lean4---v4.37.1/bin/lean -c ./build/chacha20.lean.c ./build/chacha20.lean",
+   "/var/lib/spark-admin/jobs/caches/elan/toolchains/leanprover--lean4---v4.37.1/bin/leanc -O3 -DNDEBUG -mcpu=cortex-x925 -o ./build/chacha20.lean_stock ./build/chacha20.lean.c"
+  ],
+  "chacha20/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/chacha20.lean -o ./build/chacha20.lean_native --backend=hybrid --lto=thin --enable-dataflow --no-kernel --backend-receipt ./build/chacha20.receipt.json"
+  ],
+  "chacha20/lean_native_hybrid": [
+   "$LANES_DIR/lean_native_hybrid/.lake/build/bin/lean-native build-exe ./build/chacha20.lean -o ./build/chacha20.lean_native_hybrid --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/chacha20.lean_native_hybrid.receipt.json"
+  ],
+  "chacha20/lean_native_kernels": [
+   "$LANES_DIR/lean_native_kernels/.lake/build/bin/lean-native build-exe ./build/chacha20.lean -o ./build/chacha20.lean_native_kernels --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/chacha20.lean_native_kernels.receipt.json"
+  ],
+  "chacha20/cuda": [
+   "nvcc -O3 -std=c++17 --extended-lambda -arch=sm_121 -Xcompiler -Wno-unused-function -o ./build/chacha20.cuda ./programs/chacha20/expert.cu"
+  ],
+  "matmul/c_naive": [
+   "/nix/store/ziink854mikn559fl635jri6bj5vhzcn-clang-23.1.5/bin/clang -O3 -mcpu=cortex-x925+crc+aes+sha2+sha3 -pthread -lm ./programs/matmul/naive.c -o ./build/matmul.c_naive"
+  ],
+  "matmul/c_expert": [
+   "/nix/store/ziink854mikn559fl635jri6bj5vhzcn-clang-23.1.5/bin/clang -O3 -mcpu=cortex-x925+crc+aes+sha2+sha3 -pthread -lm ./programs/matmul/expert.c -o ./build/matmul.c_expert"
+  ],
+  "matmul/rust": [
+   "rustc -C opt-level=3 -C target-cpu=cortex-x925 -C codegen-units=1 -o ./build/matmul.rust ./programs/matmul/naive.rs"
+  ],
+  "matmul/zig": [
+   "zig build-exe -O ReleaseFast -mcpu=cortex_x925 -lc --dep harness -Mroot=./programs/matmul/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/matmul.zig"
+  ],
+  "matmul/lean_stock": [
+   "/var/lib/spark-admin/jobs/caches/elan/toolchains/leanprover--lean4---v4.37.1/bin/lean -c ./build/matmul.lean.c ./build/matmul.lean",
+   "/var/lib/spark-admin/jobs/caches/elan/toolchains/leanprover--lean4---v4.37.1/bin/leanc -O3 -DNDEBUG -mcpu=cortex-x925 -o ./build/matmul.lean_stock ./build/matmul.lean.c"
+  ],
+  "matmul/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/matmul.lean -o ./build/matmul.lean_native --backend=hybrid --lto=thin --enable-dataflow --no-kernel --backend-receipt ./build/matmul.receipt.json"
+  ],
+  "matmul/lean_native_hybrid": [
+   "$LANES_DIR/lean_native_hybrid/.lake/build/bin/lean-native build-exe ./build/matmul.lean -o ./build/matmul.lean_native_hybrid --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/matmul.lean_native_hybrid.receipt.json"
+  ],
+  "matmul/lean_native_kernels": [
+   "$LANES_DIR/lean_native_kernels/.lake/build/bin/lean-native build-exe ./build/matmul.lean -o ./build/matmul.lean_native_kernels --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/matmul.lean_native_kernels.receipt.json"
+  ],
+  "matmul/cuda": [
+   "nvcc -O3 -std=c++17 --extended-lambda -arch=sm_121 -Xcompiler -Wno-unused-function -o ./build/matmul.cuda ./programs/matmul/expert.cu"
+  ],
+  "life/c_naive": [
+   "/nix/store/ziink854mikn559fl635jri6bj5vhzcn-clang-23.1.5/bin/clang -O3 -mcpu=cortex-x925+crc+aes+sha2+sha3 -pthread -lm ./programs/life/naive.c -o ./build/life.c_naive"
+  ],
+  "life/c_expert": [
+   "/nix/store/ziink854mikn559fl635jri6bj5vhzcn-clang-23.1.5/bin/clang -O3 -mcpu=cortex-x925+crc+aes+sha2+sha3 -pthread -lm ./programs/life/expert.c -o ./build/life.c_expert"
+  ],
+  "life/rust": [
+   "rustc -C opt-level=3 -C target-cpu=cortex-x925 -C codegen-units=1 -o ./build/life.rust ./programs/life/naive.rs"
+  ],
+  "life/zig": [
+   "zig build-exe -O ReleaseFast -mcpu=cortex_x925 -lc --dep harness -Mroot=./programs/life/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/life.zig"
+  ],
+  "life/lean_stock": [
+   "/var/lib/spark-admin/jobs/caches/elan/toolchains/leanprover--lean4---v4.37.1/bin/lean -c ./build/life.lean.c ./build/life.lean",
+   "/var/lib/spark-admin/jobs/caches/elan/toolchains/leanprover--lean4---v4.37.1/bin/leanc -O3 -DNDEBUG -mcpu=cortex-x925 -o ./build/life.lean_stock ./build/life.lean.c"
+  ],
+  "life/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/life.lean -o ./build/life.lean_native --backend=hybrid --lto=thin --enable-dataflow --no-kernel --backend-receipt ./build/life.receipt.json"
+  ],
+  "life/lean_native_hybrid": [
+   "$LANES_DIR/lean_native_hybrid/.lake/build/bin/lean-native build-exe ./build/life.lean -o ./build/life.lean_native_hybrid --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/life.lean_native_hybrid.receipt.json"
+  ],
+  "life/lean_native_kernels": [
+   "$LANES_DIR/lean_native_kernels/.lake/build/bin/lean-native build-exe ./build/life.lean -o ./build/life.lean_native_kernels --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/life.lean_native_kernels.receipt.json"
+  ],
+  "life/cuda": [
+   "nvcc -O3 -std=c++17 --extended-lambda -arch=sm_121 -Xcompiler -Wno-unused-function -o ./build/life.cuda ./programs/life/expert.cu"
+  ],
+  "histogram/c_naive": [
+   "/nix/store/ziink854mikn559fl635jri6bj5vhzcn-clang-23.1.5/bin/clang -O3 -mcpu=cortex-x925+crc+aes+sha2+sha3 -pthread -lm ./programs/histogram/naive.c -o ./build/histogram.c_naive"
+  ],
+  "histogram/c_expert": [
+   "/nix/store/ziink854mikn559fl635jri6bj5vhzcn-clang-23.1.5/bin/clang -O3 -mcpu=cortex-x925+crc+aes+sha2+sha3 -pthread -lm ./programs/histogram/expert.c -o ./build/histogram.c_expert"
+  ],
+  "histogram/rust": [
+   "rustc -C opt-level=3 -C target-cpu=cortex-x925 -C codegen-units=1 -o ./build/histogram.rust ./programs/histogram/naive.rs"
+  ],
+  "histogram/zig": [
+   "zig build-exe -O ReleaseFast -mcpu=cortex_x925 -lc --dep harness -Mroot=./programs/histogram/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/histogram.zig"
+  ],
+  "histogram/lean_stock": [
+   "/var/lib/spark-admin/jobs/caches/elan/toolchains/leanprover--lean4---v4.37.1/bin/lean -c ./build/histogram.lean.c ./build/histogram.lean",
+   "/var/lib/spark-admin/jobs/caches/elan/toolchains/leanprover--lean4---v4.37.1/bin/leanc -O3 -DNDEBUG -mcpu=cortex-x925 -o ./build/histogram.lean_stock ./build/histogram.lean.c"
+  ],
+  "histogram/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/histogram.lean -o ./build/histogram.lean_native --backend=hybrid --lto=thin --enable-dataflow --no-kernel --backend-receipt ./build/histogram.receipt.json"
+  ],
+  "histogram/lean_native_hybrid": [
+   "$LANES_DIR/lean_native_hybrid/.lake/build/bin/lean-native build-exe ./build/histogram.lean -o ./build/histogram.lean_native_hybrid --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/histogram.lean_native_hybrid.receipt.json"
+  ],
+  "histogram/lean_native_kernels": [
+   "$LANES_DIR/lean_native_kernels/.lake/build/bin/lean-native build-exe ./build/histogram.lean -o ./build/histogram.lean_native_kernels --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/histogram.lean_native_kernels.receipt.json"
+  ],
+  "histogram/cuda": [
+   "nvcc -O3 -std=c++17 --extended-lambda -arch=sm_121 -Xcompiler -Wno-unused-function -o ./build/histogram.cuda ./programs/histogram/expert.cu"
+  ],
+  "compaction/c_naive": [
+   "/nix/store/ziink854mikn559fl635jri6bj5vhzcn-clang-23.1.5/bin/clang -O3 -mcpu=cortex-x925+crc+aes+sha2+sha3 -pthread -lm ./programs/compaction/naive.c -o ./build/compaction.c_naive"
+  ],
+  "compaction/c_expert": [
+   "/nix/store/ziink854mikn559fl635jri6bj5vhzcn-clang-23.1.5/bin/clang -O3 -mcpu=cortex-x925+crc+aes+sha2+sha3 -pthread -lm ./programs/compaction/expert.c -o ./build/compaction.c_expert"
+  ],
+  "compaction/rust": [
+   "rustc -C opt-level=3 -C target-cpu=cortex-x925 -C codegen-units=1 -o ./build/compaction.rust ./programs/compaction/naive.rs"
+  ],
+  "compaction/zig": [
+   "zig build-exe -O ReleaseFast -mcpu=cortex_x925 -lc --dep harness -Mroot=./programs/compaction/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/compaction.zig"
+  ],
+  "compaction/lean_stock": [
+   "/var/lib/spark-admin/jobs/caches/elan/toolchains/leanprover--lean4---v4.37.1/bin/lean -c ./build/compaction.lean.c ./build/compaction.lean",
+   "/var/lib/spark-admin/jobs/caches/elan/toolchains/leanprover--lean4---v4.37.1/bin/leanc -O3 -DNDEBUG -mcpu=cortex-x925 -o ./build/compaction.lean_stock ./build/compaction.lean.c"
+  ],
+  "compaction/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/compaction.lean -o ./build/compaction.lean_native --backend=hybrid --lto=thin --enable-dataflow --no-kernel --backend-receipt ./build/compaction.receipt.json"
+  ],
+  "compaction/lean_native_hybrid": [
+   "$LANES_DIR/lean_native_hybrid/.lake/build/bin/lean-native build-exe ./build/compaction.lean -o ./build/compaction.lean_native_hybrid --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/compaction.lean_native_hybrid.receipt.json"
+  ],
+  "compaction/lean_native_kernels": [
+   "$LANES_DIR/lean_native_kernels/.lake/build/bin/lean-native build-exe ./build/compaction.lean -o ./build/compaction.lean_native_kernels --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/compaction.lean_native_kernels.receipt.json"
+  ],
+  "compaction/cuda": [
+   "nvcc -O3 -std=c++17 --extended-lambda -arch=sm_121 -Xcompiler -Wno-unused-function -o ./build/compaction.cuda ./programs/compaction/expert.cu"
+  ],
+  "lower_bound/c_naive": [
+   "/nix/store/ziink854mikn559fl635jri6bj5vhzcn-clang-23.1.5/bin/clang -O3 -mcpu=cortex-x925+crc+aes+sha2+sha3 -pthread -lm ./programs/lower_bound/naive.c -o ./build/lower_bound.c_naive"
+  ],
+  "lower_bound/c_expert": [
+   "/nix/store/ziink854mikn559fl635jri6bj5vhzcn-clang-23.1.5/bin/clang -O3 -mcpu=cortex-x925+crc+aes+sha2+sha3 -pthread -lm ./programs/lower_bound/expert.c -o ./build/lower_bound.c_expert"
+  ],
+  "lower_bound/rust": [
+   "rustc -C opt-level=3 -C target-cpu=cortex-x925 -C codegen-units=1 -o ./build/lower_bound.rust ./programs/lower_bound/naive.rs"
+  ],
+  "lower_bound/zig": [
+   "zig build-exe -O ReleaseFast -mcpu=cortex_x925 -lc --dep harness -Mroot=./programs/lower_bound/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/lower_bound.zig"
+  ],
+  "lower_bound/lean_stock": [
+   "/var/lib/spark-admin/jobs/caches/elan/toolchains/leanprover--lean4---v4.37.1/bin/lean -c ./build/lower_bound.lean.c ./build/lower_bound.lean",
+   "/var/lib/spark-admin/jobs/caches/elan/toolchains/leanprover--lean4---v4.37.1/bin/leanc -O3 -DNDEBUG -mcpu=cortex-x925 -o ./build/lower_bound.lean_stock ./build/lower_bound.lean.c"
+  ],
+  "lower_bound/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/lower_bound.lean -o ./build/lower_bound.lean_native --backend=hybrid --lto=thin --enable-dataflow --no-kernel --backend-receipt ./build/lower_bound.receipt.json"
+  ],
+  "lower_bound/lean_native_hybrid": [
+   "$LANES_DIR/lean_native_hybrid/.lake/build/bin/lean-native build-exe ./build/lower_bound.lean -o ./build/lower_bound.lean_native_hybrid --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/lower_bound.lean_native_hybrid.receipt.json"
+  ],
+  "lower_bound/lean_native_kernels": [
+   "$LANES_DIR/lean_native_kernels/.lake/build/bin/lean-native build-exe ./build/lower_bound.lean -o ./build/lower_bound.lean_native_kernels --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/lower_bound.lean_native_kernels.receipt.json"
+  ],
+  "crc32c/c_naive": [
+   "/nix/store/ziink854mikn559fl635jri6bj5vhzcn-clang-23.1.5/bin/clang -O3 -mcpu=cortex-x925+crc+aes+sha2+sha3 -pthread -lm ./programs/crc32c/naive.c -o ./build/crc32c.c_naive"
+  ],
+  "crc32c/c_expert": [
+   "/nix/store/ziink854mikn559fl635jri6bj5vhzcn-clang-23.1.5/bin/clang -O3 -mcpu=cortex-x925+crc+aes+sha2+sha3 -pthread -lm ./programs/crc32c/expert.c -o ./build/crc32c.c_expert"
+  ],
+  "crc32c/rust": [
+   "rustc -C opt-level=3 -C target-cpu=cortex-x925 -C codegen-units=1 -o ./build/crc32c.rust ./programs/crc32c/naive.rs"
+  ],
+  "crc32c/zig": [
+   "zig build-exe -O ReleaseFast -mcpu=cortex_x925 -lc --dep harness -Mroot=./programs/crc32c/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/crc32c.zig"
+  ],
+  "crc32c/lean_stock": [
+   "/var/lib/spark-admin/jobs/caches/elan/toolchains/leanprover--lean4---v4.37.1/bin/lean -c ./build/crc32c.lean.c ./build/crc32c.lean",
+   "/var/lib/spark-admin/jobs/caches/elan/toolchains/leanprover--lean4---v4.37.1/bin/leanc -O3 -DNDEBUG -mcpu=cortex-x925 -o ./build/crc32c.lean_stock ./build/crc32c.lean.c"
+  ],
+  "crc32c/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/crc32c.lean -o ./build/crc32c.lean_native --backend=hybrid --lto=thin --enable-dataflow --no-kernel --backend-receipt ./build/crc32c.receipt.json"
+  ],
+  "crc32c/lean_native_hybrid": [
+   "$LANES_DIR/lean_native_hybrid/.lake/build/bin/lean-native build-exe ./build/crc32c.lean -o ./build/crc32c.lean_native_hybrid --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/crc32c.lean_native_hybrid.receipt.json"
+  ],
+  "crc32c/lean_native_kernels": [
+   "$LANES_DIR/lean_native_kernels/.lake/build/bin/lean-native build-exe ./build/crc32c.lean -o ./build/crc32c.lean_native_kernels --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/crc32c.lean_native_kernels.receipt.json"
+  ],
+  "nqueens/c_naive": [
+   "/nix/store/ziink854mikn559fl635jri6bj5vhzcn-clang-23.1.5/bin/clang -O3 -mcpu=cortex-x925+crc+aes+sha2+sha3 -pthread -lm ./programs/nqueens/naive.c -o ./build/nqueens.c_naive"
+  ],
+  "nqueens/c_expert": [
+   "/nix/store/ziink854mikn559fl635jri6bj5vhzcn-clang-23.1.5/bin/clang -O3 -mcpu=cortex-x925+crc+aes+sha2+sha3 -pthread -lm ./programs/nqueens/expert.c -o ./build/nqueens.c_expert"
+  ],
+  "nqueens/rust": [
+   "rustc -C opt-level=3 -C target-cpu=cortex-x925 -C codegen-units=1 -o ./build/nqueens.rust ./programs/nqueens/naive.rs"
+  ],
+  "nqueens/zig": [
+   "zig build-exe -O ReleaseFast -mcpu=cortex_x925 -lc --dep harness -Mroot=./programs/nqueens/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/nqueens.zig"
+  ],
+  "nqueens/lean_stock": [
+   "/var/lib/spark-admin/jobs/caches/elan/toolchains/leanprover--lean4---v4.37.1/bin/lean -c ./build/nqueens.lean.c ./build/nqueens.lean",
+   "/var/lib/spark-admin/jobs/caches/elan/toolchains/leanprover--lean4---v4.37.1/bin/leanc -O3 -DNDEBUG -mcpu=cortex-x925 -o ./build/nqueens.lean_stock ./build/nqueens.lean.c"
+  ],
+  "nqueens/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/nqueens.lean -o ./build/nqueens.lean_native --backend=hybrid --lto=thin --enable-dataflow --no-kernel --backend-receipt ./build/nqueens.receipt.json"
+  ],
+  "nqueens/lean_native_hybrid": [
+   "$LANES_DIR/lean_native_hybrid/.lake/build/bin/lean-native build-exe ./build/nqueens.lean -o ./build/nqueens.lean_native_hybrid --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/nqueens.lean_native_hybrid.receipt.json"
+  ],
+  "nqueens/lean_native_kernels": [
+   "$LANES_DIR/lean_native_kernels/.lake/build/bin/lean-native build-exe ./build/nqueens.lean -o ./build/nqueens.lean_native_kernels --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/nqueens.lean_native_kernels.receipt.json"
+  ],
+  "expr_trees/c_naive": [
+   "/nix/store/ziink854mikn559fl635jri6bj5vhzcn-clang-23.1.5/bin/clang -O3 -mcpu=cortex-x925+crc+aes+sha2+sha3 -pthread -lm ./programs/expr_trees/naive.c -o ./build/expr_trees.c_naive"
+  ],
+  "expr_trees/c_expert": [
+   "/nix/store/ziink854mikn559fl635jri6bj5vhzcn-clang-23.1.5/bin/clang -O3 -mcpu=cortex-x925+crc+aes+sha2+sha3 -pthread -lm ./programs/expr_trees/expert.c -o ./build/expr_trees.c_expert"
+  ],
+  "expr_trees/rust": [
+   "rustc -C opt-level=3 -C target-cpu=cortex-x925 -C codegen-units=1 -o ./build/expr_trees.rust ./programs/expr_trees/naive.rs"
+  ],
+  "expr_trees/zig": [
+   "zig build-exe -O ReleaseFast -mcpu=cortex_x925 -lc --dep harness -Mroot=./programs/expr_trees/naive.zig -Mharness=./common/harness.zig -femit-bin=./build/expr_trees.zig"
+  ],
+  "expr_trees/lean_stock": [
+   "/var/lib/spark-admin/jobs/caches/elan/toolchains/leanprover--lean4---v4.37.1/bin/lean -c ./build/expr_trees.lean.c ./build/expr_trees.lean",
+   "/var/lib/spark-admin/jobs/caches/elan/toolchains/leanprover--lean4---v4.37.1/bin/leanc -O3 -DNDEBUG -mcpu=cortex-x925 -o ./build/expr_trees.lean_stock ./build/expr_trees.lean.c"
+  ],
+  "expr_trees/lean_native": [
+   "$LEAN_NATIVE_DIR/.lake/build/bin/lean-native build-exe ./build/expr_trees.lean -o ./build/expr_trees.lean_native --backend=hybrid --lto=thin --enable-dataflow --no-kernel --backend-receipt ./build/expr_trees.receipt.json"
+  ],
+  "expr_trees/lean_native_hybrid": [
+   "$LANES_DIR/lean_native_hybrid/.lake/build/bin/lean-native build-exe ./build/expr_trees.lean -o ./build/expr_trees.lean_native_hybrid --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/expr_trees.lean_native_hybrid.receipt.json"
+  ],
+  "expr_trees/lean_native_kernels": [
+   "$LANES_DIR/lean_native_kernels/.lake/build/bin/lean-native build-exe ./build/expr_trees.lean -o ./build/expr_trees.lean_native_kernels --backend=hybrid --lto=thin --enable-dataflow --backend-receipt ./build/expr_trees.lean_native_kernels.receipt.json"
+  ]
+ },
+ "cells": [
+  {
+   "program": "divisor_sum",
+   "cell": "small-1core",
+   "n": 1000000,
+   "cpus": [
+    5
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0012,
+   "digest": "7631827259811159426",
+   "dropped": [
+    "lean_native_hybrid: other work took 9% of a pinned core"
+   ],
+   "load1": [
+    2.81,
+    2.81,
+    2.81,
+    2.81,
+    2.81,
+    2.81,
+    2.81,
+    2.81,
+    2.81,
+    2.81,
+    2.81
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 919916.8571428572,
+     "samples_ns": [
+      919201.4285714285,
+      922819.7142857143,
+      923066.7142857143,
+      917933.0,
+      913489.4285714285,
+      921747.8571428572,
+      919526.0,
+      919916.8571428572,
+      922259.8571428572,
+      916710.0,
+      928058.7142857143
+     ]
+    },
+    "rust": {
+     "median_ns": 911580.8571428572,
+     "samples_ns": [
+      916593.4285714285,
+      920131.8571428572,
+      909352.2857142857,
+      909126.1428571428,
+      909304.2857142857,
+      911580.8571428572,
+      909848.2857142857,
+      911757.0,
+      917670.1428571428,
+      916790.0,
+      910657.4285714285
+     ]
+    },
+    "zig": {
+     "median_ns": 1565080.7142857143,
+     "samples_ns": [
+      1558175.5714285714,
+      1564664.7142857143,
+      1565741.2857142857,
+      1565624.7142857143,
+      1562365.2857142857,
+      1565080.7142857143,
+      1562865.857142857,
+      1561067.0,
+      1565208.857142857,
+      1567979.0,
+      1569103.7142857143
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 1630310.7142857143,
+     "samples_ns": [
+      1633126.7142857143,
+      1637426.2857142857,
+      1629081.0,
+      1630310.7142857143,
+      1622610.142857143,
+      1630905.0,
+      1612850.0,
+      1629599.857142857,
+      1634543.857142857,
+      1630886.7142857143,
+      1629970.2857142857
+     ]
+    },
+    "lean_native": {
+     "median_ns": 1563302.4285714286,
+     "samples_ns": [
+      1558923.0,
+      1561256.7142857143,
+      1563302.4285714286,
+      1559563.0,
+      1560907.0,
+      1566776.857142857,
+      1568621.4285714286,
+      1566045.2857142857,
+      1567327.7142857143,
+      1564029.2857142857,
+      1558559.5714285714
+     ]
+    },
+    "lean_native_hybrid": {
+     "median_ns": 1622838.7142857143,
+     "samples_ns": [
+      1608644.2857142857,
+      1641010.142857143,
+      1596374.5714285714,
+      1634445.7142857143,
+      1622838.7142857143,
+      1619204.4285714286,
+      1627268.4285714286,
+      1618777.0,
+      1627275.2857142857,
+      1625833.0,
+      1614473.0
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 258.2857142857143,
+     "samples_ns": [
+      269.7142857142857,
+      256.0,
+      233.14285714285714,
+      269.7142857142857,
+      249.14285714285714,
+      260.57142857142856,
+      265.14285714285717,
+      256.0,
+      253.71428571428572,
+      262.85714285714283,
+      258.2857142857143
+     ]
+    },
+    "c_expert": {
+     "median_ns": 144.0,
+     "samples_ns": [
+      160.0,
+      130.28571428571428,
+      141.71428571428572,
+      130.28571428571428,
+      155.42857142857142,
+      134.85714285714286,
+      160.0,
+      162.28571428571428,
+      150.85714285714286,
+      141.71428571428572,
+      144.0
+     ]
+    },
+    "python": {
+     "median_ns": 32280949.0,
+     "samples_ns": [
+      34809904.0,
+      32238196.0,
+      32540550.0,
+      32273445.0,
+      32379173.0,
+      32240629.0,
+      32281413.0,
+      32375990.0,
+      32263685.0,
+      32280949.0,
+      32272758.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "walsh_hadamard",
+   "cell": "small-1core",
+   "n": 1024,
+   "cpus": [
+    5
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.003,
+   "digest": "11315007010150915885",
+   "dropped": [],
+   "load1": [
+    2.81,
+    2.81,
+    2.67,
+    2.67,
+    2.67,
+    2.67,
+    2.67,
+    2.67,
+    2.67,
+    2.67,
+    2.67
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 178005.42857142858,
+     "samples_ns": [
+      177365.2857142857,
+      177429.2857142857,
+      178352.85714285713,
+      178855.57142857142,
+      178297.85714285713,
+      177130.0,
+      178686.57142857142,
+      177399.7142857143,
+      177724.2857142857,
+      184990.2857142857,
+      178005.42857142858
+     ]
+    },
+    "rust": {
+     "median_ns": 178405.2857142857,
+     "samples_ns": [
+      177824.7142857143,
+      177271.57142857142,
+      181952.7142857143,
+      180144.7142857143,
+      178640.7142857143,
+      178841.85714285713,
+      177566.42857142858,
+      177253.2857142857,
+      180236.14285714287,
+      178405.2857142857,
+      177756.14285714287
+     ]
+    },
+    "zig": {
+     "median_ns": 468667.0,
+     "samples_ns": [
+      473128.71428571426,
+      462907.14285714284,
+      464239.5714285714,
+      474006.5714285714,
+      468667.0,
+      470082.0,
+      472370.0,
+      462591.5714285714,
+      473524.28571428574,
+      462888.85714285716,
+      463099.14285714284
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 1254581.142857143,
+     "samples_ns": [
+      1255507.0,
+      1255001.857142857,
+      1251299.0,
+      1254581.142857143,
+      1254073.7142857143,
+      1251333.142857143,
+      1247109.142857143,
+      1254805.142857143,
+      1257161.857142857,
+      1258332.142857143,
+      1253804.0
+     ]
+    },
+    "lean_native": {
+     "median_ns": 521616.0,
+     "samples_ns": [
+      520886.5714285714,
+      521140.4285714286,
+      521465.0,
+      522703.85714285716,
+      521616.0,
+      520370.28571428574,
+      528233.0,
+      521956.5714285714,
+      521366.71428571426,
+      523693.5714285714,
+      525844.4285714285
+     ]
+    },
+    "lean_native_hybrid": {
+     "median_ns": 1416250.2857142857,
+     "samples_ns": [
+      1462069.857142857,
+      1430095.0,
+      1414865.4285714286,
+      1416250.2857142857,
+      1411733.857142857,
+      1450536.2857142857,
+      1412968.0,
+      1451811.4285714286,
+      1405500.7142857143,
+      1436250.2857142857,
+      1413887.0
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 651.4285714285714,
+     "samples_ns": [
+      651.4285714285714,
+      665.1428571428571,
+      642.2857142857143,
+      646.8571428571429,
+      660.5714285714286,
+      649.1428571428571,
+      646.8571428571429,
+      662.8571428571429,
+      649.1428571428571,
+      662.8571428571429,
+      656.0
+     ]
+    },
+    "c_expert": {
+     "median_ns": 256.0,
+     "samples_ns": [
+      256.0,
+      258.2857142857143,
+      253.71428571428572,
+      256.0,
+      258.2857142857143,
+      258.2857142857143,
+      253.71428571428572,
+      258.2857142857143,
+      256.0,
+      253.71428571428572,
+      258.2857142857143
+     ]
+    },
+    "python": {
+     "median_ns": 54491137.0,
+     "samples_ns": [
+      54436352.0,
+      54555714.0,
+      54519937.0,
+      54416657.0,
+      54439296.0,
+      54666081.0,
+      54548337.0,
+      54491137.0,
+      54441568.0,
+      54511025.0,
+      54455537.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "max_subarray",
+   "cell": "small-1core",
+   "n": 2000,
+   "cpus": [
+    5
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0019,
+   "digest": "2095994955082214646",
+   "dropped": [],
+   "load1": [
+    2.67,
+    2.67,
+    2.67,
+    2.67,
+    2.67,
+    2.67,
+    2.67,
+    2.67,
+    2.67,
+    2.67,
+    2.67
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 1039560.8571428572,
+     "samples_ns": [
+      1038959.7142857143,
+      1039560.8571428572,
+      1039181.2857142857,
+      1041931.1428571428,
+      1034564.2857142857,
+      1040271.7142857143,
+      1039862.5714285715,
+      1038886.5714285715,
+      1034052.2857142857,
+      1040845.4285714285,
+      1040578.0
+     ]
+    },
+    "rust": {
+     "median_ns": 1060564.2857142857,
+     "samples_ns": [
+      1052345.0,
+      1057243.142857143,
+      1052315.2857142857,
+      1066665.0,
+      1059124.2857142857,
+      1062180.4285714286,
+      1058447.7142857143,
+      1063097.0,
+      1068694.7142857143,
+      1069878.7142857143,
+      1060564.2857142857
+     ]
+    },
+    "zig": {
+     "median_ns": 1039320.8571428572,
+     "samples_ns": [
+      1036687.7142857143,
+      1034895.7142857143,
+      1038219.1428571428,
+      1036941.4285714285,
+      1041988.2857142857,
+      1039320.8571428572,
+      1040850.0,
+      1042518.5714285715,
+      1037083.2857142857,
+      1042084.2857142857,
+      1039483.1428571428
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 1817015.5714285714,
+     "samples_ns": [
+      1817129.7142857143,
+      1818848.7142857143,
+      1815269.2857142857,
+      1827225.857142857,
+      1812057.857142857,
+      1818615.4285714286,
+      1817685.2857142857,
+      1815742.4285714286,
+      1817015.5714285714,
+      1813285.2857142857,
+      1815934.2857142857
+     ]
+    },
+    "lean_native": {
+     "median_ns": 1051809.857142857,
+     "samples_ns": [
+      1050463.7142857143,
+      1051010.0,
+      1051871.857142857,
+      1051654.5714285714,
+      1051705.0,
+      1051958.7142857143,
+      1051809.857142857,
+      1063288.857142857,
+      1054324.4285714286,
+      1050422.5714285714,
+      1058975.7142857143
+     ]
+    },
+    "lean_native_hybrid": {
+     "median_ns": 2018223.2857142857,
+     "samples_ns": [
+      2015624.2857142857,
+      2021692.857142857,
+      2015414.142857143,
+      2016227.857142857,
+      2020205.0,
+      2031672.4285714286,
+      2006588.857142857,
+      2018223.2857142857,
+      2030886.142857143,
+      2032106.7142857143,
+      2012156.7142857143
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 484.57142857142856,
+     "samples_ns": [
+      484.57142857142856,
+      489.2857142857143,
+      477.7142857142857,
+      484.57142857142856,
+      484.57142857142856,
+      482.2857142857143,
+      489.14285714285717,
+      486.85714285714283,
+      480.0,
+      491.42857142857144,
+      500.57142857142856
+     ]
+    },
+    "c_expert": {
+     "median_ns": 237.71428571428572,
+     "samples_ns": [
+      237.71428571428572,
+      235.42857142857142,
+      237.71428571428572,
+      242.28571428571428,
+      235.42857142857142,
+      233.14285714285714,
+      242.28571428571428,
+      240.0,
+      235.42857142857142,
+      237.71428571428572,
+      237.71428571428572
+     ]
+    },
+    "python": {
+     "median_ns": 53053963.0,
+     "samples_ns": [
+      52842314.0,
+      53005755.0,
+      53055819.0,
+      53318188.0,
+      53171068.0,
+      53053963.0,
+      53110684.0,
+      52997836.0,
+      52859707.0,
+      53088891.0,
+      53033532.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "pipeline",
+   "cell": "small-1core",
+   "n": 100000,
+   "cpus": [
+    5
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0087,
+   "digest": "1544172097352096846",
+   "dropped": [],
+   "load1": [
+    2.67,
+    2.67,
+    2.53,
+    2.53,
+    2.53,
+    2.53,
+    2.53,
+    2.53,
+    2.53,
+    2.53,
+    2.53
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 110775.28571428571,
+     "samples_ns": [
+      110608.57142857143,
+      112176.57142857143,
+      110775.28571428571,
+      109783.14285714286,
+      109852.0,
+      111931.85714285714,
+      112155.85714285714,
+      110535.28571428571,
+      111106.71428571429,
+      109794.85714285714,
+      111577.57142857143
+     ]
+    },
+    "rust": {
+     "median_ns": 143664.7142857143,
+     "samples_ns": [
+      144190.14285714287,
+      143545.85714285713,
+      144048.57142857142,
+      142855.57142857142,
+      143705.7142857143,
+      144560.57142857142,
+      143522.85714285713,
+      143310.42857142858,
+      145799.42857142858,
+      143664.7142857143,
+      143111.57142857142
+     ]
+    },
+    "zig": {
+     "median_ns": 156540.14285714287,
+     "samples_ns": [
+      159639.57142857142,
+      156880.7142857143,
+      155845.2857142857,
+      161829.2857142857,
+      156540.14285714287,
+      157799.57142857142,
+      154510.42857142858,
+      159182.42857142858,
+      154629.2857142857,
+      156060.0,
+      155033.85714285713
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 489668.28571428574,
+     "samples_ns": [
+      501853.4285714286,
+      487917.4285714286,
+      493656.71428571426,
+      495188.28571428574,
+      486146.0,
+      492847.71428571426,
+      487368.85714285716,
+      488973.4285714286,
+      493860.28571428574,
+      489668.28571428574,
+      485197.4285714286
+     ]
+    },
+    "lean_native": {
+     "median_ns": 421563.14285714284,
+     "samples_ns": [
+      424941.4285714286,
+      417835.14285714284,
+      421563.14285714284,
+      431718.28571428574,
+      433309.28571428574,
+      417482.14285714284,
+      419373.4285714286,
+      420488.71428571426,
+      417942.28571428574,
+      431526.28571428574,
+      428134.28571428574
+     ]
+    },
+    "lean_native_hybrid": {
+     "median_ns": 545392.5714285715,
+     "samples_ns": [
+      545392.5714285715,
+      546459.1428571428,
+      540228.8571428572,
+      550125.7142857143,
+      539509.1428571428,
+      541220.8571428572,
+      548900.4285714285,
+      551913.0,
+      538811.1428571428,
+      553149.4285714285,
+      539947.8571428572
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 14153.142857142857,
+     "samples_ns": [
+      14125.714285714286,
+      14137.142857142857,
+      14137.142857142857,
+      14176.0,
+      14153.142857142857,
+      14162.285714285714,
+      14178.285714285714,
+      14363.57142857143,
+      14148.57142857143,
+      14176.142857142857,
+      14134.857142857143
+     ]
+    },
+    "c_expert": {
+     "median_ns": 9746.42857142857,
+     "samples_ns": [
+      9721.285714285714,
+      9746.42857142857,
+      9860.57142857143,
+      9803.42857142857,
+      9792.0,
+      9739.42857142857,
+      9750.857142857143,
+      9721.142857142857,
+      10427.42857142857,
+      9714.285714285714,
+      9712.0
+     ]
+    },
+    "python": {
+     "median_ns": 13684888.0,
+     "samples_ns": [
+      13833818.0,
+      13660361.0,
+      13722233.0,
+      13675128.0,
+      13684888.0,
+      13785561.0,
+      13695913.0,
+      13654361.0,
+      13637817.0,
+      13694472.0,
+      13632504.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "chacha20",
+   "cell": "small-1core",
+   "n": 16384,
+   "cpus": [
+    5
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0024,
+   "digest": "11713469923036598962",
+   "dropped": [],
+   "load1": [
+    2.53,
+    2.53,
+    2.53,
+    2.53,
+    2.53,
+    2.53,
+    2.53,
+    2.53,
+    2.53,
+    2.53,
+    2.53
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 17298.285714285714,
+     "samples_ns": [
+      17266.285714285714,
+      17298.285714285714,
+      17195.428571428572,
+      17220.714285714286,
+      17309.85714285714,
+      17284.571428571428,
+      17181.714285714286,
+      18137.285714285714,
+      17380.714285714286,
+      18132.714285714286,
+      17392.14285714286
+     ]
+    },
+    "rust": {
+     "median_ns": 40946.28571428572,
+     "samples_ns": [
+      41392.142857142855,
+      41783.0,
+      40343.142857142855,
+      42343.0,
+      40116.71428571428,
+      40946.28571428572,
+      40681.142857142855,
+      42057.28571428572,
+      39902.0,
+      40384.142857142855,
+      41399.0
+     ]
+    },
+    "zig": {
+     "median_ns": 21138.285714285714,
+     "samples_ns": [
+      21104.0,
+      21165.85714285714,
+      21138.285714285714,
+      21152.0,
+      21145.285714285714,
+      21179.571428571428,
+      21097.14285714286,
+      21108.571428571428,
+      21120.14285714286,
+      21067.571428571428,
+      21236.571428571428
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 156016.57142857142,
+     "samples_ns": [
+      157047.42857142858,
+      156786.85714285713,
+      155842.85714285713,
+      156016.57142857142,
+      156611.0,
+      155865.7142857143,
+      156302.2857142857,
+      155991.42857142858,
+      156754.85714285713,
+      155865.85714285713,
+      155884.0
+     ]
+    },
+    "lean_native": {
+     "median_ns": 115812.57142857143,
+     "samples_ns": [
+      115863.57142857143,
+      114340.71428571429,
+      115481.28571428571,
+      115221.28571428571,
+      123422.28571428571,
+      116258.85714285714,
+      115145.71428571429,
+      115812.57142857143,
+      115844.85714285714,
+      116439.57142857143,
+      115162.0
+     ]
+    },
+    "lean_native_hybrid": {
+     "median_ns": 287471.0,
+     "samples_ns": [
+      287130.28571428574,
+      287471.0,
+      302241.28571428574,
+      288497.14285714284,
+      287285.71428571426,
+      287059.5714285714,
+      290010.5714285714,
+      286378.14285714284,
+      299233.28571428574,
+      295139.5714285714,
+      287020.5714285714
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 4569.142857142857,
+     "samples_ns": [
+      4573.714285714285,
+      4550.857142857143,
+      4548.571428571428,
+      4578.285714285715,
+      4560.0,
+      4580.714285714285,
+      4569.142857142857,
+      4562.285714285715,
+      4569.142857142857,
+      4576.142857142857,
+      4562.285714285715
+     ]
+    },
+    "c_expert": {
+     "median_ns": 3428.714285714286,
+     "samples_ns": [
+      3414.8571428571427,
+      3410.285714285714,
+      3428.5714285714284,
+      3469.714285714286,
+      3433.1428571428573,
+      3449.1428571428573,
+      3446.8571428571427,
+      3428.714285714286,
+      3433.1428571428573,
+      3419.4285714285716,
+      3426.285714285714
+     ]
+    },
+    "python": {
+     "median_ns": 14432060.0,
+     "samples_ns": [
+      14467084.0,
+      14430251.0,
+      14421308.0,
+      14424635.0,
+      14432060.0,
+      14423260.0,
+      14438540.0,
+      14574877.0,
+      14424956.0,
+      14457948.0,
+      14445100.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "matmul",
+   "cell": "small-1core",
+   "n": 96,
+   "cpus": [
+    5
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0016,
+   "digest": "1895454170475595697",
+   "dropped": [],
+   "load1": [
+    2.53,
+    2.53,
+    2.53,
+    2.53,
+    2.53,
+    2.53,
+    2.41,
+    2.41,
+    2.41,
+    2.41,
+    2.41
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 162293.2857142857,
+     "samples_ns": [
+      162540.0,
+      162777.85714285713,
+      162455.57142857142,
+      162405.14285714287,
+      162293.2857142857,
+      161815.57142857142,
+      161968.7142857143,
+      165205.14285714287,
+      161927.42857142858,
+      162078.42857142858,
+      161792.57142857142
+     ]
+    },
+    "rust": {
+     "median_ns": 329014.0,
+     "samples_ns": [
+      329062.0,
+      326833.4285714286,
+      334675.85714285716,
+      325873.4285714286,
+      326945.28571428574,
+      326673.28571428574,
+      332470.0,
+      451659.14285714284,
+      329014.0,
+      327137.28571428574,
+      329889.28571428574
+     ]
+    },
+    "zig": {
+     "median_ns": 178725.2857142857,
+     "samples_ns": [
+      178992.7142857143,
+      179157.2857142857,
+      179456.57142857142,
+      178546.85714285713,
+      178439.57142857142,
+      178894.42857142858,
+      183790.42857142858,
+      178325.2857142857,
+      178492.0,
+      178725.2857142857,
+      178492.2857142857
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 1999494.0,
+     "samples_ns": [
+      1999494.0,
+      1992067.7142857143,
+      2042924.7142857143,
+      1998328.0,
+      1999699.4285714286,
+      1997089.4285714286,
+      1999667.5714285714,
+      1987946.5714285714,
+      2000182.0,
+      2034433.7142857143,
+      1996922.857142857
+     ]
+    },
+    "lean_native": {
+     "median_ns": 873644.8571428572,
+     "samples_ns": [
+      873532.7142857143,
+      874478.8571428572,
+      872145.2857142857,
+      881766.1428571428,
+      874556.7142857143,
+      870725.8571428572,
+      872584.1428571428,
+      878182.1428571428,
+      872828.8571428572,
+      873644.8571428572,
+      879599.0
+     ]
+    },
+    "lean_native_hybrid": {
+     "median_ns": 4215274.714285715,
+     "samples_ns": [
+      4217480.428571428,
+      4223247.285714285,
+      4208063.142857143,
+      4215274.714285715,
+      4212101.857142857,
+      4225498.428571428,
+      4218136.428571428,
+      4213336.285714285,
+      4207983.285714285,
+      4218204.857142857,
+      4208749.0
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 46096.28571428572,
+     "samples_ns": [
+      46009.28571428572,
+      46089.28571428572,
+      46096.28571428572,
+      46116.857142857145,
+      45805.71428571428,
+      46198.857142857145,
+      48733.71428571428,
+      47424.28571428572,
+      45707.71428571428,
+      45876.57142857143,
+      48510.0
+     ]
+    },
+    "c_expert": {
+     "median_ns": 17689.14285714286,
+     "samples_ns": [
+      17744.14285714286,
+      17689.14285714286,
+      17643.571428571428,
+      17703.0,
+      17796.714285714286,
+      17716.714285714286,
+      17654.85714285714,
+      17849.285714285714,
+      17593.14285714286,
+      17620.571428571428,
+      17643.428571428572
+     ]
+    },
+    "python": {
+     "median_ns": 68009739.0,
+     "samples_ns": [
+      68343707.0,
+      67895145.0,
+      68007658.0,
+      68041754.0,
+      68020635.0,
+      68244779.0,
+      67999898.0,
+      67938842.0,
+      68136667.0,
+      68006283.0,
+      68009739.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "life",
+   "cell": "small-1core",
+   "n": 64,
+   "cpus": [
+    5
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0018,
+   "digest": "7862439381764485335",
+   "dropped": [],
+   "load1": [
+    2.41,
+    2.41,
+    2.41,
+    2.41,
+    2.41,
+    2.41,
+    2.41,
+    2.41,
+    2.41,
+    2.41,
+    2.41
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 288309.85714285716,
+     "samples_ns": [
+      297644.71428571426,
+      286414.85714285716,
+      288545.14285714284,
+      290243.5714285714,
+      288309.85714285716,
+      286229.71428571426,
+      288362.4285714286,
+      288232.0,
+      289889.28571428574,
+      284933.5714285714,
+      287811.5714285714
+     ]
+    },
+    "rust": {
+     "median_ns": 385537.5714285714,
+     "samples_ns": [
+      397183.28571428574,
+      384797.0,
+      389603.85714285716,
+      385537.5714285714,
+      389094.0,
+      385053.0,
+      384545.5714285714,
+      386166.14285714284,
+      385238.14285714284,
+      388493.0,
+      383949.14285714284
+     ]
+    },
+    "zig": {
+     "median_ns": 241612.42857142858,
+     "samples_ns": [
+      239324.42857142858,
+      252556.42857142858,
+      238074.14285714287,
+      243034.14285714287,
+      241612.42857142858,
+      238396.42857142858,
+      239873.0,
+      247806.7142857143,
+      242622.7142857143,
+      243333.57142857142,
+      240494.7142857143
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 1470643.4285714286,
+     "samples_ns": [
+      1470211.857142857,
+      1476920.4285714286,
+      1475114.857142857,
+      1470191.2857142857,
+      1469841.5714285714,
+      1471533.0,
+      1476550.142857143,
+      1470643.4285714286,
+      1468239.142857143,
+      1477821.0,
+      1465217.4285714286
+     ]
+    },
+    "lean_native": {
+     "median_ns": 731829.1428571428,
+     "samples_ns": [
+      732864.7142857143,
+      726830.4285714285,
+      732620.1428571428,
+      731130.0,
+      731829.1428571428,
+      732451.0,
+      730547.1428571428,
+      736892.1428571428,
+      728775.7142857143,
+      727907.0,
+      733143.7142857143
+     ]
+    },
+    "lean_native_hybrid": {
+     "median_ns": 1519476.0,
+     "samples_ns": [
+      1525494.4285714286,
+      1520278.2857142857,
+      1510529.7142857143,
+      1517263.4285714286,
+      1526472.7142857143,
+      1528100.0,
+      1509965.142857143,
+      1519476.0,
+      1514987.0,
+      1521905.857142857,
+      1517048.5714285714
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 918.8571428571429,
+     "samples_ns": [
+      907.4285714285714,
+      925.7142857142857,
+      928.0,
+      912.0,
+      918.8571428571429,
+      918.8571428571429,
+      923.4285714285714,
+      923.4285714285714,
+      939.4285714285714,
+      909.7142857142857,
+      916.5714285714286
+     ]
+    },
+    "c_expert": {
+     "median_ns": 635.4285714285714,
+     "samples_ns": [
+      635.4285714285714,
+      635.4285714285714,
+      1949.7142857142858,
+      633.1428571428571,
+      635.4285714285714,
+      633.1428571428571,
+      635.4285714285714,
+      637.7142857142857,
+      630.8571428571429,
+      642.2857142857143,
+      630.8571428571429
+     ]
+    },
+    "python": {
+     "median_ns": 27496114.0,
+     "samples_ns": [
+      27371202.0,
+      27373026.0,
+      27496114.0,
+      27598883.0,
+      27357458.0,
+      27460498.0,
+      27627491.0,
+      27534002.0,
+      27391954.0,
+      27541234.0,
+      27501938.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "histogram",
+   "cell": "small-1core",
+   "n": 16384,
+   "cpus": [
+    5
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0006,
+   "digest": "13300844770619540959",
+   "dropped": [],
+   "load1": [
+    2.41,
+    2.41,
+    2.41,
+    2.41,
+    2.41,
+    2.41,
+    2.41,
+    2.41,
+    2.41,
+    2.3,
+    2.3
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 549467.4285714285,
+     "samples_ns": [
+      550011.4285714285,
+      549467.4285714285,
+      550589.7142857143,
+      548548.5714285715,
+      547234.1428571428,
+      549225.2857142857,
+      552253.7142857143,
+      549485.8571428572,
+      548466.2857142857,
+      549028.5714285715,
+      551572.7142857143
+     ]
+    },
+    "rust": {
+     "median_ns": 195973.42857142858,
+     "samples_ns": [
+      195342.42857142858,
+      194963.14285714287,
+      194944.85714285713,
+      197724.2857142857,
+      194448.85714285713,
+      201568.85714285713,
+      202124.2857142857,
+      195070.57142857142,
+      199879.85714285713,
+      196762.0,
+      195973.42857142858
+     ]
+    },
+    "zig": {
+     "median_ns": 1078665.0,
+     "samples_ns": [
+      1082521.142857143,
+      1075151.7142857143,
+      1080322.142857143,
+      1082176.0,
+      1081167.857142857,
+      1075714.142857143,
+      1078665.0,
+      1076397.5714285714,
+      1076630.857142857,
+      1078111.857142857,
+      1087138.2857142857
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 2803193.4285714286,
+     "samples_ns": [
+      2803280.1428571427,
+      2810731.714285714,
+      2804352.1428571427,
+      2796731.714285714,
+      2799522.4285714286,
+      2799741.8571428573,
+      2800016.285714286,
+      2803193.4285714286,
+      2801435.5714285714,
+      2805687.285714286,
+      2805776.285714286
+     ]
+    },
+    "lean_native": {
+     "median_ns": 206190.57142857142,
+     "samples_ns": [
+      204746.0,
+      204410.0,
+      204874.0,
+      206464.85714285713,
+      203630.57142857142,
+      206190.57142857142,
+      207262.57142857142,
+      206441.85714285713,
+      205895.7142857143,
+      206197.42857142858,
+      206597.42857142858
+     ]
+    },
+    "lean_native_hybrid": {
+     "median_ns": 3236443.1428571427,
+     "samples_ns": [
+      3236443.1428571427,
+      3225323.1428571427,
+      3238335.5714285714,
+      3234093.4285714286,
+      3237087.4285714286,
+      3241089.8571428573,
+      3251885.714285714,
+      3244061.285714286,
+      3235618.285714286,
+      3235442.1428571427,
+      3230166.4285714286
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 4493.714285714285,
+     "samples_ns": [
+      4493.714285714285,
+      4491.428571428572,
+      4489.142857142857,
+      4505.142857142857,
+      4486.857142857143,
+      4486.857142857143,
+      4493.714285714285,
+      4493.714285714285,
+      4496.0,
+      4489.285714285715,
+      4496.0
+     ]
+    },
+    "c_expert": {
+     "median_ns": 4228.571428571428,
+     "samples_ns": [
+      4313.142857142857,
+      4228.571428571428,
+      4692.571428571428,
+      4196.571428571428,
+      4514.285714285715,
+      4189.714285714285,
+      4237.714285714285,
+      4194.428571428572,
+      4228.571428571428,
+      4450.428571428572,
+      4210.428571428572
+     ]
+    },
+    "python": {
+     "median_ns": 29577947.0,
+     "samples_ns": [
+      29563819.0,
+      29577947.0,
+      29571067.0,
+      29576283.0,
+      29555499.0,
+      29597115.0,
+      29634139.0,
+      29761964.0,
+      29547643.0,
+      29584891.0,
+      29588155.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "compaction",
+   "cell": "small-1core",
+   "n": 100000,
+   "cpus": [
+    5
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0093,
+   "digest": "12299545696138348007",
+   "dropped": [],
+   "load1": [
+    2.3,
+    2.3,
+    2.3,
+    2.3,
+    2.3,
+    2.3,
+    2.3,
+    2.3,
+    2.3,
+    2.3,
+    2.3
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 156384.85714285713,
+     "samples_ns": [
+      155013.42857142858,
+      155929.85714285713,
+      156384.85714285713,
+      157299.2857142857,
+      160403.2857142857,
+      156251.85714285713,
+      155346.85714285713,
+      156318.14285714287,
+      156828.42857142858,
+      156990.42857142858,
+      157353.57142857142
+     ]
+    },
+    "rust": {
+     "median_ns": 150268.0,
+     "samples_ns": [
+      151424.42857142858,
+      150329.85714285713,
+      148919.42857142858,
+      148800.57142857142,
+      149077.0,
+      158208.85714285713,
+      150766.2857142857,
+      150268.0,
+      148663.42857142858,
+      150866.85714285713,
+      148508.14285714287
+     ]
+    },
+    "zig": {
+     "median_ns": 155925.2857142857,
+     "samples_ns": [
+      155925.2857142857,
+      154935.14285714287,
+      154775.57142857142,
+      157275.85714285713,
+      161417.42857142858,
+      158107.57142857142,
+      155620.85714285713,
+      156023.85714285713,
+      155965.85714285713,
+      155425.0,
+      155157.57142857142
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 245658.14285714287,
+     "samples_ns": [
+      245674.2857142857,
+      244718.7142857143,
+      249825.0,
+      245658.14285714287,
+      245235.2857142857,
+      244060.7142857143,
+      246577.0,
+      244846.7142857143,
+      248341.7142857143,
+      246691.2857142857,
+      245441.14285714287
+     ]
+    },
+    "lean_native": {
+     "median_ns": 256104.0,
+     "samples_ns": [
+      254501.57142857142,
+      257971.42857142858,
+      255905.14285714287,
+      258647.85714285713,
+      256104.0,
+      256983.85714285713,
+      255809.14285714287,
+      254871.85714285713,
+      256709.57142857142,
+      254910.85714285713,
+      258435.2857142857
+     ]
+    },
+    "lean_native_hybrid": {
+     "median_ns": 19885.714285714286,
+     "samples_ns": [
+      19881.14285714286,
+      20139.571428571428,
+      19926.85714285714,
+      19911.0,
+      19712.285714285714,
+      19796.571428571428,
+      19682.285714285714,
+      20002.285714285714,
+      19913.14285714286,
+      19796.571428571428,
+      19885.714285714286
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 256273.0,
+     "samples_ns": [
+      255011.42857142858,
+      260165.7142857143,
+      259777.42857142858,
+      255557.85714285713,
+      256273.0,
+      255651.2857142857,
+      260119.85714285713,
+      260046.85714285713,
+      255877.57142857142,
+      254542.7142857143,
+      256302.7142857143
+     ]
+    },
+    "c_expert": {
+     "median_ns": 11341.857142857143,
+     "samples_ns": [
+      11341.857142857143,
+      11543.0,
+      11401.142857142857,
+      11376.0,
+      11334.857142857143,
+      11403.57142857143,
+      11334.857142857143,
+      11264.142857142857,
+      11268.714285714286,
+      11261.857142857143,
+      11431.0
+     ]
+    },
+    "python": {
+     "median_ns": 2823644.0,
+     "samples_ns": [
+      2848492.0,
+      2819979.0,
+      2823644.0,
+      2821276.0,
+      2816700.0,
+      2823835.0,
+      2850988.0,
+      2845708.0,
+      2817548.0,
+      2871468.0,
+      2816732.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "lower_bound",
+   "cell": "small-1core",
+   "n": 4096,
+   "cpus": [
+    5
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0008,
+   "digest": "3194147977232056737",
+   "dropped": [],
+   "load1": [
+    2.3,
+    2.3,
+    2.3,
+    2.3,
+    2.3,
+    2.3,
+    2.3,
+    2.3,
+    2.3,
+    2.3,
+    2.3
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 547252.7142857143,
+     "samples_ns": [
+      549062.8571428572,
+      544256.1428571428,
+      550770.2857142857,
+      549515.2857142857,
+      544649.0,
+      545042.2857142857,
+      550176.0,
+      547252.7142857143,
+      544377.1428571428,
+      546980.7142857143,
+      547757.7142857143
+     ]
+    },
+    "rust": {
+     "median_ns": 548070.8571428572,
+     "samples_ns": [
+      550637.7142857143,
+      542726.8571428572,
+      547714.0,
+      547783.0,
+      549460.7142857143,
+      544889.1428571428,
+      548070.8571428572,
+      552735.8571428572,
+      548260.5714285715,
+      545259.5714285715,
+      554011.5714285715
+     ]
+    },
+    "zig": {
+     "median_ns": 548279.0,
+     "samples_ns": [
+      548279.0,
+      544722.1428571428,
+      550191.8571428572,
+      544667.4285714285,
+      545168.0,
+      545634.2857142857,
+      555165.7142857143,
+      549922.4285714285,
+      549284.5714285715,
+      544806.7142857143,
+      550946.2857142857
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 1957596.857142857,
+     "samples_ns": [
+      1960664.2857142857,
+      1906311.857142857,
+      1957596.857142857,
+      1969258.5714285714,
+      1961425.2857142857,
+      1902851.2857142857,
+      1900728.0,
+      1956700.857142857,
+      1941596.7142857143,
+      1964319.0,
+      1962003.5714285714
+     ]
+    },
+    "lean_native": {
+     "median_ns": 1042678.7142857143,
+     "samples_ns": [
+      1042678.7142857143,
+      1041631.7142857143,
+      1043732.2857142857,
+      1043554.0,
+      1039675.2857142857,
+      1042283.1428571428,
+      1047046.7142857143,
+      1040073.0,
+      1045613.5714285715,
+      1046996.5714285715,
+      1041181.4285714285
+     ]
+    },
+    "lean_native_hybrid": {
+     "median_ns": 2099325.285714286,
+     "samples_ns": [
+      2094644.142857143,
+      2104582.285714286,
+      2101202.0,
+      2095599.5714285714,
+      2099325.285714286,
+      2098216.8571428573,
+      2106632.714285714,
+      2095380.0,
+      2063350.4285714286,
+      2165179.285714286,
+      2099716.285714286
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 6951.0,
+     "samples_ns": [
+      6907.428571428572,
+      6980.571428571428,
+      6713.142857142857,
+      6951.0,
+      6665.142857142857,
+      6662.857142857143,
+      6969.142857142857,
+      6706.285714285715,
+      7008.0,
+      6978.285714285715,
+      7513.142857142857
+     ]
+    },
+    "c_expert": {
+     "median_ns": 3312.0,
+     "samples_ns": [
+      3319.0,
+      3312.0,
+      3330.285714285714,
+      4107.428571428572,
+      3286.8571428571427,
+      3303.0,
+      3309.714285714286,
+      3293.714285714286,
+      4214.857142857143,
+      3309.714285714286,
+      3314.285714285714
+     ]
+    },
+    "python": {
+     "median_ns": 36447544.0,
+     "samples_ns": [
+      36375575.0,
+      36701225.0,
+      36423592.0,
+      36419639.0,
+      36451352.0,
+      36492872.0,
+      36797209.0,
+      36440055.0,
+      36447544.0,
+      36487368.0,
+      36427800.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "crc32c",
+   "cell": "small-1core",
+   "n": 16384,
+   "cpus": [
+    5
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0039,
+   "digest": "10112033081417591765",
+   "dropped": [],
+   "load1": [
+    2.3,
+    2.3,
+    2.3,
+    2.19,
+    2.19,
+    2.19,
+    2.19,
+    2.19,
+    2.19,
+    2.19,
+    2.19
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 29538.428571428572,
+     "samples_ns": [
+      29421.85714285714,
+      29597.85714285714,
+      29417.14285714286,
+      29444.571428571428,
+      29472.14285714286,
+      29552.14285714286,
+      29538.428571428572,
+      29547.714285714286,
+      29533.714285714286,
+      30621.85714285714,
+      29586.428571428572
+     ]
+    },
+    "rust": {
+     "median_ns": 29463.0,
+     "samples_ns": [
+      29440.14285714286,
+      29476.571428571428,
+      30256.0,
+      30434.428571428572,
+      29463.0,
+      29463.0,
+      29440.14285714286,
+      29440.14285714286,
+      29442.285714285714,
+      29460.571428571428,
+      29586.428571428572
+     ]
+    },
+    "zig": {
+     "median_ns": 29440.14285714286,
+     "samples_ns": [
+      29421.85714285714,
+      29419.571428571428,
+      29440.14285714286,
+      29485.85714285714,
+      29447.0,
+      29453.85714285714,
+      29451.571428571428,
+      29424.14285714286,
+      29433.285714285714,
+      29426.571428571428,
+      30189.85714285714
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 107433.85714285714,
+     "samples_ns": [
+      106784.0,
+      107786.14285714286,
+      107011.14285714286,
+      107978.0,
+      123788.42857142857,
+      106811.42857142857,
+      108721.0,
+      106706.71428571429,
+      107433.85714285714,
+      108236.0,
+      107017.57142857143
+     ]
+    },
+    "lean_native": {
+     "median_ns": 105470.71428571429,
+     "samples_ns": [
+      105953.0,
+      105659.42857142857,
+      105189.57142857143,
+      114011.85714285714,
+      105146.14285714286,
+      105074.28571428571,
+      106859.42857142857,
+      105376.0,
+      105207.28571428571,
+      105470.71428571429,
+      105662.71428571429
+     ]
+    },
+    "lean_native_hybrid": {
+     "median_ns": 106912.42857142857,
+     "samples_ns": [
+      106460.0,
+      117845.57142857143,
+      106688.42857142857,
+      107097.28571428571,
+      106685.71428571429,
+      106912.42857142857,
+      124162.85714285714,
+      106951.57142857143,
+      106690.85714285714,
+      107412.57142857143,
+      106720.28571428571
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 1940.5714285714287,
+     "samples_ns": [
+      1883.4285714285713,
+      1988.5714285714287,
+      1901.7142857142858,
+      1945.142857142857,
+      1872.0,
+      1949.7142857142858,
+      1940.5714285714287,
+      1920.0,
+      1926.857142857143,
+      1956.5714285714287,
+      1968.0
+     ]
+    },
+    "c_expert": {
+     "median_ns": 187.42857142857142,
+     "samples_ns": [
+      185.14285714285714,
+      192.0,
+      185.14285714285714,
+      189.71428571428572,
+      192.0,
+      185.14285714285714,
+      187.42857142857142,
+      187.42857142857142,
+      194.28571428571428,
+      189.71428571428572,
+      182.85714285714286
+     ]
+    },
+    "python": {
+     "median_ns": 6980141.0,
+     "samples_ns": [
+      7003725.0,
+      6980493.0,
+      6978302.0,
+      6984157.0,
+      6977357.0,
+      6998077.0,
+      6978590.0,
+      6969613.0,
+      6980141.0,
+      6978829.0,
+      6995053.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "nqueens",
+   "cell": "small-1core",
+   "n": 7,
+   "cpus": [
+    5
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0506,
+   "digest": "14984616087924791621",
+   "dropped": [
+    "lean_native_hybrid: other work took 28% of a pinned core"
+   ],
+   "load1": [
+    2.19,
+    2.19,
+    2.19,
+    2.19,
+    2.19,
+    2.19,
+    2.19,
+    2.19,
+    2.19,
+    2.19,
+    2.19
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 6032.0,
+     "samples_ns": [
+      3837.714285714286,
+      6176.0,
+      6032.0,
+      3890.285714285714,
+      4356.571428571428,
+      6066.285714285715,
+      6006.857142857143,
+      6345.142857142857,
+      6139.428571428572,
+      6587.571428571428,
+      5863.0
+     ]
+    },
+    "rust": {
+     "median_ns": 5412.571428571428,
+     "samples_ns": [
+      5721.142857142857,
+      5776.0,
+      3931.4285714285716,
+      5412.571428571428,
+      5508.571428571428,
+      4313.142857142857,
+      5568.0,
+      5462.857142857143,
+      5337.142857142857,
+      5396.571428571428,
+      5243.571428571428
+     ]
+    },
+    "zig": {
+     "median_ns": 6571.428571428572,
+     "samples_ns": [
+      6882.285714285715,
+      6571.428571428572,
+      4347.428571428572,
+      6768.0,
+      6466.428571428572,
+      4480.0,
+      7179.428571428572,
+      5597.714285714285,
+      7110.857142857143,
+      5965.714285714285,
+      6859.428571428572
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 12036.57142857143,
+     "samples_ns": [
+      12116.57142857143,
+      11933.714285714286,
+      12027.42857142857,
+      12192.142857142857,
+      14233.142857142857,
+      12027.42857142857,
+      12304.0,
+      12662.857142857143,
+      12036.57142857143,
+      12000.0,
+      11808.0
+     ]
+    },
+    "lean_native": {
+     "median_ns": 13241.142857142857,
+     "samples_ns": [
+      13241.142857142857,
+      13764.57142857143,
+      13209.142857142857,
+      14034.285714285714,
+      13101.714285714286,
+      13241.142857142857,
+      14562.42857142857,
+      10740.714285714286,
+      14468.714285714286,
+      11227.42857142857,
+      13236.714285714286
+     ]
+    },
+    "lean_native_hybrid": {
+     "median_ns": 15437.714285714286,
+     "samples_ns": [
+      15437.714285714286,
+      17259.571428571428,
+      15394.42857142857,
+      15113.285714285714,
+      14825.142857142857,
+      15970.285714285714,
+      15268.714285714286,
+      15776.0,
+      16336.0,
+      13808.0,
+      15997.714285714286
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 582.8571428571429,
+     "samples_ns": [
+      589.7142857142857,
+      580.5714285714286,
+      594.2857142857143,
+      603.4285714285714,
+      582.8571428571429,
+      582.8571428571429,
+      553.1428571428571,
+      587.4285714285714,
+      569.1428571428571,
+      509.7142857142857,
+      580.5714285714286
+     ]
+    },
+    "c_expert": {
+     "median_ns": 489.14285714285717,
+     "samples_ns": [
+      489.14285714285717,
+      502.85714285714283,
+      484.57142857142856,
+      509.7142857142857,
+      489.14285714285717,
+      484.57142857142856,
+      500.57142857142856,
+      482.2857142857143,
+      496.0,
+      489.14285714285717,
+      480.0
+     ]
+    },
+    "python": {
+     "median_ns": 321698.0,
+     "samples_ns": [
+      321761.0,
+      329986.0,
+      320929.0,
+      321009.0,
+      330881.0,
+      321282.0,
+      321698.0,
+      321202.0,
+      322273.0,
+      330081.0,
+      321281.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "expr_trees",
+   "cell": "small-1core",
+   "n": 10,
+   "cpus": [
+    5
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0012,
+   "digest": "10313697321180595352",
+   "unmeasured": {
+    "lean_native_hybrid": "did not compile: unexpected bound variable #0"
+   },
+   "dropped": [],
+   "load1": [
+    2.19,
+    2.19,
+    2.19,
+    2.19,
+    2.19,
+    2.19,
+    2.19,
+    2.19,
+    2.19,
+    2.19,
+    2.19
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 160917.14285714287,
+     "samples_ns": [
+      161308.14285714287,
+      160327.57142857142,
+      161520.57142857142,
+      161525.14285714287,
+      160428.14285714287,
+      160917.14285714287,
+      160446.42857142858,
+      160044.14285714287,
+      160304.85714285713,
+      161013.14285714287,
+      161634.85714285713
+     ]
+    },
+    "rust": {
+     "median_ns": 225068.42857142858,
+     "samples_ns": [
+      228554.14285714287,
+      225015.85714285713,
+      225479.85714285713,
+      224401.0,
+      225468.42857142858,
+      228474.14285714287,
+      225068.42857142858,
+      225731.14285714287,
+      224337.0,
+      224970.0,
+      224940.42857142858
+     ]
+    },
+    "zig": {
+     "median_ns": 173527.57142857142,
+     "samples_ns": [
+      173527.57142857142,
+      174457.7142857143,
+      173564.14285714287,
+      173262.2857142857,
+      174761.85714285713,
+      172501.2857142857,
+      179408.85714285713,
+      173699.0,
+      172974.42857142858,
+      172304.7142857143,
+      173502.42857142858
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 27134.0,
+     "samples_ns": [
+      27245.85714285714,
+      27134.0,
+      26701.714285714286,
+      28116.571428571428,
+      25497.285714285714,
+      27556.85714285714,
+      27037.85714285714,
+      26390.85714285714,
+      26932.714285714286,
+      28400.0,
+      27373.85714285714
+     ]
+    },
+    "lean_native": {
+     "median_ns": 26983.14285714286,
+     "samples_ns": [
+      26982.85714285714,
+      26324.714285714286,
+      27220.85714285714,
+      26983.14285714286,
+      32621.714285714286,
+      26617.285714285714,
+      26887.0,
+      27117.714285714286,
+      27040.14285714286,
+      26729.14285714286,
+      27963.428571428572
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 1826.2857142857142,
+     "samples_ns": [
+      1789.7142857142858,
+      1814.857142857143,
+      1826.2857142857142,
+      1851.4285714285713,
+      1858.2857142857142,
+      1833.142857142857,
+      1782.857142857143,
+      1865.142857142857,
+      1826.2857142857142,
+      1851.4285714285713,
+      1760.0
+     ]
+    },
+    "c_expert": {
+     "median_ns": 1053.7142857142858,
+     "samples_ns": [
+      1106.2857142857142,
+      1051.4285714285713,
+      1044.5714285714287,
+      1021.7142857142857,
+      1056.0,
+      1053.7142857142858,
+      1037.7142857142858,
+      1072.0,
+      1074.2857142857142,
+      1046.857142857143,
+      1072.0
+     ]
+    },
+    "python": {
+     "median_ns": 1216677.0,
+     "samples_ns": [
+      1353349.0,
+      1215093.0,
+      1214837.0,
+      1204933.0,
+      1213653.0,
+      1216677.0,
+      1335893.0,
+      1285637.0,
+      1218981.0,
+      1214902.0,
+      1234917.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "divisor_sum",
+   "cell": "large-1core",
+   "n": 1000000000000,
+   "cpus": [
+    5
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0045,
+   "digest": "14403208792801741938",
+   "unmeasured": {
+    "lean_native": "no answer within 20 s",
+    "lean_native_hybrid": "no answer within 20 s"
+   },
+   "dropped": [],
+   "load1": [
+    2.42,
+    2.42,
+    2.31,
+    2.2,
+    2.2,
+    2.1,
+    1.94,
+    1.94,
+    1.78,
+    1.64,
+    1.64
+   ],
+   "results": {
+    "lean_native_kernels": {
+     "median_ns": 135672.5,
+     "samples_ns": [
+      135088.5,
+      135712.5,
+      137641.0,
+      135760.5,
+      135984.5,
+      138617.0,
+      135600.5,
+      135641.0,
+      135672.5,
+      135657.0,
+      135600.5
+     ]
+    },
+    "c_expert": {
+     "median_ns": 792.0,
+     "samples_ns": [
+      768.0,
+      792.0,
+      776.0,
+      808.0,
+      768.0,
+      808.0,
+      816.0,
+      760.0,
+      840.0,
+      792.0,
+      800.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "divisor_sum",
+   "cell": "large-10core",
+   "n": 1000000000000,
+   "cpus": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "threads": 10,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0036,
+   "digest": "4446579156812409830",
+   "unmeasured": {
+    "lean_native": "no answer within 20 s",
+    "lean_native_hybrid": "no answer within 20 s"
+   },
+   "dropped": [],
+   "load1": [
+    1.23,
+    1.23,
+    1.13,
+    1.04,
+    1.04,
+    0.96,
+    0.96,
+    0.96,
+    0.89,
+    0.89,
+    0.89
+   ],
+   "results": {
+    "c_expert": {
+     "median_ns": 829.0,
+     "samples_ns": [
+      832.0,
+      809.6,
+      812.8,
+      819.2,
+      848.0,
+      829.0,
+      835.2,
+      828.8,
+      838.4,
+      822.4,
+      835.2
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 134103.0,
+     "samples_ns": [
+      134999.0,
+      133600.8,
+      134103.0,
+      133085.6,
+      134429.6,
+      133827.8,
+      133415.0,
+      134189.4,
+      136842.2,
+      133763.8,
+      134586.2
+     ]
+    }
+   }
+  },
+  {
+   "program": "walsh_hadamard",
+   "cell": "large-1core",
+   "n": 1048576,
+   "cpus": [
+    5
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0029,
+   "digest": "1161006002876942542",
+   "unmeasured": {
+    "lean_native": "no answer within 20 s",
+    "lean_native_hybrid": "no answer within 20 s"
+   },
+   "dropped": [],
+   "load1": [
+    1.38,
+    1.27,
+    1.27,
+    1.17,
+    1.15,
+    1.15,
+    1.06,
+    1.14,
+    1.14,
+    1.04,
+    0.96
+   ],
+   "results": {
+    "lean_native_kernels": {
+     "median_ns": 1356207.0,
+     "samples_ns": [
+      1317246.5,
+      1356207.0,
+      1340646.5,
+      1343782.5,
+      1369023.0,
+      1358831.0,
+      1351622.5,
+      1434143.0,
+      1358055.0,
+      1333966.5,
+      1372134.0
+     ]
+    },
+    "c_expert": {
+     "median_ns": 620531.0,
+     "samples_ns": [
+      617811.0,
+      620531.0,
+      615371.0,
+      624675.0,
+      617107.0,
+      621179.0,
+      622123.0,
+      629147.0,
+      623539.0,
+      613659.0,
+      620531.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "walsh_hadamard",
+   "cell": "large-10core",
+   "n": 1048576,
+   "cpus": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "threads": 10,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0109,
+   "digest": "5131263607307842651",
+   "unmeasured": {
+    "lean_native": "no answer within 20 s",
+    "lean_native_hybrid": "no answer within 20 s"
+   },
+   "dropped": [
+    "c_expert: other work took 83% of a pinned core"
+   ],
+   "load1": [
+    0.96,
+    0.96,
+    0.88,
+    0.81,
+    0.81,
+    0.75,
+    0.77,
+    0.77,
+    0.71,
+    0.65,
+    0.65
+   ],
+   "results": {
+    "c_expert": {
+     "median_ns": 314836.8,
+     "samples_ns": [
+      314836.8,
+      314529.4,
+      302260.8,
+      309892.8,
+      329160.0,
+      338309.0,
+      333876.8,
+      317819.4,
+      313006.4,
+      307659.0,
+      326827.2
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 1056725.4,
+     "samples_ns": [
+      1327520.2,
+      1020126.8,
+      1051832.4,
+      1379011.6,
+      1047912.4,
+      1066843.6,
+      1056725.4,
+      1026904.2,
+      1040811.4,
+      1326761.8,
+      1059243.4
+     ]
+    }
+   }
+  },
+  {
+   "program": "max_subarray",
+   "cell": "large-1core",
+   "n": 16777216,
+   "cpus": [
+    5
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0006,
+   "digest": "3951350637593082102",
+   "unmeasured": {
+    "lean_native": "no answer within 20 s",
+    "lean_native_hybrid": "no answer within 20 s"
+   },
+   "dropped": [],
+   "load1": [
+    0.86,
+    0.79,
+    0.79,
+    0.81,
+    0.99,
+    0.91,
+    0.91,
+    0.91,
+    0.84,
+    0.77,
+    0.77
+   ],
+   "results": {
+    "lean_native_kernels": {
+     "median_ns": 4287957.5,
+     "samples_ns": [
+      4280934.0,
+      4326765.5,
+      4288141.5,
+      4281205.5,
+      4290198.0,
+      4337846.0,
+      4281589.5,
+      4294869.0,
+      4282462.0,
+      4287957.5,
+      4281517.0
+     ]
+    },
+    "c_expert": {
+     "median_ns": 2179322.5,
+     "samples_ns": [
+      2203203.0,
+      2179322.5,
+      2169987.0,
+      2166627.0,
+      2175899.0,
+      2244259.0,
+      2197715.0,
+      2174299.0,
+      2186139.0,
+      2178427.0,
+      2192187.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "max_subarray",
+   "cell": "large-10core",
+   "n": 16777216,
+   "cpus": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "threads": 10,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.013,
+   "digest": "9048873560413454925",
+   "unmeasured": {
+    "lean_native": "no answer within 20 s",
+    "lean_native_hybrid": "no answer within 20 s"
+   },
+   "dropped": [],
+   "load1": [
+    1.08,
+    0.99,
+    1.0,
+    1.0,
+    1.0,
+    0.92,
+    0.84,
+    0.84,
+    0.77,
+    0.71,
+    0.74
+   ],
+   "results": {
+    "c_expert": {
+     "median_ns": 409855.0,
+     "samples_ns": [
+      400622.8,
+      403457.8,
+      409855.0,
+      413150.8,
+      425749.2,
+      407400.4,
+      408824.4,
+      411432.4,
+      400962.0,
+      427327.2,
+      421867.6
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 4143595.4,
+     "samples_ns": [
+      4137902.6,
+      4133416.2,
+      4211857.8,
+      4143595.4,
+      4235688.4,
+      4119816.0,
+      4127147.4,
+      4178417.8,
+      4316450.8,
+      4174514.0,
+      4134757.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "pipeline",
+   "cell": "large-1core",
+   "n": 16777216,
+   "cpus": [
+    5
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0005,
+   "digest": "13920094157957228021",
+   "dropped": [],
+   "load1": [
+    0.88,
+    0.68,
+    0.74,
+    0.62,
+    0.76,
+    0.79,
+    0.92,
+    0.72,
+    0.69,
+    0.68,
+    0.65
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 23368726.5,
+     "samples_ns": [
+      23157637.5,
+      23368726.5,
+      23154709.5,
+      23223630.0,
+      23414399.5,
+      23425319.0,
+      23197054.5,
+      23257702.5,
+      23411991.5,
+      23721609.5,
+      23560129.0
+     ]
+    },
+    "rust": {
+     "median_ns": 28549762.0,
+     "samples_ns": [
+      28704273.5,
+      28644785.5,
+      28514400.5,
+      28365408.5,
+      28545561.5,
+      28699562.0,
+      28549762.0,
+      28322176.5,
+      28392689.0,
+      28620754.5,
+      28573930.5
+     ]
+    },
+    "zig": {
+     "median_ns": 27485148.0,
+     "samples_ns": [
+      27152809.5,
+      27660428.5,
+      27632852.0,
+      27486164.0,
+      27485148.0,
+      27313643.5,
+      27348595.0,
+      27667941.5,
+      27687965.5,
+      27267139.5,
+      27434316.5
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 90124403.5,
+     "samples_ns": [
+      89410245.0,
+      89651646.5,
+      91130574.5,
+      89649296.0,
+      91412601.5,
+      89602968.0,
+      90124403.5,
+      90251317.0,
+      90405501.5,
+      91125017.5,
+      89551177.5
+     ]
+    },
+    "lean_native": {
+     "median_ns": 79858295.0,
+     "samples_ns": [
+      82513098.0,
+      79057217.5,
+      80287383.5,
+      81343141.0,
+      78708064.5,
+      79684782.0,
+      79858295.0,
+      79703086.5,
+      80210818.0,
+      79218117.0,
+      82111580.0
+     ]
+    },
+    "lean_native_hybrid": {
+     "median_ns": 97380416.0,
+     "samples_ns": [
+      97334789.0,
+      97443342.5,
+      97341230.0,
+      97442128.0,
+      97648840.5,
+      97216199.0,
+      97380416.0,
+      97441881.0,
+      97324456.5,
+      97624266.5,
+      97326186.0
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 2689525.5,
+     "samples_ns": [
+      2683317.0,
+      2696934.0,
+      2693470.0,
+      2690573.5,
+      2671917.5,
+      2702637.5,
+      2687510.0,
+      2689525.5,
+      2693654.0,
+      2671901.5,
+      2678518.0
+     ]
+    },
+    "c_expert": {
+     "median_ns": 2102714.5,
+     "samples_ns": [
+      2098075.0,
+      2105730.5,
+      2150170.5,
+      2102290.0,
+      2086331.0,
+      2106699.0,
+      2102714.5,
+      2084362.0,
+      2104994.5,
+      2106131.0,
+      2092259.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "pipeline",
+   "cell": "large-10core",
+   "n": 16777216,
+   "cpus": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "threads": 10,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0092,
+   "digest": "11667079944131242438",
+   "dropped": [
+    "c_expert: other work took 65% of a pinned core",
+    "c_expert: other work took 38% of a pinned core"
+   ],
+   "load1": [
+    0.65,
+    0.63,
+    0.61,
+    0.51,
+    0.51,
+    0.59,
+    0.65,
+    0.63,
+    0.76,
+    0.72,
+    0.61
+   ],
+   "results": {
+    "c_expert": {
+     "median_ns": 483061.8,
+     "samples_ns": [
+      496316.2,
+      486047.8,
+      493337.0,
+      482486.2,
+      497989.6,
+      467055.6,
+      474136.4,
+      475061.8,
+      473102.8,
+      483061.8,
+      492409.0
+     ]
+    },
+    "lean_native": {
+     "median_ns": 78187231.4,
+     "samples_ns": [
+      77531997.0,
+      78357233.2,
+      78213920.8,
+      78474143.0,
+      78038858.0,
+      77755106.4,
+      77985693.4,
+      78290594.0,
+      77554811.4,
+      80452913.0,
+      78187231.4
+     ]
+    },
+    "lean_native_hybrid": {
+     "median_ns": 95639669.2,
+     "samples_ns": [
+      94772597.2,
+      95412613.6,
+      95597692.8,
+      94805977.6,
+      96233108.2,
+      95712322.2,
+      95415184.8,
+      95639669.2,
+      96121303.6,
+      96285369.0,
+      96153554.0
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 2642071.2,
+     "samples_ns": [
+      2655232.6,
+      2626637.2,
+      2642679.4,
+      2617898.2,
+      2631821.4,
+      2662180.2,
+      2623450.0,
+      2611757.2,
+      2642071.2,
+      2692090.8,
+      2711854.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "chacha20",
+   "cell": "large-1core",
+   "n": 67108864,
+   "cpus": [
+    5
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0008,
+   "digest": "9827877210183655699",
+   "dropped": [],
+   "load1": [
+    0.67,
+    0.76,
+    0.76,
+    0.86,
+    0.68,
+    1.14,
+    1.07,
+    1.11,
+    1.01,
+    0.89,
+    0.9
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 70999389.5,
+     "samples_ns": [
+      70999389.5,
+      71057567.5,
+      71003055.0,
+      71041655.5,
+      70976447.5,
+      70924296.0,
+      71027504.0,
+      70975656.5,
+      70981713.0,
+      71025953.5,
+      70925793.0
+     ]
+    },
+    "rust": {
+     "median_ns": 165869446.0,
+     "samples_ns": [
+      167277950.5,
+      165325997.5,
+      168719760.0,
+      165631144.5,
+      164942598.0,
+      166141333.5,
+      165400090.5,
+      168483219.5,
+      165869446.0,
+      166086696.5,
+      165692910.0
+     ]
+    },
+    "zig": {
+     "median_ns": 86600002.5,
+     "samples_ns": [
+      86512822.0,
+      86627847.0,
+      86645799.5,
+      86481071.0,
+      86468448.5,
+      86593224.5,
+      86752658.5,
+      86682282.0,
+      86561922.0,
+      86600002.5,
+      86693355.0
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 639210090.5,
+     "samples_ns": [
+      639007613.5,
+      640045352.5,
+      639298294.5,
+      638800233.5,
+      638979835.5,
+      639286120.5,
+      639440614.0,
+      638985334.0,
+      639210090.5,
+      639105045.5,
+      639643216.5
+     ]
+    },
+    "lean_native": {
+     "median_ns": 473905475.5,
+     "samples_ns": [
+      473549825.5,
+      473324475.0,
+      472374249.0,
+      473395913.5,
+      474452424.5,
+      474461092.5,
+      473905475.5,
+      474246254.0,
+      474757491.5,
+      474233331.0,
+      470198943.0
+     ]
+    },
+    "lean_native_hybrid": {
+     "median_ns": 1174374747.0,
+     "samples_ns": [
+      1174413464.0,
+      1176187102.0,
+      1174233500.5,
+      1174822645.5,
+      1174394857.5,
+      1174244104.5,
+      1174374747.0,
+      1174496761.0,
+      1174225400.5,
+      1174343155.5,
+      1174185192.5
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 18934946.5,
+     "samples_ns": [
+      18878553.5,
+      18972465.5,
+      18914169.5,
+      18887569.5,
+      19075306.5,
+      18966978.5,
+      19018386.5,
+      18934946.5,
+      18898426.5,
+      18834226.0,
+      19007867.0
+     ]
+    },
+    "c_expert": {
+     "median_ns": 14020816.5,
+     "samples_ns": [
+      14010992.0,
+      14044528.0,
+      14015505.0,
+      14022585.0,
+      14016096.5,
+      14065457.0,
+      14020816.5,
+      14013984.5,
+      14027073.0,
+      14013737.0,
+      14021025.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "chacha20",
+   "cell": "large-10core",
+   "n": 67108864,
+   "cpus": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "threads": 10,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0087,
+   "digest": "6501369616174423716",
+   "dropped": [
+    "c_expert: other work took 10% of a pinned core",
+    "c_expert: other work took 3% of a pinned core"
+   ],
+   "load1": [
+    1.03,
+    1.78,
+    1.36,
+    1.36,
+    1.79,
+    1.53,
+    1.64,
+    1.28,
+    1.11,
+    0.96,
+    0.98
+   ],
+   "results": {
+    "c_expert": {
+     "median_ns": 1866163.4,
+     "samples_ns": [
+      1845120.0,
+      1863929.6,
+      1872189.2,
+      1854140.8,
+      1872832.4,
+      1868870.8,
+      1866573.2,
+      1848066.8,
+      1866163.4,
+      1848998.6,
+      1881411.2
+     ]
+    },
+    "lean_native": {
+     "median_ns": 468300063.8,
+     "samples_ns": [
+      464962601.8,
+      465688911.6,
+      471000441.2,
+      468300063.8,
+      465184590.2,
+      457958179.6,
+      469736472.4,
+      468976480.2,
+      469644046.2,
+      469060466.6,
+      467345408.4
+     ]
+    },
+    "lean_native_hybrid": {
+     "median_ns": 1161752336.8,
+     "samples_ns": [
+      1175661119.0,
+      1154203634.8,
+      1151797408.0,
+      1166035129.2,
+      1155577145.4,
+      1153241570.4,
+      1165185374.4,
+      1153562209.0,
+      1174914658.8,
+      1161752336.8,
+      1167497458.2
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 18765144.6,
+     "samples_ns": [
+      18801294.6,
+      18651841.4,
+      18951795.0,
+      18550602.4,
+      18841512.8,
+      18597889.4,
+      18648206.6,
+      18410717.2,
+      18765144.6,
+      18819225.0,
+      18807682.8
+     ]
+    }
+   }
+  },
+  {
+   "program": "chacha20",
+   "cell": "large-gpu",
+   "n": 67108864,
+   "cpus": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "threads": 10,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0348,
+   "digest": "6501369616174423716",
+   "unmeasured": {
+    "lean_native_gpu": "did not open the GPU: it ran on the CPU",
+    "lean_native_hybrid_gpu": "did not open the GPU: it ran on the CPU",
+    "lean_native_kernels_gpu": "did not open the GPU: it ran on the CPU"
+   },
+   "dropped": [
+    "cuda: other work took 2% of the pinned cores"
+   ],
+   "load1": [
+    0.98,
+    0.98,
+    0.98,
+    0.98,
+    0.98,
+    0.98,
+    0.98,
+    0.91,
+    0.91,
+    0.91,
+    0.91
+   ],
+   "results": {
+    "cuda": {
+     "median_ns": 4782258.8,
+     "samples_ns": [
+      5167124.6,
+      4687231.0,
+      5668804.2,
+      5135588.2,
+      4411344.6,
+      3940206.0,
+      5385567.8,
+      3808813.6,
+      4524865.6,
+      4982707.6,
+      4782258.8
+     ],
+     "kernel_median_ns": 1273040.2,
+     "kernel_samples_ns": [
+      1241097.8,
+      1273040.2,
+      1594821.0,
+      1434318.0,
+      1284393.8,
+      1143222.2,
+      1537739.0,
+      1223936.0,
+      1207875.2,
+      1350403.6,
+      1272553.8
+     ]
+    }
+   }
+  },
+  {
+   "program": "matmul",
+   "cell": "large-1core",
+   "n": 2048,
+   "cpus": [
+    5
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0002,
+   "digest": "2357288328332317641",
+   "unmeasured": {
+    "lean_native": "no answer within 20 s",
+    "lean_native_hybrid": "no answer within 20 s"
+   },
+   "dropped": [],
+   "load1": [
+    0.93,
+    0.93,
+    0.79,
+    0.73,
+    0.67,
+    0.64,
+    0.59,
+    0.54,
+    0.46,
+    0.5,
+    0.54
+   ],
+   "results": {
+    "lean_native_kernels": {
+     "median_ns": 392139130.0,
+     "samples_ns": [
+      392217098.0,
+      392090312.5,
+      392242378.0,
+      392261410.0,
+      392139130.0,
+      391837472.5,
+      392256403.0,
+      392289507.0,
+      391894609.0,
+      392082498.0,
+      391783688.5
+     ]
+    },
+    "c_expert": {
+     "median_ns": 138505198.5,
+     "samples_ns": [
+      138896840.5,
+      138531006.5,
+      138505198.5,
+      138506310.5,
+      138836600.5,
+      138360694.0,
+      138534607.5,
+      138462318.5,
+      138283085.5,
+      138483975.0,
+      138294774.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "matmul",
+   "cell": "large-10core",
+   "n": 2048,
+   "cpus": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "threads": 10,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0105,
+   "digest": "12770063176454506182",
+   "unmeasured": {
+    "lean_native": "no answer within 20 s",
+    "lean_native_hybrid": "no answer within 20 s"
+   },
+   "dropped": [
+    "c_expert: other work took 30% of a pinned core"
+   ],
+   "load1": [
+    0.71,
+    0.73,
+    0.75,
+    0.79,
+    0.81,
+    0.74,
+    0.71,
+    0.65,
+    0.6,
+    0.63,
+    0.53
+   ],
+   "results": {
+    "c_expert": {
+     "median_ns": 17912775.6,
+     "samples_ns": [
+      17876705.0,
+      18049378.0,
+      18004817.8,
+      17717085.0,
+      18103749.4,
+      17842359.2,
+      18046216.4,
+      17885345.4,
+      17912775.6,
+      17738976.4,
+      18168041.0
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 382447312.8,
+     "samples_ns": [
+      380473809.8,
+      385418789.2,
+      392378243.4,
+      382287774.6,
+      381625387.6,
+      385329877.4,
+      382691281.4,
+      381589509.6,
+      383253456.8,
+      381458315.2,
+      382447312.8
+     ]
+    }
+   }
+  },
+  {
+   "program": "matmul",
+   "cell": "large-gpu",
+   "n": 2048,
+   "cpus": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "threads": 10,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0078,
+   "digest": "12770063176454506182",
+   "unmeasured": {
+    "lean_native_gpu": "no answer within 20 s",
+    "lean_native_hybrid_gpu": "no answer within 20 s",
+    "lean_native_kernels_gpu": "did not open the GPU: it ran on the CPU"
+   },
+   "dropped": [
+    "cuda: other work took 3% of the pinned cores"
+   ],
+   "load1": [
+    0.89,
+    0.89,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.91,
+    0.91,
+    0.91,
+    0.91
+   ],
+   "results": {
+    "cuda": {
+     "median_ns": 5420786.8,
+     "samples_ns": [
+      5420786.8,
+      6066566.4,
+      6441653.0,
+      5375250.8,
+      5215272.2,
+      4137048.8,
+      5483577.8,
+      6379323.0,
+      5003882.4,
+      5664288.8,
+      5074596.4
+     ],
+     "kernel_median_ns": 2979484.6,
+     "kernel_samples_ns": [
+      2944946.6,
+      3303246.4,
+      3395435.8,
+      3025388.8,
+      2899561.0,
+      2643742.0,
+      3042969.8,
+      3415592.0,
+      2923141.8,
+      2979484.6,
+      2831470.8
+     ]
+    }
+   }
+  },
+  {
+   "program": "life",
+   "cell": "large-1core",
+   "n": 4096,
+   "cpus": [
+    5
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0,
+   "digest": "13694471319135948216",
+   "dropped": [],
+   "load1": [
+    0.98,
+    1.01,
+    1.18,
+    1.12,
+    0.89,
+    1.1,
+    1.26,
+    1.2,
+    1.2,
+    1.07,
+    0.94
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 1137133586.0,
+     "samples_ns": [
+      1137550127.0,
+      1137133586.0,
+      1137146732.5,
+      1137309613.0,
+      1137005526.5,
+      1137131328.0,
+      1136329589.0,
+      1137659757.5,
+      1137731415.0,
+      1136706250.5,
+      1137087148.5
+     ]
+    },
+    "rust": {
+     "median_ns": 1549756755.0,
+     "samples_ns": [
+      1549712511.0,
+      1550058566.5,
+      1549731110.0,
+      1550964071.0,
+      1551879873.0,
+      1550437546.5,
+      1550446348.0,
+      1549204568.0,
+      1549756755.0,
+      1549745869.0,
+      1548446926.5
+     ]
+    },
+    "zig": {
+     "median_ns": 957460745.0,
+     "samples_ns": [
+      957022562.0,
+      957456727.5,
+      957128830.5,
+      958102918.5,
+      957539005.0,
+      957498917.5,
+      957756384.5,
+      957541152.0,
+      957413320.0,
+      957460745.0,
+      957268801.0
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 6082171053.0,
+     "samples_ns": [
+      6081870545.0,
+      6084453409.0,
+      6092079576.5,
+      6082171053.0,
+      6084078210.0,
+      6088650042.5,
+      6064291317.5,
+      6066413998.5,
+      6067333144.0,
+      6091720621.5,
+      6075423946.5
+     ]
+    },
+    "lean_native": {
+     "median_ns": 2986867049.0,
+     "samples_ns": [
+      2984943279.0,
+      2988541472.5,
+      2989311978.5,
+      2989339905.0,
+      2989643806.0,
+      2984704122.5,
+      2986867049.0,
+      2986153982.5,
+      2985346182.0,
+      2983517486.0,
+      2988957636.5
+     ]
+    },
+    "lean_native_hybrid": {
+     "median_ns": 6206150597.5,
+     "samples_ns": [
+      6202877444.0,
+      6210982365.0,
+      6201895416.0,
+      6204498565.0,
+      6209375482.5,
+      6207370113.5,
+      6203687881.0,
+      6207243282.0,
+      6208521650.5,
+      6200087127.5,
+      6206150597.5
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 4383767.0,
+     "samples_ns": [
+      4425407.5,
+      4367599.0,
+      4376135.0,
+      4376287.0,
+      4383767.0,
+      4405087.0,
+      4545527.5,
+      4405999.5,
+      4454688.0,
+      4383703.0,
+      4345647.0
+     ]
+    },
+    "c_expert": {
+     "median_ns": 2634325.5,
+     "samples_ns": [
+      2707078.0,
+      2634325.5,
+      2666726.0,
+      2633278.0,
+      2631982.0,
+      2630750.0,
+      2634638.0,
+      2636614.0,
+      2622622.0,
+      2632926.0,
+      2703166.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "life",
+   "cell": "large-10core",
+   "n": 4096,
+   "cpus": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "threads": 10,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0046,
+   "digest": "9106134081878401085",
+   "dropped": [
+    "c_expert: other work took 43% of a pinned core",
+    "c_expert: other work took 50% of a pinned core",
+    "c_expert: other work took 13% of a pinned core"
+   ],
+   "load1": [
+    1.06,
+    1.01,
+    0.93,
+    0.97,
+    1.15,
+    1.13,
+    1.04,
+    1.08,
+    1.0,
+    1.8,
+    1.23
+   ],
+   "results": {
+    "c_expert": {
+     "median_ns": 342526.6,
+     "samples_ns": [
+      342526.6,
+      339752.4,
+      344699.6,
+      345966.8,
+      350770.0,
+      339179.6,
+      343822.8,
+      340689.6,
+      340929.6,
+      343195.2,
+      342094.2
+     ]
+    },
+    "lean_native": {
+     "median_ns": 2948624859.6,
+     "samples_ns": [
+      2942584548.8,
+      2931004586.0,
+      2968681524.4,
+      2941512050.8,
+      2943542379.2,
+      2961222483.4,
+      2986393106.0,
+      2948624859.6,
+      2965381575.8,
+      2943569893.2,
+      2958531063.2
+     ]
+    },
+    "lean_native_hybrid": {
+     "median_ns": 6134554665.8,
+     "samples_ns": [
+      6086765522.8,
+      6108531792.6,
+      6134554665.8,
+      6076015389.8,
+      6100125669.0,
+      6082902151.8,
+      6212708640.2,
+      6202757516.6,
+      6212154805.6,
+      6144712476.6,
+      6205890486.6
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 4199993.2,
+     "samples_ns": [
+      4199993.2,
+      4126879.6,
+      4115394.8,
+      4250035.6,
+      4229071.6,
+      4232489.4,
+      4165497.4,
+      4261424.2,
+      4166405.8,
+      4122191.4,
+      4221673.6
+     ]
+    }
+   }
+  },
+  {
+   "program": "life",
+   "cell": "large-gpu",
+   "n": 4096,
+   "cpus": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "threads": 10,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0932,
+   "digest": "9106134081878401085",
+   "unmeasured": {
+    "lean_native_gpu": "did not open the GPU: it ran on the CPU",
+    "lean_native_hybrid_gpu": "did not open the GPU: it ran on the CPU",
+    "lean_native_kernels_gpu": "did not open the GPU: it ran on the CPU"
+   },
+   "dropped": [
+    "cuda: other work took 2% of the pinned cores",
+    "cuda: other work took 3% of the pinned cores",
+    "cuda: other work took 5% of the pinned cores",
+    "cuda: other work took 4% of the pinned cores"
+   ],
+   "load1": [
+    1.29,
+    1.29,
+    1.29,
+    1.29,
+    1.29,
+    1.34,
+    1.34,
+    1.34,
+    1.34,
+    1.4,
+    1.4
+   ],
+   "results": {
+    "cuda": {
+     "median_ns": 1901382.8,
+     "samples_ns": [
+      1620728.4,
+      2500285.2,
+      2051412.4,
+      1631445.6,
+      1826496.2,
+      1279821.0,
+      2312220.0,
+      2282396.4,
+      1901382.8,
+      2252187.8,
+      1863322.2
+     ],
+     "kernel_median_ns": 542921.4,
+     "kernel_samples_ns": [
+      384728.6,
+      650893.0,
+      542930.8,
+      523228.6,
+      416443.8,
+      361880.6,
+      767965.8,
+      647180.8,
+      589510.2,
+      542921.4,
+      471084.2
+     ]
+    }
+   }
+  },
+  {
+   "program": "histogram",
+   "cell": "large-1core",
+   "n": 67108864,
+   "cpus": [
+    5
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0002,
+   "digest": "8097778140121363544",
+   "unmeasured": {
+    "lean_native_hybrid": "no answer within 20 s"
+   },
+   "dropped": [],
+   "load1": [
+    0.98,
+    0.91,
+    1.01,
+    1.07,
+    1.12,
+    1.17,
+    1.13,
+    1.1,
+    1.0,
+    1.07,
+    1.12
+   ],
+   "results": {
+    "lean_native": {
+     "median_ns": 947673537.5,
+     "samples_ns": [
+      950900730.5,
+      947673537.5,
+      945123972.5,
+      946349099.0,
+      945803368.0,
+      949000896.5,
+      950441321.0,
+      946210634.5,
+      948687983.0,
+      944961027.5,
+      950929979.0
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 18274208.5,
+     "samples_ns": [
+      18257864.5,
+      18274208.5,
+      18259992.5,
+      18257312.0,
+      18257832.5,
+      18176952.0,
+      18287729.0,
+      18277753.0,
+      18280472.5,
+      18342593.0,
+      18329104.5
+     ]
+    },
+    "c_expert": {
+     "median_ns": 16128989.0,
+     "samples_ns": [
+      16128989.0,
+      16142317.5,
+      16175597.0,
+      16155861.5,
+      16189462.0,
+      15897684.0,
+      16040125.0,
+      16127189.0,
+      16076597.0,
+      15903587.5,
+      16237062.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "histogram",
+   "cell": "large-10core",
+   "n": 67108864,
+   "cpus": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "threads": 10,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0003,
+   "digest": "4034289782096011309",
+   "unmeasured": {
+    "lean_native_hybrid": "no answer within 20 s"
+   },
+   "dropped": [
+    "c_expert: other work took 3% of a pinned core"
+   ],
+   "load1": [
+    1.51,
+    1.62,
+    1.43,
+    1.34,
+    1.81,
+    1.76,
+    1.54,
+    1.59,
+    1.42,
+    1.24,
+    1.03
+   ],
+   "results": {
+    "c_expert": {
+     "median_ns": 1623562.4,
+     "samples_ns": [
+      1616882.0,
+      1621653.2,
+      1615787.6,
+      1627282.0,
+      1627070.6,
+      1630628.2,
+      1623562.4,
+      1627046.6,
+      1612694.2,
+      1640627.2,
+      1619359.0
+     ]
+    },
+    "lean_native": {
+     "median_ns": 931884921.6,
+     "samples_ns": [
+      929743240.0,
+      936488402.2,
+      934454042.2,
+      932714554.6,
+      951756465.4,
+      936397582.6,
+      926078032.8,
+      929860810.0,
+      931884921.6,
+      921029103.0,
+      920420159.8
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 18033178.2,
+     "samples_ns": [
+      18090364.2,
+      18190579.0,
+      17989579.8,
+      17799823.2,
+      18037066.6,
+      18144669.4,
+      18033178.2,
+      18212558.4,
+      17811000.6,
+      17942303.6,
+      17905226.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "histogram",
+   "cell": "large-gpu",
+   "n": 67108864,
+   "cpus": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "threads": 10,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0021,
+   "digest": "4034289782096011309",
+   "unmeasured": {
+    "lean_native_gpu": "did not open the GPU: it ran on the CPU",
+    "lean_native_hybrid_gpu": "no answer within 20 s",
+    "lean_native_kernels_gpu": "did not open the GPU: it ran on the CPU"
+   },
+   "dropped": [
+    "cuda: other work took 6% of the pinned cores",
+    "cuda: other work took 5% of the pinned cores",
+    "cuda: other work took 3% of the pinned cores",
+    "cuda: other work took 3% of the pinned cores",
+    "cuda: other work took 2% of the pinned cores",
+    "cuda: other work took 5% of the pinned cores",
+    "cuda: other work took 3% of the pinned cores"
+   ],
+   "load1": [
+    1.1,
+    1.09,
+    1.09,
+    1.09,
+    1.0,
+    1.0,
+    1.0,
+    1.08,
+    1.08,
+    1.32,
+    1.29
+   ],
+   "results": {
+    "cuda": {
+     "median_ns": 2658688.6,
+     "samples_ns": [
+      3297057.6,
+      2431675.2,
+      2595843.0,
+      2658688.6,
+      2794514.4,
+      2180760.2,
+      2376845.4,
+      2685633.0,
+      2488280.2,
+      2752264.0,
+      3181602.8
+     ],
+     "kernel_median_ns": 673975.6,
+     "kernel_samples_ns": [
+      944577.0,
+      602314.0,
+      836428.4,
+      703611.0,
+      633082.6,
+      643089.0,
+      628644.2,
+      673975.6,
+      540921.2,
+      689018.6,
+      852643.2
+     ]
+    }
+   }
+  },
+  {
+   "program": "compaction",
+   "cell": "large-1core",
+   "n": 16777216,
+   "cpus": [
+    5
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0007,
+   "digest": "11355042869196631440",
+   "dropped": [],
+   "load1": [
+    1.16,
+    0.98,
+    1.17,
+    1.23,
+    1.02,
+    0.86,
+    0.9,
+    0.92,
+    0.71,
+    0.68,
+    0.75
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 25945990.0,
+     "samples_ns": [
+      25978243.0,
+      25906861.0,
+      25911731.0,
+      25992090.5,
+      25945990.0,
+      25928244.0,
+      26012618.5,
+      25907038.0,
+      25910844.5,
+      25949497.0,
+      25975433.0
+     ]
+    },
+    "rust": {
+     "median_ns": 25286352.0,
+     "samples_ns": [
+      25544446.0,
+      25256294.5,
+      25396416.0,
+      25203682.5,
+      25153645.0,
+      25226628.5,
+      25191241.5,
+      25286352.0,
+      25323406.5,
+      25393740.0,
+      25366842.5
+     ]
+    },
+    "zig": {
+     "median_ns": 26401933.5,
+     "samples_ns": [
+      26238973.5,
+      26393579.0,
+      26486546.5,
+      26378396.5,
+      26404410.0,
+      26486187.0,
+      26401933.5,
+      26513085.0,
+      26360609.0,
+      26494215.0,
+      26343363.5
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 43228038.0,
+     "samples_ns": [
+      43108924.5,
+      43386850.0,
+      43214325.0,
+      43228038.0,
+      43206620.5,
+      43229360.0,
+      43337474.0,
+      43367576.0,
+      43219865.5,
+      43288558.0,
+      43115098.0
+     ]
+    },
+    "lean_native": {
+     "median_ns": 45054225.0,
+     "samples_ns": [
+      45054225.0,
+      45201846.5,
+      45015079.5,
+      45322468.5,
+      45056655.5,
+      45096816.0,
+      44973394.0,
+      45023401.5,
+      45119900.0,
+      44933902.5,
+      45039508.0
+     ]
+    },
+    "lean_native_hybrid": {
+     "median_ns": 5522175.0,
+     "samples_ns": [
+      5550140.0,
+      5533763.5,
+      5500883.0,
+      5499481.5,
+      5484433.5,
+      5547473.0,
+      5498505.0,
+      5567465.0,
+      5567679.5,
+      5522175.0,
+      5496965.5
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 45162351.0,
+     "samples_ns": [
+      45169977.0,
+      45013316.5,
+      45312305.5,
+      45414998.5,
+      45099350.0,
+      45119433.5,
+      45162351.0,
+      45181951.5,
+      45217948.5,
+      45089857.5,
+      45049379.0
+     ]
+    },
+    "c_expert": {
+     "median_ns": 2648867.0,
+     "samples_ns": [
+      2649916.5,
+      2643676.0,
+      2639716.0,
+      2649204.0,
+      2647131.0,
+      2648867.0,
+      2638243.0,
+      2635451.0,
+      2649979.0,
+      2672227.0,
+      2651250.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "compaction",
+   "cell": "large-10core",
+   "n": 16777216,
+   "cpus": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "threads": 10,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0008,
+   "digest": "9145463485279608077",
+   "dropped": [
+    "c_expert: other work took 12% of a pinned core",
+    "c_expert: other work took 13% of a pinned core"
+   ],
+   "load1": [
+    0.89,
+    0.9,
+    0.91,
+    0.92,
+    0.85,
+    0.8,
+    0.75,
+    0.87,
+    0.73,
+    0.99,
+    1.07
+   ],
+   "results": {
+    "c_expert": {
+     "median_ns": 1111549.6,
+     "samples_ns": [
+      1101575.6,
+      1129307.2,
+      1116231.6,
+      1106250.4,
+      1118375.4,
+      1091428.0,
+      1112033.0,
+      1111549.6,
+      1095034.0,
+      1113318.8,
+      1108132.0
+     ]
+    },
+    "lean_native": {
+     "median_ns": 44048006.8,
+     "samples_ns": [
+      45330499.6,
+      45141195.0,
+      43673429.4,
+      43744652.8,
+      44374911.2,
+      44048006.8,
+      44200537.4,
+      43829211.6,
+      43665546.8,
+      43659357.0,
+      45186680.6
+     ]
+    },
+    "lean_native_hybrid": {
+     "median_ns": 5153997.8,
+     "samples_ns": [
+      5144287.0,
+      5167115.8,
+      5210158.8,
+      5157290.8,
+      5153997.8,
+      5129725.6,
+      5185722.6,
+      5139385.6,
+      5139504.0,
+      5132233.2,
+      5615834.0
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 43915496.8,
+     "samples_ns": [
+      43753206.2,
+      43967840.8,
+      43773672.2,
+      45334250.6,
+      43754967.2,
+      44541071.4,
+      44059239.0,
+      43828329.8,
+      44386124.2,
+      43572826.6,
+      43915496.8
+     ]
+    }
+   }
+  },
+  {
+   "program": "compaction",
+   "cell": "large-gpu",
+   "n": 16777216,
+   "cpus": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "threads": 10,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0136,
+   "digest": "9145463485279608077",
+   "unmeasured": {
+    "lean_native_gpu": "did not open the GPU: it ran on the CPU",
+    "lean_native_hybrid_gpu": "did not open the GPU: it ran on the CPU",
+    "lean_native_kernels_gpu": "did not open the GPU: it ran on the CPU"
+   },
+   "dropped": [
+    "cuda: other work took 6% of the pinned cores"
+   ],
+   "load1": [
+    1.06,
+    1.06,
+    1.06,
+    1.06,
+    1.06,
+    1.06,
+    1.05,
+    1.05,
+    1.05,
+    1.05,
+    1.05
+   ],
+   "results": {
+    "cuda": {
+     "median_ns": 3486476.2,
+     "samples_ns": [
+      3481584.0,
+      3531481.8,
+      3070847.2,
+      4098335.0,
+      3489299.0,
+      3661310.0,
+      3402069.2,
+      3328494.6,
+      3486476.2,
+      4038683.0,
+      3306561.2
+     ],
+     "kernel_median_ns": 740992.4,
+     "kernel_samples_ns": [
+      791780.0,
+      916350.8,
+      740992.4,
+      792276.2,
+      811162.6,
+      972210.6,
+      702112.0,
+      613096.6,
+      703795.6,
+      728518.4,
+      686137.6
+     ]
+    }
+   }
+  },
+  {
+   "program": "lower_bound",
+   "cell": "large-1core",
+   "n": 4194304,
+   "cpus": [
+    5
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0025,
+   "digest": "6013062805839180784",
+   "unmeasured": {
+    "lean_native": "no answer within 20 s",
+    "lean_native_hybrid": "no answer within 20 s"
+   },
+   "dropped": [
+    "c_expert: other work took 8% of a pinned core"
+   ],
+   "load1": [
+    1.02,
+    1.02,
+    1.1,
+    1.09,
+    1.09,
+    1.0,
+    1.0,
+    1.0,
+    0.92,
+    0.92,
+    0.85
+   ],
+   "results": {
+    "lean_native_kernels": {
+     "median_ns": 49138537.0,
+     "samples_ns": [
+      48287618.5,
+      49007214.5,
+      48953501.5,
+      49347081.0,
+      49367535.5,
+      49315263.0,
+      48577167.0,
+      48768879.5,
+      49928913.0,
+      49138537.0,
+      50781423.0
+     ]
+    },
+    "c_expert": {
+     "median_ns": 30796222.5,
+     "samples_ns": [
+      30105458.0,
+      32315668.5,
+      30804246.5,
+      30796222.5,
+      30336650.0,
+      33424099.5,
+      31550555.0,
+      30257359.0,
+      30642730.0,
+      31548529.0,
+      30542040.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "lower_bound",
+   "cell": "large-10core",
+   "n": 4194304,
+   "cpus": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "threads": 10,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0039,
+   "digest": "9567621182014643827",
+   "unmeasured": {
+    "lean_native": "no answer within 20 s",
+    "lean_native_hybrid": "no answer within 20 s"
+   },
+   "dropped": [
+    "c_expert: other work took 15% of a pinned core",
+    "c_expert: other work took 3% of a pinned core"
+   ],
+   "load1": [
+    0.97,
+    0.89,
+    0.89,
+    0.9,
+    0.91,
+    0.84,
+    0.77,
+    0.71,
+    0.71,
+    0.75,
+    0.75
+   ],
+   "results": {
+    "c_expert": {
+     "median_ns": 3647262.2,
+     "samples_ns": [
+      3661275.4,
+      3652808.2,
+      3686737.8,
+      3676107.2,
+      3645944.0,
+      3644814.4,
+      3662865.8,
+      3597406.0,
+      3621066.8,
+      3602010.6,
+      3647262.2
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 38562298.8,
+     "samples_ns": [
+      38233681.8,
+      38690069.0,
+      38506393.6,
+      37987864.0,
+      38944575.2,
+      38562298.8,
+      38508842.2,
+      37984901.4,
+      38877669.8,
+      39184359.8,
+      38588136.2
+     ]
+    }
+   }
+  },
+  {
+   "program": "crc32c",
+   "cell": "large-1core",
+   "n": 67108864,
+   "cpus": [
+    5
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0001,
+   "digest": "8276737242995721217",
+   "dropped": [],
+   "load1": [
+    0.8,
+    0.73,
+    0.88,
+    0.7,
+    0.72,
+    0.81,
+    0.85,
+    0.83,
+    1.04,
+    1.17,
+    0.83
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 120860906.5,
+     "samples_ns": [
+      120836543.0,
+      120861284.5,
+      120856428.0,
+      120860906.5,
+      120896324.0,
+      120754830.0,
+      120899358.5,
+      120950926.0,
+      120828905.5,
+      120874829.5,
+      120851397.0
+     ]
+    },
+    "rust": {
+     "median_ns": 120861086.5,
+     "samples_ns": [
+      120861174.5,
+      120854301.0,
+      120908956.0,
+      120839571.0,
+      120910651.0,
+      120832103.0,
+      120849205.5,
+      120871229.0,
+      120870066.0,
+      120861086.5,
+      120860068.5
+     ]
+    },
+    "zig": {
+     "median_ns": 120854046.0,
+     "samples_ns": [
+      120887421.5,
+      120854046.0,
+      120795659.0,
+      120896058.5,
+      120886522.5,
+      120842424.0,
+      120844733.0,
+      120842589.5,
+      120815352.5,
+      120927519.0,
+      120914220.0
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 438471907.0,
+     "samples_ns": [
+      438435632.5,
+      439007221.0,
+      438476638.5,
+      437833213.5,
+      438471907.0,
+      438339835.5,
+      438479061.0,
+      438570786.0,
+      438404895.5,
+      438195024.0,
+      438646100.0
+     ]
+    },
+    "lean_native": {
+     "median_ns": 431542018.0,
+     "samples_ns": [
+      431478817.0,
+      431549414.5,
+      431512561.0,
+      431550153.0,
+      431449021.5,
+      431479094.0,
+      431482298.0,
+      431560969.0,
+      431548783.5,
+      431542018.0,
+      431631947.5
+     ]
+    },
+    "lean_native_hybrid": {
+     "median_ns": 437608884.0,
+     "samples_ns": [
+      437782517.0,
+      437432852.0,
+      437418442.0,
+      437527438.5,
+      437577735.5,
+      437643178.0,
+      437777793.5,
+      437558996.0,
+      437630665.0,
+      437608884.0,
+      437704452.5
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 6768732.5,
+     "samples_ns": [
+      6746879.5,
+      6690942.0,
+      6825230.5,
+      6804286.0,
+      6724725.0,
+      6812253.0,
+      6768732.5,
+      6853444.5,
+      6781748.0,
+      6757754.5,
+      6765642.5
+     ]
+    },
+    "c_expert": {
+     "median_ns": 1872094.5,
+     "samples_ns": [
+      1862383.0,
+      1864615.0,
+      1936167.0,
+      1868847.0,
+      1880214.5,
+      1877318.5,
+      1869711.0,
+      1863390.5,
+      1917671.0,
+      1872094.5,
+      1929935.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "crc32c",
+   "cell": "large-10core",
+   "n": 67108864,
+   "cpus": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "threads": 10,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0168,
+   "digest": "12075135180010724997",
+   "dropped": [],
+   "load1": [
+    0.93,
+    0.95,
+    1.05,
+    0.97,
+    1.06,
+    1.1,
+    1.07,
+    1.28,
+    1.06,
+    1.04,
+    1.03
+   ],
+   "results": {
+    "c_expert": {
+     "median_ns": 653841.4,
+     "samples_ns": [
+      653579.4,
+      623582.0,
+      638443.4,
+      662139.2,
+      655748.8,
+      639614.0,
+      657179.0,
+      620388.2,
+      653841.4,
+      689108.8,
+      666011.4
+     ]
+    },
+    "lean_native": {
+     "median_ns": 429479017.4,
+     "samples_ns": [
+      425786661.4,
+      428361741.6,
+      431735445.8,
+      431588770.2,
+      431689272.0,
+      429479017.4,
+      424450244.4,
+      431349286.8,
+      424153428.6,
+      431607536.4,
+      421276662.4
+     ]
+    },
+    "lean_native_hybrid": {
+     "median_ns": 431548782.2,
+     "samples_ns": [
+      433463393.2,
+      430053870.2,
+      431548782.2,
+      430243839.0,
+      427604434.0,
+      437533408.0,
+      432601062.4,
+      429205048.8,
+      434024596.6,
+      437808995.8,
+      427677570.6
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 6666314.0,
+     "samples_ns": [
+      6675742.2,
+      6616193.0,
+      6686231.0,
+      6779825.6,
+      6666314.0,
+      6589321.2,
+      6581717.6,
+      6595528.8,
+      6850608.6,
+      6598030.4,
+      6673288.2
+     ]
+    }
+   }
+  },
+  {
+   "program": "nqueens",
+   "cell": "large-1core",
+   "n": 14,
+   "cpus": [
+    5
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0001,
+   "digest": "2519453308355511259",
+   "dropped": [],
+   "load1": [
+    0.88,
+    0.99,
+    0.93,
+    0.81,
+    1.06,
+    1.04,
+    1.08,
+    1.03,
+    1.09,
+    1.02,
+    1.01
+   ],
+   "results": {
+    "lean_native": {
+     "median_ns": 2936598924.0,
+     "samples_ns": [
+      2936843172.5,
+      2935341103.0,
+      2936829976.5,
+      2936598924.0,
+      2936364027.0,
+      2935728002.0,
+      2936183559.0,
+      2936394331.0,
+      2936793992.5,
+      2936771784.0,
+      2936737615.0
+     ]
+    },
+    "lean_native_hybrid": {
+     "median_ns": 3201418910.5,
+     "samples_ns": [
+      3201418910.5,
+      3201169213.5,
+      3202875314.0,
+      3204384811.5,
+      3201114727.5,
+      3202367938.5,
+      3202088592.5,
+      3202035627.5,
+      3200851344.0,
+      3200891203.5,
+      3201235296.5
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 61641224.5,
+     "samples_ns": [
+      61641773.0,
+      61630139.5,
+      61674601.5,
+      61622965.0,
+      61657659.5,
+      61636219.5,
+      61641224.5,
+      61779335.5,
+      61631142.0,
+      61616908.0,
+      61652586.0
+     ]
+    },
+    "c_expert": {
+     "median_ns": 44069025.5,
+     "samples_ns": [
+      44095451.0,
+      44066690.0,
+      44125528.5,
+      44063845.5,
+      44066357.0,
+      44058803.5,
+      44069025.5,
+      44095568.5,
+      44091496.5,
+      44036045.5,
+      44134525.5
+     ]
+    }
+   }
+  },
+  {
+   "program": "nqueens",
+   "cell": "large-10core",
+   "n": 14,
+   "cpus": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "threads": 10,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0002,
+   "digest": "2327466304691034405",
+   "dropped": [],
+   "load1": [
+    1.12,
+    0.99,
+    0.92,
+    0.98,
+    0.99,
+    0.92,
+    0.87,
+    1.02,
+    1.01,
+    0.92,
+    1.16
+   ],
+   "results": {
+    "c_expert": {
+     "median_ns": 4488000.6,
+     "samples_ns": [
+      4488029.8,
+      4489092.0,
+      4488000.6,
+      4485895.0,
+      4487133.4,
+      4487897.8,
+      4487395.6,
+      4485280.4,
+      4488534.6,
+      4488195.4,
+      4489734.6
+     ]
+    },
+    "lean_native": {
+     "median_ns": 2911445372.0,
+     "samples_ns": [
+      2887496212.6,
+      2885738080.8,
+      2910347325.2,
+      2918247991.8,
+      2911445372.0,
+      2938481431.4,
+      2912969918.8,
+      2881720061.0,
+      2937302953.0,
+      2888508361.0,
+      2936774408.8
+     ]
+    },
+    "lean_native_hybrid": {
+     "median_ns": 3170654677.2,
+     "samples_ns": [
+      3170654677.2,
+      3149499884.4,
+      3174962028.0,
+      3153945072.8,
+      3149772898.6,
+      3199826424.6,
+      3146449806.6,
+      3157928292.6,
+      3201432273.8,
+      3202120753.8,
+      3171658743.8
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 61055519.2,
+     "samples_ns": [
+      61628384.8,
+      61680429.8,
+      60156474.6,
+      60292647.6,
+      60400779.0,
+      61129931.4,
+      61055519.2,
+      61800429.6,
+      60238527.2,
+      61599257.8,
+      60503470.8
+     ]
+    }
+   }
+  },
+  {
+   "program": "expr_trees",
+   "cell": "large-1core",
+   "n": 20,
+   "cpus": [
+    5
+   ],
+   "threads": 1,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0014,
+   "digest": "4393476271536053005",
+   "unmeasured": {
+    "lean_native_hybrid": "did not compile: unexpected bound variable #0"
+   },
+   "dropped": [],
+   "load1": [
+    0.83,
+    0.78,
+    0.69,
+    0.58,
+    0.53,
+    0.53,
+    0.88,
+    0.74,
+    0.65,
+    0.62,
+    0.55
+   ],
+   "results": {
+    "c_naive": {
+     "median_ns": 192105824.5,
+     "samples_ns": [
+      191146277.5,
+      191461630.5,
+      193937646.0,
+      192137730.5,
+      192052348.5,
+      191233097.5,
+      192105824.5,
+      193229553.5,
+      192191980.0,
+      191543188.0,
+      192560636.0
+     ]
+    },
+    "rust": {
+     "median_ns": 273552723.5,
+     "samples_ns": [
+      271985525.5,
+      272250342.0,
+      274063001.5,
+      274251897.5,
+      273552723.5,
+      273358548.0,
+      274661663.5,
+      272067603.0,
+      271934508.5,
+      274260157.5,
+      274135061.5
+     ]
+    },
+    "zig": {
+     "median_ns": 215731724.0,
+     "samples_ns": [
+      215731724.0,
+      215386880.5,
+      215910923.5,
+      215334521.5,
+      216627146.5,
+      215846455.0,
+      215649577.5,
+      216481912.0,
+      215569789.0,
+      215643991.5,
+      216278797.0
+     ]
+    },
+    "lean_stock": {
+     "median_ns": 45883431.0,
+     "samples_ns": [
+      45885927.5,
+      45883431.0,
+      45889862.5,
+      45851832.5,
+      45799680.5,
+      45894985.0,
+      45793233.0,
+      45859714.0,
+      46053459.5,
+      45628417.5,
+      45951540.0
+     ]
+    },
+    "lean_native": {
+     "median_ns": 46888617.0,
+     "samples_ns": [
+      46832525.5,
+      46933693.5,
+      46824988.5,
+      46955989.5,
+      46750149.0,
+      46764983.0,
+      46908583.5,
+      46764455.0,
+      46888617.0,
+      46952041.0,
+      47001730.5
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 3076066.0,
+     "samples_ns": [
+      3007323.5,
+      3042731.5,
+      3077395.5,
+      2994443.0,
+      3080154.0,
+      3078682.0,
+      2941433.0,
+      3063338.0,
+      3076066.0,
+      3100266.0,
+      3105634.5
+     ]
+    },
+    "c_expert": {
+     "median_ns": 2588759.0,
+     "samples_ns": [
+      2586040.5,
+      2561208.5,
+      2581200.5,
+      2548040.0,
+      2581903.0,
+      2588759.0,
+      2647992.0,
+      2595887.0,
+      2657743.0,
+      2600807.0,
+      2591207.0
+     ]
+    }
+   }
+  },
+  {
+   "program": "expr_trees",
+   "cell": "large-10core",
+   "n": 20,
+   "cpus": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "threads": 10,
+   "complete": true,
+   "max_other_cores": 4.0,
+   "aa_noise": 0.0042,
+   "digest": "16704091536899518771",
+   "unmeasured": {
+    "lean_native_hybrid": "did not compile: unexpected bound variable #0"
+   },
+   "dropped": [
+    "c_expert: other work took 11% of a pinned core",
+    "c_expert: other work took 6% of a pinned core",
+    "c_expert: other work took 6% of a pinned core"
+   ],
+   "load1": [
+    1.32,
+    1.22,
+    2.0,
+    1.69,
+    1.64,
+    1.5,
+    1.38,
+    2.15,
+    2.56,
+    2.43,
+    2.24
+   ],
+   "results": {
+    "c_expert": {
+     "median_ns": 661178.0,
+     "samples_ns": [
+      676423.2,
+      659456.8,
+      659488.8,
+      658976.8,
+      661178.0,
+      662115.8,
+      661197.6,
+      668208.4,
+      645894.6,
+      647223.2,
+      667210.0
+     ]
+    },
+    "lean_native": {
+     "median_ns": 44664962.8,
+     "samples_ns": [
+      44546094.0,
+      44155474.4,
+      44075982.8,
+      44264025.6,
+      44664962.8,
+      44499486.6,
+      44721670.4,
+      44768983.0,
+      44799178.8,
+      44834747.2,
+      46814714.0
+     ]
+    },
+    "lean_native_kernels": {
+     "median_ns": 2633052.0,
+     "samples_ns": [
+      3046709.0,
+      2627778.8,
+      2686140.6,
+      2665986.6,
+      2576127.0,
+      2607532.0,
+      2618412.0,
+      2605964.2,
+      2731798.2,
+      2652745.2,
+      2633052.0
+     ]
+    }
+   }
+  }
+ ]
+}
