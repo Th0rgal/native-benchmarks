@@ -159,3 +159,30 @@ Two reviewers who are not in the compiler team then put each gain of 1.10 or mor
 - *How it is used.* The four points above hold for the variants too. The timed part of the expert C starts from the same form of the input as the variant's own naive C, so the expert C of the original can be used unchanged only where this form is the same. Otherwise it is adapted, with every conversion timed, or written anew.
 - *Variants that resemble each other.* Two authors write a variant of the same original without seeing the other's. If a pair has both the same structure and the same representation of the data, the custodian says so, and the author who finished later writes theirs again. The author is told which form is taken, and nothing else about it.
 - *Forms that an author drops before any review*, for example because stock Lean is outside the time limits with them, are kept with the reason and published with the rejected versions.
+
+**31 December 2026, before the commitment and the evaluation.** All 32 programs have an accepted expert C for both architectures now. This is what went differently from the rules above on the way, and what they left open.
+
+*What the coordinator has seen.* The coordinator, who also writes rewrites for lean-native, has not read any program. But final messages of the agents contained more than they should: three folder names of new programs, the input sizes of four programs, two of them variants, and short remarks on techniques of the expert C, without the program. With `SIZES.json` the sizes could tell which originals the two variants have; the coordinator has not looked. Nothing of this was passed on. It cannot change the compiler that is evaluated, because its commit was frozen before. For later commits nobody can rule out an influence, so a result of the suite with a later commit is not a blind one.
+
+*Versions that are lost.* On 29 December four rented machines ended before their results had been copied. The expert C for ARM64 of the 24 new programs, and the last repairs of the variants' expert C, were lost, and were written and reviewed again. So the archive does not have every version that a reviewer saw. The custodian lists what is known to be lost. The report names this as a limitation.
+
+*The search for lean-native in the transcripts.* The custodian cannot read the stored records of the other sessions. So the coordinator makes this search after the evaluation, when the suite is no secret any more, with a command that the custodian fixes in the archive. Sessions whose records are gone are named. For the programs they worked on nobody can show that lean-native was not started: they get a mark, and the scores are given with and without them.
+
+*Sizes and times.*
+- Two new programs were too fast for the limits of the large input, or only just inside. The custodian made their large size 10 and 5 times larger. The answers were compared again. The sizes of the variants are those of `SIZES.json`.
+- On 29 December the shared x86-64 machine had come back with a Zen 4 CPU, so the speeds of the variants' expert C were first taken on the wrong CPU. They were measured, repaired where needed, and reviewed again on Zen 5 machines of lean.ci. The new programs had been done before.
+- lean.ci has the Ryzen 9950X and the 9950X3D, both Zen 5. The evaluation uses only one of them, and the results name it. The time limits of the two programs with changed sizes are checked once more on lean.ci, with the final files, before the commitment. A program that is outside of the limits only on the evaluation machine stays, and the report says so.
+
+*Expert C.*
+- Where a folder has an `expert_x86.c`, x86-64 uses that file, and the evaluation builds `expert.c` for ARM64 only. Where it has none, `expert.c` is for both.
+- None of the rented ARM64 machines had the CPU of the DGX Spark, so the build for that CPU runs for the first time in the evaluation. If an expert C crashes or is wrong there, that is a defect as above.
+- The suite was built with clang 23.1.5 from LLVM's own release. The evaluation uses clang 23.1.5 from nixpkgs, as the main suite does.
+- The expert C of the known programs came from commit `42347418`. Its folder `programs/` is the same as in `15d28a79`, which is named above.
+
+*Rejected forms of variants.* If a variant is written again because it resembles the other one, its first form is kept with the rejected versions, and the custodian writes down why the two were too similar.
+
+*Keys.* The second copies of the custodian's key and of the secret of the draw are not encrypted with a passphrase, as the instructions say, but time-locked to a round of drand on 6 January 2027. If the evaluation is not over on 5 January, the coordinator deletes these copies and all archives made for the key, and the custodian makes new ones.
+
+*How the evaluation runs.* The commitment is published first. Then the custodian encrypts the committed archive for each of the two evaluation machines. On lean.ci the custodian runs it. On the DGX Spark no session of the custodian can run, so the coordinator starts the committed runner there and changes nothing. From there the custodian gets the list of cells with a failure or with other work on the machine, without times, and decides about repeats. The coordinator does not read the programs before both machines are done.
+
+*Who judges afterwards.* Two new sessions, of models from two vendors, that have worked neither on the suite nor on lean-native, decide about defects without the times. Two more put the gains into classes.
