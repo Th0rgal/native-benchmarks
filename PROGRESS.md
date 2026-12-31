@@ -6,7 +6,7 @@ Every number in the tables is a geometric mean over the programs, with its 95% i
 
 Naive C is the same in all runs of a table, and so are the Lean programs, the harness, the inputs and the compiler that builds C; runs with others are not shown. So "against naive C" is the fixed measure, for lean-native and for expert C separately. The change since the run before is the mean over the programs that both runs have. The last two columns compare every run with the same two expert versions: the first one and the latest one of this machine, each by its own speed against naive C. So a change within a column never comes from a new expert C, and the difference between the two columns is the progress of expert C.
 
-"Slower" lists programs whose time is more than 5% longer. Each run times one build, and the place of the code in memory alone can change a short loop by more than that (see the README), so an entry is a reason to look, not a proof.
+"Slower" lists programs whose time is more than 5% longer. Each run times one build, and the place of the code in memory alone can change a short loop by more than that (see the README), so an entry is a reason to look, not a proof. The best run before is the fastest of many, so its entries are partly luck; they show losses that stay over several runs.
 
 ## lean.ci (x86-64)
 
@@ -28,6 +28,7 @@ CPU: AMD Ryzen 9 9950X 16-Core Processor (2026-12-23 10:03, 2026-12-27 13:51, 20
 
 - Slower than stock Lean in the last run: `expr_trees` 1.10.
 - Slower than in the run before: `lower_bound` 1.36.
+- Slower than in the best run before, against naive C: `lower_bound` 1.36 (`f1d741d7`).
 - No time in the last run: none.
 - First expert C: the run of 2026-12-23.
 
@@ -46,6 +47,7 @@ CPU: AMD Ryzen 9 9950X3D 16-Core Processor (2026-12-26 10:33, 2026-12-26 18:51, 
 
 - Slower than stock Lean in the last run: `matmul` 1.18, `histogram` 1.17, `pipeline` 1.15, `nqueens` 1.14, `expr_trees` 1.06.
 - Slower than in the run before: `nqueens` 1.12.
+- Slower than in the best run before, against naive C: `histogram` 1.40 (`29876c4e`), `compaction` 1.18 (`29876c4e`), `nqueens` 1.13 (`29876c4e`).
 - No time in the last run: none.
 - First expert C: the run of 2026-12-23.
 
@@ -64,6 +66,7 @@ CPU: AMD Ryzen 9 9950X3D 16-Core Processor (2026-12-26 10:33, 2026-12-26 18:51, 
 
 - Slower than stock Lean in the last run: none.
 - Slower than in the run before: `crc32c` 1.07.
+- Slower than in the best run before, against naive C: `matmul` 1.11 (`6c4d90d8`), `crc32c` 1.07 (`6c4d90d8`), `pipeline` 1.06 (`6c4d90d8`).
 - No time in the last run: none.
 - First expert C: the run of 2026-12-23.
 
@@ -105,6 +108,7 @@ CPU: AMD Ryzen 9 9950X 16-Core Processor (2026-12-23 10:03, 2026-12-27 13:51, 20
 
 - Slower than stock Lean in the last run: `nqueens` 1.06.
 - Slower than in the run before: none.
+- Slower than in the best run before, against naive C: `lower_bound` 1.71 (`f1d741d7`), `life` 1.11 (`e40691f4`), `nqueens` 1.06 (`e40691f4`), `compaction` 1.05 (`9cde88d7`).
 - No time in the last run: none.
 - First expert C: the run of 2026-12-26.
 
@@ -125,6 +129,7 @@ CPU: AMD Ryzen 9 9950X 16-Core Processor (2026-12-23 10:03, 2026-12-27 13:51, 20
 
 - Slower than stock Lean in the last run: `matmul` 2.11, `chacha20` 1.84, `nqueens` 1.25, `histogram` 1.16, `walsh_hadamard` 1.15, `max_subarray` 1.11, `pipeline` 1.11, `lower_bound` 1.07.
 - Slower than in the run before: `nqueens` 1.05.
+- Slower than in the best run before, against naive C: `nqueens` 1.05 (`b5a59fc6`).
 - No time in the last run: `expr_trees` (did not compile).
 - First expert C: the run of 2026-12-26.
 
@@ -147,6 +152,7 @@ CPU: AMD Ryzen 9 9950X 16-Core Processor (2026-12-23 10:03, 2026-12-27 13:51, 20
 
 - Slower than stock Lean in the last run: none.
 - Slower than in the run before: `nqueens` 1.06.
+- Slower than in the best run before, against naive C: `nqueens` 1.06 (`6c4d90d8`).
 - No time in the last run: none.
 - First expert C: the run of 2026-12-26.
 

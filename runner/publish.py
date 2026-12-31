@@ -111,6 +111,7 @@ def invalid(r, key):
                 elif any(c.get(k) for k in ("results", "dropped", "rejected", "unmeasured")): yield f"{name} was measured, and says that it was not"
             elif not (c.get("dropped") or c.get("rejected")): yield f"{name} is incomplete, and nothing was discarded"
             continue
+        if not {"threads", "aa_noise", "results"} <= c.keys(): yield f"{name} is marked complete, and has no rounds"; continue
         if c["threads"] != (1 if cell.endswith("-1core") else 8 if x86 else 10): yield f"{name}: {c['threads']} threads"
         if not c.get("digest"): yield f"{name}: the answer was not recorded"
         if not c.get("max_other_cores", math.inf) <= accept.MAX_OTHER: yield f"{name}: too much other work was allowed"
