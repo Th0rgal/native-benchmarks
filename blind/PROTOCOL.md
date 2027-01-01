@@ -209,3 +209,27 @@ Two reviewers who are not in the compiler team then put each gain of 1.10 or mor
 *Who judges afterwards.* Two new sessions, of models from two vendors, that have worked neither on the suite nor on lean-native, decide about defects without the times. If they disagree, the program counts as one with a defect, and both reasons are published. Two more put the gains into classes.
 
 *How defects and marks enter the scores.* The custodian writes them into one file, `{"defect": {program: reason}, "mark": {program: reason}}`, and gives its SHA-256 in the final message, before the scores are computed. `blind/score.py --judged FILE` then gives each table up to three times: over all programs, without those with a defect, and without those with a defect or a mark. The main result is the one over all programs; the other two stand next to it. A defect on one machine counts for both, so that the tables of the two machines cover the same programs.
+
+**1 January 2027, before the commitment and the evaluation.** No version of lean-native has run on any program of the suite, as far as the custodian and the coordinator know. The custodian wrote the first two parts, and the coordinator published them with small changes that do not touch what they say.
+
+*What is made exact.*
+- *What speed of expert C is judged on.* Speed is judged on the input exactly as the published harness makes it and hands it to the timed part. Measurements on inputs made in another way are information only.
+- *Times with and without the allocator setting.* The second of the four points for expert C asks `EXPERT.md` for the times with and without the setting. This concerns expert C that makes such a setting. Expert C that makes none follows the rule if no permitted setting would make it at least 3% faster at one of the two sizes; a reviewer may test that.
+- *The two changed sizes.* One of the two programs took less than 0.2 s in stock Lean on a lean.ci machine with its first large input, which is below the limit, and the other was so close to it that it could have fallen out during the evaluation. The time of stock Lean was the only reason for the change. The Lean program, naive C and the small input stayed the same.
+- *Lost versions, in numbers.* The four rented machines ended on 29 and 30 December; the text of 31 December names only the first day. Lost were the repaired x86-64 expert C of the 8 variants and the first ARM64 expert C of the 24 new programs, in part with repairs and reviews. Eleven sessions had worked on them, three of them as reviewers.
+- *The time lock* is round 35463413 of drand `quicknet`, on 6 January 2027 at 00:00 UTC.
+
+*How gaps in the record are treated.*
+1. Lost versions are a limitation, not a defect of a program. Every final file has been reviewed by somebody other than its author. Nobody can check any more what the lost versions looked like or why they were rejected, and the report says that too.
+2. Sessions with an unknown role are listed as unknown, with their number, and searched for lean-native like all others. If such a session ran lean-native, every program that it worked on has a defect. If its record does not show which programs these were, this is a limitation of the whole suite, and the report says so next to the main result.
+3. Records that cannot be searched, or not completely, are listed with the role of the session and the number of programs concerned. A missing record does not show that lean-native was run, so it is no defect by itself. It does not show the opposite either: the report does not count these sessions as searched. If the missing record is that of an author or a reviewer of Lean programs, the scores are also given without these programs. This is in addition to the mark above.
+4. An outdated comment in the source of one program stays as it is. It does not change the compiled program or the answers, and all reviews refer to exactly this file. A note published with the program corrects it.
+
+*Expert C of the two programs with changed sizes.*
+- On x86-64 four reviews in a row rejected it, each time only because a faster method was found. The fifth, by a session that had written and reviewed none of the versions, accepted both files. For this review "clearly faster" also meant that all repeats show at least 1.05.
+- After that, a new session wrote the ARM64 files again with what the x86-64 reviews had found. They are 1.3 to 2.0 times as fast as the accepted ones before them, and another session accepted them. So an accepted expert C is not always near the best one: two accepted files could be improved that much when somebody looked longer. The other 30 programs did not get a second look like this.
+- The time limits of both were checked with the final files on a Ryzen 9950X and a 9950X3D of lean.ci.
+
+*The runner was tried on the suite without lean-native*, by the custodian, at commit `dfed4434`: all 32 programs and the 4 originals build, and all answers are accepted. A wrong answer and a crash, planted in copies of two files, were reported.
+
+*What the coordinator has read since 31 December:* counts, speed ratios, hashes, and final messages of sessions, some of which hinted at techniques of the expert C, without the program. The compiler had been frozen for days then.
