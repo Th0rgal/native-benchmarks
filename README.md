@@ -68,7 +68,15 @@ Both machines are at the same commit. Against the rounds before (`924b231` on le
 - **Slower:** `crc32c` takes 1.36 times as long on lean.ci. [#547](https://github.com/lfglabs-dev/lean-native/pull/547) changed the code that [#544](https://github.com/lfglabs-dev/lean-native/pull/544) had made for it. `matmul` takes 1.24 times as long on the DGX Spark, since #532.
 - **Still slower than stock Lean:** `nqueens` and `compaction` on the DGX Spark.
 
-With the source rewrites switched off (`--no-rewrites`), the same compiler builds the same file for ten of the thirteen programs. For the other three the rewrites make the published small input faster on lean.ci by 7.8 times (`pipeline`), 11.6 times (`histogram`) and 5.4 times (`expr_trees`) ([samples](results/checks/lean-ci-rewrites-on-off.json)).
+With the source rewrites switched off (`--no-rewrites`), the same compiler builds the same file for ten of the thirteen programs on both machines. For the other three, [`runner/ablation.py`](runner/ablation.py) measures how many times as fast the rewrites make the published build, on one core ([lean.ci](results/checks/lean-ci-rewrites-on-off.json), [DGX Spark](results/checks/spark-rewrites-on-off.json)):
+
+| Program | lean.ci, small | lean.ci, large | DGX Spark, small | DGX Spark, large |
+|:--|--:|--:|--:|--:|
+| `pipeline` | 8.0 | 9.1 | 8.5 | 8.5 |
+| `histogram` | 11.7 | 13.1 | 10.3 | 11.5 |
+| `expr_trees` | 5.4 | 6.7 | 5.3 | 7.6 |
+
+These are single builds without other code layouts, and disturbed runs were not repeated. At the large size on lean.ci the version without rewrites ran without a warm-up.
 
 On lean.ci 11 of the 13 cells with eight cores have no result in this round, because other work on the host disturbed every try. They are marked as missing and not filled from older rounds.
 

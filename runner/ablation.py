@@ -1,42 +1,52 @@
-"""Same compiler, with the source rewrites and without (--no-rewrites): R/nb must be built. Usage: ablation.py R OUT.json, with R/ln (lean-native, built).
-Per program and size: 15 interleaved rounds of with, without, with again (A/A), one pinned core, equal digests."""
-import json, os, statistics as st, subprocess, sys, time
-R, out = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
-sys.path.insert(0, R + "/nb/runner"); os.chdir(R + "/nb")
-import suite
-core = str(suite.ONE[0]); D = R + "/ablate"; os.makedirs(D, exist_ok=True); res = {}
-L = R + "/ln/.lake/build/bin/lean-native"; flags = ["--backend=hybrid", "--lto=thin", "--enable-dataflow", "--no-kernel"]
+"""The same compiler with its source rewrites and without them (--no-rewrites): what do the rewrites change?
+
+Usage: LEAN_NATIVE_DIR=<built checkout> runner/ablation.py --out FILE [program ...]
+Needs a suite built by build.py. Builds every program twice with the production flags. If the two files are the same,
+nothing is timed. Otherwise 15 rounds, in rotating order, of with, without, and with again (A/A), on one pinned core.
+All three must give the same answer. Disturbed runs are not repeated, so this is rougher than bench.py."""
+import argparse, json, os, statistics as st, subprocess, time
+from pathlib import Path
+import build, host
+from suite import ONE, PROGRAMS
+FLAGS = ["--backend=hybrid", "--lto=thin", "--enable-dataflow", "--no-kernel"]; LIMIT, TARGET_NS = 20, 25e6
+def per_iteration(ns, k):
+    """The programs do not time their first iteration if they do more than one."""
+    return ns / max(1, k - 1)
 def run(exe, n, k):
-    try: p = subprocess.run(["taskset", "-c", core, exe, str(n), str(k)], capture_output=True, text=True, timeout=20)
-    except subprocess.TimeoutExpired: return None, None
-    if p.returncode: return "exit %d" % p.returncode, None
-    f = p.stdout.split(); return f[2], int(f[3]) / k
-for p in sorted(suite.PROGRAMS):
-    e = res[p] = {"build": {}, "sizes": {}}
-    for v, extra in (("with", []), ("without", ["--no-rewrites"])):
-        t = time.time(); r = f"{D}/{p}.{v}.json"
-        b = subprocess.run([L, "build-exe", f"build/{p}.lean", "-o", f"{D}/{p}.{v}", *flags, *extra, "--backend-receipt", r], capture_output=True, text=True)
-        e["build"][v] = {"ok": b.returncode == 0, "s": round(time.time() - t, 2), "bytes": os.path.getsize(f"{D}/{p}.{v}") if b.returncode == 0 else None,
-            "rules": [(x["function"], x["installed"], [y["rule"] for y in x.get("rules") or []]) for x in json.load(open(r)).get("rewrites", [])] if b.returncode == 0 else b.stderr[-400:]}
-    if not all(b["ok"] for b in e["build"].values()): continue
-    e["same_file"] = open(f"{D}/{p}.with", "rb").read() == open(f"{D}/{p}.without", "rb").read()
-    for size, n in zip(("small", "large"), suite.PROGRAMS[p][:2]):
-        if e["same_file"]: continue
-        first = {v: run(f"{D}/{p}.{v}", n, 1) for v in ("with", "without")}
-        s = e["sizes"][size] = {"n": n, "digest_equal": first["with"][0] == first["without"][0] if all(first[v][1] for v in first) else None, "no_answer_in_20s": [v for v in first if first[v][1] is None]}
-        if s["no_answer_in_20s"]:
-            for v in first:
-                if first[v][1]: s[v + "_ns_first"] = first[v][1]
-            continue
-        T = {"with": [], "without": [], "again": []}; dig = set()
-        its = {v: max(1, min(2000, int(25e6 / first[v][1]) + 1)) for v in first}; its["again"] = its["with"]
-        k = {v: its[v] for v in T}; rounds = 15 if max(t for _, t in first.values()) < 1.5e9 else 5
-        for r in range(rounds):
-            order = ["with", "without", "again"]; order = order[r % 3:] + order[:r % 3]
-            for v in order: T[v].append(run(f"{D}/{p}.{'with' if v == 'again' else v}", n, k[v])[1])
-        dig = {run(f"{D}/{p}.{v}", n, 3)[0] for v in ("with", "without")}
-        m = {v: st.median(T[v]) for v in T}
-        s.update(rounds=rounds, iterations=k, samples_ns=T, median_ns=m, digests=len(dig), gain=m["without"] / st.median(T["with"] + T["again"]), aa=abs(m["with"] / m["again"] - 1))
-        print(p, size, "gain %.3f" % s["gain"], "A/A %.2f%%" % (100 * s["aa"]), "digests", len(dig), flush=True)
-    json.dump({"core": core, "programs": res}, open(out, "w"), indent=1)
-json.dump({"core": core, "programs": res}, open(out, "w"), indent=1); print("DONE")
+    try: p = subprocess.run(["taskset", "-c", str(ONE[0]), exe, str(n), str(k)], capture_output=True, text=True, timeout=LIMIT)
+    except subprocess.TimeoutExpired: return None
+    if p.returncode: raise SystemExit(f"{exe} {n} {k}: exit {p.returncode} {p.stderr[-300:]}")
+    f = p.stdout.split(); return f[2], per_iteration(int(f[3]), k)
+def compile_one(p, v, d):
+    exe, r, t = d / f"{p}.{v}", d / f"{p}.{v}.json", time.time()
+    b = subprocess.run([build.LEAN_NATIVE / ".lake/build/bin/lean-native", "build-exe", build.ROOT / f"build/{p}.lean", "-o", exe, *FLAGS, *(["--no-rewrites"] if v == "without" else []), "--backend-receipt", r], capture_output=True, text=True)
+    if b.returncode: return {"ok": False, "error": b.stderr[-400:]}
+    return {"ok": True, "s": round(time.time() - t, 2), "bytes": exe.stat().st_size, "rules": [(x["function"], x["installed"], [y["rule"] for y in x.get("rules") or []]) for x in json.loads(r.read_text()).get("rewrites", [])]}
+def summary(samples, k):
+    """Medians, gain and A/A difference from the samples (ns for one iteration)."""
+    m = {v: st.median(x) for v, x in samples.items()}
+    return {"rounds": len(samples["with"]), "iterations": k, "median_ns": m, "gain": m["without"] / st.median(samples["with"] + samples["again"]), "aa": abs(m["with"] / m["again"] - 1), "samples_ns": samples}
+def measure(d, p, n):
+    exe = {v: d / f"{p}.{'without' if v == 'without' else 'with'}" for v in ("with", "without", "again")}; first = {v: run(exe[v], n, 2) for v in ("with", "without")}
+    if late := [v for v in first if not first[v]]: return {"n": n, "no_answer_in_20s": late, **{f"{v}_ns_first": x[1] for v, x in first.items() if x}}
+    k = {v: 1 + max(1, min(2000, round(TARGET_NS / first["without" if v == "without" else "with"][1]))) for v in exe}; T = {v: [] for v in exe}
+    for r in range(15 if max(t for _, t in first.values()) < 1.5e9 else 5):
+        o = list(exe); o = o[r % 3:] + o[:r % 3]
+        for v in o:
+            if not (x := run(exe[v], n, k[v])): raise SystemExit(f"{p} {n}: no answer in {LIMIT} s")
+            T[v].append(x[1])
+    if len(a := {run(exe[v], n, 3)[0] for v in ("with", "without")}) > 1: raise SystemExit(f"WRONG ANSWER {p} {n}: {a}")
+    return {"n": n, **summary(T, k)}
+def main():
+    a = argparse.ArgumentParser(); a.add_argument("--out", required=True); a.add_argument("programs", nargs="*"); a = a.parse_args(); d = build.ROOT / "build/ablation"; d.mkdir(exist_ok=True)
+    git = lambda repo: subprocess.run(["git", "-C", repo, "describe", "--always", "--dirty", "--abbrev=40"], capture_output=True, text=True, check=True).stdout.strip()
+    res = {"schema": "native-benchmarks.ablation.v1", "date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "host": host.describe(), "suite": git(build.ROOT), "lean_native": git(build.LEAN_NATIVE), "flags": FLAGS, "switch": "--no-rewrites", "core": ONE[0], "programs": {}}
+    for p in a.programs or sorted(PROGRAMS):
+        e = res["programs"][p] = {"build": {v: compile_one(p, v, d) for v in ("with", "without")}, "sizes": {}}
+        if not all(b["ok"] for b in e["build"].values()): print(p, "did not compile"); continue
+        e["same_file"] = (d / f"{p}.with").read_bytes() == (d / f"{p}.without").read_bytes()
+        if e["same_file"]: print(p, "same file"); continue
+        for size, n in zip(("small", "large"), PROGRAMS[p][:2]):
+            s = e["sizes"][size] = measure(d, p, n); print(p, size, f"gain {s['gain']:.2f} A/A {s['aa']:.2%}" if "gain" in s else f"no answer: {s['no_answer_in_20s']}", flush=True)
+    Path(a.out).write_text(json.dumps(res, indent=1) + "\n")
+if __name__ == "__main__": main()
