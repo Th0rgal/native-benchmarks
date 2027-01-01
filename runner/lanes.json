@@ -12,7 +12,12 @@
    "lean-native"
   ],
   "note": "A commit on lean-native's main, without experimental switches. It is told not to replace any loop by a prepared kernel (--no-kernel).",
-  "commit": "1ad7ed14b93dd19a65582f4f964bc6b1a2d43ff6"
+  "aarch64": {
+   "commit": "c04d2ba56070ce3b96da01371d21137ff80f4b08"
+  },
+  "x86_64": {
+   "commit": "1ad7ed14b93dd19a65582f4f964bc6b1a2d43ff6"
+  }
  },
  {
   "id": "lean_native_hybrid",
