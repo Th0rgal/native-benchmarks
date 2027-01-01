@@ -237,3 +237,11 @@ Two reviewers who are not in the compiler team then put each gain of 1.10 or mor
 - Not tried on the suite, because nobody may run lean-native on it: everything that the runner does with lean-native, which is its build under `strace`, its link in nine orders and the receipts. That part has only run on the thirteen known programs, in the rehearsal. The ARM64 side of the runner has not run on the suite either.
 
 *What the coordinator has read since 31 December:* counts, speed ratios, hashes, and final messages of sessions, some of which hinted at techniques of the expert C, without the program. The compiler had been frozen for days then.
+
+**1 January 2027, with the commitment and before the evaluation.** These additions are not in the packed file.
+
+*Compiler for C.* The text of 31 December says that the evaluation uses clang 23.1.5 from nixpkgs, as the main suite does. That is true only for the DGX Spark. On x86-64 the evaluation uses clang 23.1.5 from LLVM's own release, as `runner/setup_lean_ci.sh` and the rehearsal do.
+
+*The script for both machines* is [`eval.sh`](eval.sh). It installs the tools, builds the configurations, unpacks the suite, starts `blind/run.py` of the commit named in COMMITMENT.md, and saves encrypted copies of the results. It prints only counts and exit codes. The custodian wrote it after packing. The coordinator added one option, `small`, which measures all small inputs first: with the large input, the runner on the DGX Spark waits until the GPU is idle, and other work keeps it busy at the moment. The option changes the order of the measurements and nothing else.
+
+*One known program first.* Before the suite reaches a machine, the script builds and measures `divisor_sum` of the thirteen known programs there, to find faults of the machine. This is the first start of the runner, so on lean.ci it also fixes the CPU model. It is listed with the other starts, and its times are not used.

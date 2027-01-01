@@ -1,0 +1,4 @@
+Commitment to the blind suite, see PROTOCOL.md.
+SHA-256 of blind-suite.tar: 6e47d6b8d9e63843d3d5ba6da1d3a42b02653afc07c2674e3a9ae93ab2489bdb
+Size: 29992960 bytes
+Rules, instructions, runner, score script and configurations in it: commit e882105531b353421e8911e89e801312ff14c048
