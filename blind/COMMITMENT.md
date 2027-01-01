@@ -9,9 +9,15 @@ What is fixed, in the order of [PROTOCOL.md](PROTOCOL.md). Each entry was merged
 
 Both are in [`draw.txt`](draw.txt), and `draw.txt.ots` is its OpenTimestamps proof, from about 18:38 UTC on 27 December, 30 hours before the round. It is complete: the first of its Bitcoin blocks, 981876, is from 18:51 UTC that day. Check it with `ots verify blind/draw.txt.ots`. The secret bytes are published with the suite.
 
-## 2. The suite
+## 2. The suite, 1 January 2027
 
-Not yet. The additions of 31 December in [PROTOCOL.md](PROTOCOL.md) say what is still checked before the commitment.
+- SHA-256 of `blind-suite.tar`: `6e47d6b8d9e63843d3d5ba6da1d3a42b02653afc07c2674e3a9ae93ab2489bdb`
+- Size: 29,992,960 bytes
+- 24 new programs and 8 variants passed review. The minimum numbers are met: at least 20 new programs, two of each family, and 6 variants.
+
+The rules, instructions, runner, score script and configurations in it are those of commit `e882105531b353421e8911e89e801312ff14c048`. It also has all messages to the agents up to 11:02 UTC on 1 January. Later ones are published with the results.
+
+[`suite.txt`](suite.txt) has the SHA-256, the size and the commit, and `suite.txt.ots` is its OpenTimestamps proof, made on 1 January. Its Bitcoin block is not known yet; the complete proof replaces this one later.
 
 ## 3. The frozen commits, 28 December 2026
 
