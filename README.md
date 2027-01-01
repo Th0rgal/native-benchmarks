@@ -38,33 +38,39 @@ What lean-native is missing: [`GAPS.md`](GAPS.md).
 - C, Rust, Zig, stock Lean and the lean-native prototypes with switches in `runner/lanes.json` are built for the exact CPU. lean-native's default settings, used for the production configuration and the x86-64 hybrid one, build for a generic CPU of the architecture, and Rattle's ordinary code uses AVX2 at most. Rattle only runs on x86-64 Linux, so it has no DGX Spark times.
 - Each of the 11 rounds runs every version once, in rotating order, on pinned cores (the Cortex-X925 ones on the DGX Spark). One version runs twice per round to show the noise. All versions get huge pages. C, Rust and Zig use the allocator of the C library, and Lean programs bring their own (mimalloc); `ONLY=c_naive,c_naive_lean_alloc` builds and times naive C with that one, and `RESULTS.md` says where it matters.
 - A run disturbed by other work on the machine is discarded and repeated. On one core, other work only counts if the kernel had to take the program off its core for it. On several cores a run is discarded if tasks waited more than 2% of it on one core while other work ran that long on the pinned cores, because one late thread delays the others. For a GPU run, other work may take 2% of the pinned cores on average, because the driver's own threads run there too. On the DGX Spark that includes GPU work above 10% during large CPU cells, because the GPU shares its memory with the CPU. On the virtual machine it includes time taken by the host, and runs next to a neighbour that slows the pinned cores: a lean.ci VM has no cores of its own, so a small probe is timed before and after each run. It is compared with the fastest single CPU of the VM at any time of the run, so a neighbour that is there from the start is found too, unless it slows every CPU for the whole run; `compare.py` finds that if the repeat was quieter. The results of 2026-12-23 were measured before that probe existed. `MAX_OTHER_CORES`, `GPU_SHARE` and `RETRIES` change the limits; discarded runs are in the result files.
-- Where the linker puts a function in memory changes the time of short loops. Each published time is from one build, so it includes that luck. `runner/layouts.py` links every C and Lean program in 8 random function orders and times them with the small input on one core ([lean.ci](results/checks/lean-ci-code-layouts.json): lean-native `924b231`, [DGX Spark](results/checks/spark-code-layouts.json): `b790ca1`; files with a commit in their name in the same folder are from earlier versions). The table below has the medians over the random orders. Of lean-native's programs, the slowest order took up to 1.51 times as long as the fastest on lean.ci (`histogram`) and 1.44 times on the DGX Spark (`matmul`). On lean.ci stock Lean's `crc32c` varies by 1.32: the published build of lean-native is 2.42 times as fast as that of stock Lean, but 1.83 times over the random orders. So do not read a difference between two compiler commits, or a small one between two versions, as a better or worse compiler without a test of other orders.
+- Where the linker puts a function in memory changes the time of short loops. Each published time is from one build, so it includes that luck. `runner/layouts.py` links every C and Lean program in 8 random function orders and times them with the small input on one core ([lean.ci](results/checks/lean-ci-code-layouts.json), [DGX Spark](results/checks/spark-code-layouts.json), both lean-native `c04d2ba`; files with a commit in their name in the same folder are from earlier versions). The table below has the medians over the random orders. Of lean-native's programs, the slowest order took up to 1.18 times as long as the fastest on lean.ci and 1.57 times on the DGX Spark (`histogram` on both). On lean.ci stock Lean's `crc32c` varies by 1.33: the published build of lean-native is 1.69 times as fast as that of stock Lean, but 1.33 times over the random orders. So do not read a difference between two compiler commits, or a small one between two versions, as a better or worse compiler without a test of other orders.
 - Times on the two machines are not comparable with each other.
 
 ### Speed against stock Lean over random code layouts
 
-Stock Lean's time / lean-native's time (production, `924b231` on lean.ci and `b790ca1` on the DGX Spark), each the median of 8 random function orders; above 1, lean-native is faster. "Spread" is lean-native's slowest order / its fastest.
+Stock Lean's time / lean-native's time (production, `c04d2ba` on lean.ci and `c04d2ba` on the DGX Spark), each the median of 8 random function orders; above 1, lean-native is faster. "Spread" is lean-native's slowest order / its fastest.
 
 | Program | lean.ci | Spread | DGX Spark | Spread |
 |:--|--:|--:|--:|--:|
-| `divisor_sum` | 1.02 | 1.01 | 1.04 | 1.00 |
-| `walsh_hadamard` | 1.69 | 1.03 | 2.39 | 1.01 |
-| `max_subarray` | 1.48 | 1.02 | 1.72 | 1.00 |
-| `pipeline` | 8.71 | 1.03 | 1.04 | 1.19 |
-| `chacha20` | 1.87 | 1.04 | 1.53 | 1.03 |
-| `matmul` | 3.95 | 1.12 | 2.27 | 1.44 |
-| `life` | 2.50 | 1.03 | 2.01 | 1.01 |
-| `histogram` | 10.22 | 1.51 | 13.94 | 1.04 |
-| `compaction` | 1.02 | 1.10 | 0.95 | 1.05 |
-| `lower_bound` | 3.70 | 1.02 | 1.87 | 1.24 |
-| `crc32c` | 1.83 | 1.01 | 1.01 | 1.00 |
-| `nqueens` | 1.01 | 1.11 | 0.91 | 1.20 |
-| `expr_trees` | 0.96 | 1.13 | 1.00 | 1.03 |
-| Geometric mean | 2.20 | | 1.66 | |
+| `divisor_sum` | 1.01 | 1.00 | 1.04 | 1.00 |
+| `walsh_hadamard` | 1.68 | 1.00 | 2.39 | 1.01 |
+| `max_subarray` | 1.48 | 1.00 | 1.75 | 1.00 |
+| `pipeline` | 8.76 | 1.03 | 9.96 | 1.00 |
+| `chacha20` | 1.87 | 1.04 | 1.53 | 1.02 |
+| `matmul` | 3.96 | 1.11 | 1.83 | 1.34 |
+| `life` | 2.47 | 1.02 | 2.18 | 1.02 |
+| `histogram` | 132.73 | 1.18 | 110.47 | 1.57 |
+| `compaction` | 1.01 | 1.11 | 0.95 | 1.06 |
+| `lower_bound` | 3.71 | 1.01 | 3.17 | 1.03 |
+| `crc32c` | 1.33 | 1.00 | 1.34 | 1.01 |
+| `nqueens` | 1.01 | 1.12 | 0.91 | 1.20 |
+| `expr_trees` | 5.18 | 1.06 | 5.32 | 1.03 |
+| Geometric mean | 2.97 | | 2.77 | |
 
-The two machines are at different commits. The newer one, on lean.ci, joins the stages of `pipeline` into one loop ([#524](https://github.com/lfglabs-dev/lean-native/pull/524), [#530](https://github.com/lfglabs-dev/lean-native/pull/530)), repairs `lower_bound` ([#532](https://github.com/lfglabs-dev/lean-native/pull/532)) and computes four steps of the loop of `crc32c` at once ([#544](https://github.com/lfglabs-dev/lean-native/pull/544)). The commit on the DGX Spark has none of these. There [#526](https://github.com/lfglabs-dev/lean-native/pull/526) had lowered the gain of `lower_bound` from 3.18 to 1.87.
+Both machines are at the same commit. Against the rounds before (`924b231` on lean.ci, `b790ca1` on the DGX Spark), over the random orders:
 
-Of lean-native's thirteen programs on lean.ci, only `crc32c` is another file than in the round before (`f33b661`): it takes 0.52 of the time. The small changes of the other twelve are noise.
+- **Faster:** `histogram` takes 0.08 of the time on lean.ci and 0.13 on the DGX Spark, because its table is now filled in one pass ([#535](https://github.com/lfglabs-dev/lean-native/pull/535)). `expr_trees` takes 0.19 on both, because its passes are one walk ([#538](https://github.com/lfglabs-dev/lean-native/pull/538)). On the DGX Spark `pipeline` takes 0.10 (one loop, [#524](https://github.com/lfglabs-dev/lean-native/pull/524) and [#530](https://github.com/lfglabs-dev/lean-native/pull/530)), `lower_bound` 0.59 ([#532](https://github.com/lfglabs-dev/lean-native/pull/532)) and `crc32c` 0.76; lean.ci had the first two already.
+- **Slower:** `crc32c` takes 1.36 times as long on lean.ci. [#547](https://github.com/lfglabs-dev/lean-native/pull/547) changed the code that [#544](https://github.com/lfglabs-dev/lean-native/pull/544) had made for it. `matmul` takes 1.24 times as long on the DGX Spark, since #532.
+- **Still slower than stock Lean:** `nqueens` and `compaction` on the DGX Spark.
+
+With the source rewrites switched off (`--no-rewrites`), the same compiler builds the same file for ten of the thirteen programs. For the other three the rewrites make the published small input faster on lean.ci by 7.8 times (`pipeline`), 11.6 times (`histogram`) and 5.4 times (`expr_trees`) ([samples](results/checks/lean-ci-rewrites-on-off.json)).
+
+On lean.ci 11 of the 13 cells with eight cores have no result in this round, because other work on the host disturbed every try. They are marked as missing and not filled from older rounds.
 
 ## Run it
 
