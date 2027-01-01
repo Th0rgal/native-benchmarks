@@ -70,9 +70,9 @@ Against the round before on lean.ci (`1ad7ed1`), over the random orders:
 - **Unchanged:** the other twelve programs, within 1.3%.
 - **No clear gain over stock Lean:** `divisor_sum`, `compaction` and `nqueens`, which are within 2% of it.
 
-In the single builds of the main tables, `chacha20` and `walsh_hadamard` are more than 5% slower against naive C than in the round before (`PROGRESS.md`). Other work on the host slowed this run down, stock Lean in these two programs by 3 to 4%, and over the random orders both moved by about 1%.
+In the single builds of the main tables, `chacha20` and `walsh_hadamard` are more than 5% slower against naive C than in the round before (`PROGRESS.md`). Other work on the host slowed this run down, stock Lean in these two programs by 3 to 5%, and over the random orders both moved by about 1%.
 
-On the DGX Spark `nqueens` and `compaction` are slower than stock Lean.
+On the DGX Spark `nqueens` and `compaction` are slower than stock Lean, and against naive C `matmul` takes 1.38 times as long as in its best run (`4a3980b`, see `PROGRESS.md`).
 
 With the source rewrites switched off (`--no-rewrites`), the same compiler builds the same file for ten of the thirteen programs on both machines. For the other three, [`runner/ablation.py`](runner/ablation.py) measures how many times as fast the rewrites make the published build, on one core ([lean.ci](results/checks/lean-ci-rewrites-on-off.json), [DGX Spark](results/checks/spark-rewrites-on-off.json)):
 
@@ -84,7 +84,7 @@ With the source rewrites switched off (`--no-rewrites`), the same compiler build
 
 These are single builds without other code layouts, and disturbed runs were not repeated.
 
-On lean.ci none of the 13 cells with eight cores has a result in this round, because other work on the host disturbed every try. They are marked as missing and not filled from older rounds.
+On lean.ci none of the 13 cells with eight cores has a complete result in this round, because other work on the host disturbed too many tries. They are marked as missing and not filled from older rounds.
 
 ## Run it
 
