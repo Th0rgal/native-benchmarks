@@ -1,6 +1,7 @@
 #!/bin/bash
 # Runs the blind evaluation on one machine (lean.ci x86-64, or the DGX Spark). Written by the custodian on 1 January 2027, after the packing.
-# It prints only counts and exit codes. Names of programs, messages and results stay in $W/private (do not open it, and do not list its files or processes).
+# It prints only counts and exit codes. Names of programs, messages and results stay in $W/private and $W/nb/build, where the runner also writes the sources.
+# Do not open or list these two folders (so no ls -R, du or find in $W or $W/nb either), nor the processes during a run.
 # usage: bash blind-eval.sh keygen | tools | lanes | preflight | unpack FILE.age | run "REASON" [small] | again FILE.age | status | save | restore FILE.age
 # W is the work folder; on a replacement machine it must have the same path. Everything in $W/outbox may be copied; what is secret there is encrypted for the custodian.
 set -euo pipefail; umask 077; export LC_ALL=C
@@ -35,6 +36,8 @@ latest() { [ -e "$RES" ] || return 0; (cd "$NB"; python3 blind/cells.py "$RES") 
     tar -cf - -C "$W" --warning=no-file-changed private/result.json private/cells.txt private/run.log outbox/starts.txt | pack "latest-$A.tar.zst.age"; }
 log_start() { echo "$(date -u +%FT%TZ) | boot $(cut -c1-8 /proc/sys/kernel/random/boot_id) | $1" >> "$OUT/starts.txt"; }
 free() { ! flock -n "$W/lock" true || return 0; echo "a run is active already" >&2; exit 1; }
+same_host() { [ -e "$RES" ] || (cd "$NB/runner"; python3 -B -c 'import host,json,os,sys
+if json.load(open(sys.argv[1]))["host"] != {"arch": os.uname().machine, **host.describe()}: sys.exit("not the machine of the preflight, or another kernel: no start")' "$W/preflight.json"); } # later the runner itself compares with the result file
 start() { # goes on in the background, also after this shell has ended
     rm -f "$PRIV/exit"; setsid nohup bash "$ME" _run "$@" >> "$PRIV/run.log" 2>&1 < /dev/null & sleep 5; bash "$ME" status; }
 
@@ -68,7 +71,7 @@ unpack) "$T/age/age" -d -i "$PRIV/machine-key.txt" -o "$PRIV/blind-suite.tar" "$
     rm -rf "$PRIV/blind-suite"; tar -xf "$PRIV/blind-suite.tar" -C "$PRIV" blind-suite/suite blind-suite/MANIFEST.sha256
     (cd "$PRIV/blind-suite"; grep '  suite/' MANIFEST.sha256 | sha256sum --quiet -c - >/dev/null 2>&1; [ "$(find suite -type f | wc -l)" = "$(grep -c '  suite/' MANIFEST.sha256)" ])
     echo "the packed file has the committed SHA-256, and the suite is unpacked";;
-run) [ -n "${2:-}" ] || { echo 'give a reason, for example: run "first start"' >&2; exit 1; }; free; [[ ${3:-} =~ ^(small)?$ ]] || exit 1; log_start "$2${3:+ (only the small input)}"; start ${3:-};;  # small: only the small input first, for the DGX Spark while its GPU is busy; a later run goes on with the large one
+run) [ -n "${2:-}" ] || { echo 'give a reason, for example: run "first start"' >&2; exit 1; }; free; [[ ${3:-} =~ ^(small)?$ ]] || exit 1; same_host; log_start "$2${3:+ (only the small input)}"; start ${3:-};;  # small: only the small input first, for the DGX Spark while its GPU is busy; a later run goes on with the large one
 again) # the custodian's file, encrypted for this machine: {"cells": [...], "reason": "..."}
     free; "$T/age/age" -d -i "$PRIV/machine-key.txt" -o "$PRIV/again.json" "$2"; log_start "repeat, as the custodian's file $(sha256sum < "$2" | cut -c1-64) says"; start again;;
 _run) exec 9> "$W/lock"; flock -n 9 || exit 1; environment; cd "$NB"; echo "=== $(date -u +%FT%TZ)"
@@ -76,10 +79,10 @@ _run) exec 9> "$W/lock"; flock -n 9 || exit 1; environment; cd "$NB"; echo "=== 
     [ "${2:-}" != again ] || mapfile -d '' X < <(python3 -I -c 'import json,sys
 a=json.load(open(sys.argv[1]))
 for x in [y for c in a["cells"] for y in ("--again",c)]+["--reason",a["reason"]]: sys.stdout.write(x+"\0")' "$PRIV/again.json")
-    code=0; "${R[@]}" --build-only "${X[@]}" 9>&- || code=$?
+    code=0; "${R[@]}" --build-only "${X[@]}" || code=$?
     if [ $code = 0 ]; then binaries 9>&-; latest 9>&-
         (while sleep 600; do nice -n 19 taskset -c 0 bash "$ME" _latest || true; done) 9>&- & S=$!
-        "${R[@]}" "${Z[@]}" 9>&- || code=$?; pkill -P $S || true; kill $S 2>/dev/null || true; fi
+        "${R[@]}" "${Z[@]}" || code=$?; pkill -P $S || true; kill $S 2>/dev/null || true; fi
     latest 9>&-; echo $code > "$PRIV/exit";;
 _latest) latest;;
 save) latest; [ ! -e "$RES" ] || binaries; (cd "$OUT"; sha256sum -- * > "$W/outbox.sha256"; stat -c '%s %n' -- *);;
@@ -92,5 +95,5 @@ P
 restore) # on a replacement machine: first the binaries, then the latest state, both encrypted again by the custodian for this machine
     free; "$T/age/age" -d -i "$PRIV/machine-key.txt" "$2" | zstd -dc --long=27 | tar -xf - -C "$W" --exclude=outbox/starts.txt
     log_start "no start: state of an earlier machine restored from a file with SHA-256 $(sha256sum < "$2" | cut -c1-64)"; echo restored;;
-*) sed -n 2,5p "$ME"; exit 1;;
+*) sed -n 2,6p "$ME"; exit 1;;
 esac
