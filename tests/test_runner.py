@@ -318,4 +318,19 @@ class CheckAll(unittest.TestCase):
     def test_wrong_answers_and_crashes_are_told_apart(self):
         code, out = self.check(life="echo $1 0 8 1", matmul="kill -ILL $$"); self.assertEqual(code, 1)
         self.assertIn("life n=64  c_expert:MISMATCH c_expert-threads:MISMATCH\n", out); self.assertIn("matmul n=1  c_expert:CRASH(132) c_expert-threads:CRASH(132)\n", out)
+class Ablation(unittest.TestCase):
+    """runner/ablation.py: times are for one iteration, and the first iteration is not timed."""
+    def setUp(self): import ablation; self.a = ablation
+    def test_first_iteration_is_not_timed(self):
+        self.assertEqual(self.a.per_iteration(3000, 4), 1000); self.assertEqual(self.a.per_iteration(1000, 1), 1000)
+    def test_run_reads_the_output_of_a_program(self):
+        d = Path(tempfile.mkdtemp()); self.addCleanup(shutil.rmtree, d); f = d / "p"; f.write_text('#!/bin/sh\necho "1 0 7 $((1000 * ($2 - 1)))"\n'); f.chmod(0o755)
+        with mock.patch.object(self.a, "ONE", [CPU]): self.assertEqual([self.a.run(f, 5, k) for k in (2, 5, 2001)], [("7", 1000)] * 3)
+    def test_stored_gains_follow_from_the_samples(self):
+        for f in sorted((ROOT / "results/checks").glob("*rewrites-on-off.json")):
+            for p, e in json.loads(f.read_text())["programs"].items():
+                self.assertEqual(e["same_file"], not e["sizes"], p)
+                for s in e["sizes"].values():
+                    if "gain" in s: self.assertEqual({k: s[k] for k in ("rounds", "median_ns", "gain", "aa")}, {k: v for k, v in self.a.summary(s["samples_ns"], s["iterations"]).items() if k in ("rounds", "median_ns", "gain", "aa")}, p)
+
 if __name__ == "__main__": unittest.main()
