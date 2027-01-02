@@ -107,6 +107,11 @@ class Publish(unittest.TestCase):
     def test_a_prototype_that_is_merged_later_stays_what_it_was(self):
         with mock.patch.object(accept, "kind", lambda *a: "production"): d = publish.make()[0]
         self.assertEqual(d["machines"]["x86"]["lanes"]["lean_native_hybrid"]["kind"], "experimental")
+    def test_a_run_gets_todays_note_only_for_the_commit_it_measured(self):
+        new = [{"id": "lean_native", "label": "L", "kind": "production", "commit": "a" * 40, "arch": ["x86_64"], "note": "new"}]
+        with mock.patch.object(publish, "named", lambda *a: {"lean_native": {**new[0], "note": "old"}}), mock.patch.object(publish, "lanes_on", lambda *a: new):
+            for commit, note in (("a" * 40, "new"), ("b" * 40, "old")):
+                self.assertEqual(publish.described("s", "x86_64", {"lean_native": {"commit": commit}}), {"lean_native": {"label": "L", "note": note}})
     def test_only_the_versions_that_use_a_file_are_outdated_by_it(self):
         def outdated(f): t = self.d / f; old = t.read_text(); t.write_text(old + "\n"); m = publish.make()[0]["machines"]; t.write_text(old); return m["x86"]["outdated"], m["arm"]["outdated"]
         self.assertEqual(outdated("programs/matmul/expert.cu"), ({}, {"matmul": ["cuda"]}))

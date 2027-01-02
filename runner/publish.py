@@ -62,6 +62,10 @@ def named(suite, arch):
     """The configurations that lanes.json asked for when the run was made."""
     text = git("show", f"{suite}:runner/lanes.json", ok=(0, 128)).stdout  # nothing for a suite from before that file
     return {l["id"]: l for l in lanes_on(arch, text) if arch in l["arch"]} if text else {}
+def described(suite, arch, have):
+    """label, branch and note of each configuration: as in lanes.json when the run was made, but with today's note if it still names the commit that was measured."""
+    old, new = named(suite, arch), {l["id"]: l for l in lanes_on(arch)}
+    return {i: {**{k: v for k, v in old[i].items() if k in ("label", "branch", "note")}, **({"note": new[i]["note"]} if new.get(i, {}).get("commit") == l["commit"] and "note" in new[i] else {})} for i, l in have.items()}
 def ndebug(r, programs=PROGRAMS): return all("-DNDEBUG" in " ".join(r.get("commands", {}).get(f"{p}/lean_stock", [])) for p in programs)
 def sha(x): return isinstance(x, str) and re.fullmatch("[0-9a-f]{64}", x)
 def invalid(r, key):
@@ -163,9 +167,10 @@ def published(key, file, r, now):
     for i in have:
         for j in have:
             if i < j and (s := [p for p in PROGRAMS if r["binaries"].get(f"{p}/{i}") == r["binaries"].get(f"{p}/{j}") is not None]): same.setdefault(j, {})[i] = s
+    said = described(r["suite"], MACHINES[key][1], have)
     flags = {i: re.sub(r"\bmax_subarray\b", "<program>", " && ".join(c)) for k, c in r["commands"].items() for q, i in [k.split("/")] if q == "max_subarray"} | {i: re.sub(r"\bmatmul\b", "<program>", " && ".join(c)) for k, c in r["commands"].items() for q, i in [k.split("/")] if (q, i) == ("matmul", "cuda")}
     return {"file": file, "date": r["date"], "rounds": r["rounds"], "suite": r["suite"], "host": r["host"], "versions": r["versions"], "commands": flags,
-            "lanes": {i: {**{k: v for k, v in named(r["suite"], MACHINES[key][1])[i].items() if k in ("label", "branch", "note")}, **l, **({"same_program_as": same[i]} if i in same else {})} for i, l in have.items()},
+            "lanes": {i: {**said[i], **l, **({"same_program_as": same[i]} if i in same else {})} for i, l in have.items()},
             "outdated": outdated, "programs": {p: programs[p] for p in PROGRAMS}}
 def past(files_):
     """One entry per run with a production compiler, oldest first. Times of one entry come from one run."""
