@@ -69,7 +69,7 @@ The DGX Spark is at a newer commit than lean.ci, so the two columns are not from
 On the DGX Spark, against the round before (`c04d2ba`), over the random orders:
 
 - **Faster:** `divisor_sum` and `max_subarray` take 0.001 and 0.011 of the time. `crc32c` takes 0.63 ([#556](https://github.com/lfglabs-dev/lean-native/pull/556)), `matmul` 0.85 and `life` 0.96.
-- **Slower:** `compaction` and `nqueens` take 1.02 times as long. Stock Lean, which did not change, moved by 1.02 and 1.03 in the same test.
+- **Slower:** `compaction` and `nqueens` take 1.02 times as long. Stock Lean, which did not change, took as much longer in the same test.
 - **Still slower than stock Lean:** `nqueens` and `compaction`.
 - **Now with an answer:** the large inputs of `divisor_sum` and `max_subarray`, which took more than 20 s before. `walsh_hadamard`, `matmul` and `lower_bound` still have none.
 
