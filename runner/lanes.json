@@ -11,8 +11,13 @@
   "build": [
    "lean-native"
   ],
-  "note": "A commit on lean-native's main, without experimental switches and without prepared machine-code kernels (--no-kernel). It recognises a few patterns (several passes over the same data and, since commit 323bf2d, a search through all divisors or all segments) and puts in a better algorithm, with a proof that Lean checks. A program without such a pattern gains nothing from that.",
-  "commit": "9e0154f7de8c7d2bf61d4f553100fdb191f869ba"
+  "note": "A commit on lean-native's main, without experimental switches and without prepared machine-code kernels (--no-kernel). It recognises a few patterns (several passes over the same data, a search through all divisors or all segments and, since commit 9e0154f, a few others such as a search in a sorted array or a matrix product) and puts in a better algorithm, with a proof that Lean checks. A program without such a pattern gains nothing from that.",
+  "aarch64": {
+   "commit": "9e0154f7de8c7d2bf61d4f553100fdb191f869ba"
+  },
+  "x86_64": {
+   "commit": "323bf2d128c103403db7adc397f110e435bdd64e"
+  }
  },
  {
   "id": "lean_native_hybrid",
