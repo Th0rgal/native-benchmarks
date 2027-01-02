@@ -3,7 +3,7 @@
 "repository":"https://github.com/Th0rgal/native-benchmarks",
 "statistics":"ns is the median time of one run in nanoseconds; vs_naive and vs_expert are the median over rounds of the time divided by that of naive C and of the expert version in the same round, so below 1 is faster. Each is [median, low, high] with a sign-test interval of at least 95%.",
 "configurations":[
-{"id":"lean_native","label":"lean-native, LLVM only","kind":"production","note":"A commit on lean-native's main, without experimental switches. It is told not to replace any loop by a prepared kernel (--no-kernel)."},
+{"id":"lean_native","label":"lean-native, LLVM only","kind":"production","note":"A commit on lean-native's main, without experimental switches and without prepared machine-code kernels (--no-kernel). It recognises a few patterns, such as a search through all divisors, and puts in a better algorithm, with a proof that Lean checks. Such gains are large, but a program without the pattern gains nothing."},
 {"id":"lean_native_hybrid","label":"lean-native hybrid, LLVM + proved machine code","kind":"experimental","note":"The filter loop of compaction becomes machine code that is not made by LLVM. The rest is compiled by LLVM."},
 {"id":"lean_native_kernels","label":"lean-native, LLVM + specialised kernels","kind":"specialised","note":"A prototype that recognises some loops and replaces them by prepared kernels. Its gains are not general compiler gains."}
 ],

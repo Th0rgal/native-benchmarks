@@ -11,7 +11,7 @@
   "build": [
    "lean-native"
   ],
-  "note": "A commit on lean-native's main, without experimental switches. It is told not to replace any loop by a prepared kernel (--no-kernel).",
+  "note": "A commit on lean-native's main, without experimental switches and without prepared machine-code kernels (--no-kernel). It recognises a few patterns, such as a search through all divisors, and puts in a better algorithm, with a proof that Lean checks. Such gains are large, but a program without the pattern gains nothing.",
   "aarch64": {
    "commit": "323bf2d128c103403db7adc397f110e435bdd64e"
   },

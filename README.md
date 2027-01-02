@@ -64,16 +64,17 @@ Stock Lean's time / lean-native's time (production, `9ac8e71` on lean.ci and `32
 
 The DGX Spark is at a newer commit than lean.ci, so the two columns are not from the same compiler. Most of the difference between them is [#560](https://github.com/lfglabs-dev/lean-native/pull/560), which lean.ci does not have yet.
 
-**Two programs make most of the last jump.** Since #560, lean-native looks for the divisors of `divisor_sum` only up to √n, and finds the best segment of `max_subarray` in one pass instead of trying all of them. The Lean sources are unchanged. The compiler finds these patterns by itself, whatever the function is called, and Lean's kernel checks a proof that each new function gives the same results. But the rules were written when this suite was known, and a program that does not have the pattern gains nothing. On the DGX Spark the geometric mean over stock Lean is 7.06, and 3.37 without these two programs (`c04d2ba`: 2.77 and 3.16).
+**Two programs make most of the last jump.** Since #560, lean-native looks for the divisors of `divisor_sum` only up to √n, and finds the best segment of `max_subarray` in one pass instead of trying all of them. The Lean sources are unchanged. The compiler finds these patterns by itself, whatever the function is called, and Lean's kernel checks a proof that each new function gives the same results. But each of the two rules recognises one algorithm and puts in a prepared, proved routine, so this is no general loop optimisation. The rules were written when this suite was known, #560 itself reports gains only for programs of this suite, and a program that does not have the pattern gains nothing. On the DGX Spark the geometric mean over stock Lean is 7.06, and 3.37 without these two programs (`c04d2ba`: 2.77 and 3.16).
 
 On the DGX Spark, against the round before (`c04d2ba`), over the random orders:
 
 - **Faster:** `divisor_sum` and `max_subarray` take 0.001 and 0.011 of the time. `crc32c` takes 0.63 ([#556](https://github.com/lfglabs-dev/lean-native/pull/556)), `matmul` 0.85 and `life` 0.96.
 - **Slower:** `compaction` and `nqueens` take 1.02 times as long. Stock Lean, which did not change, took as much longer in the same test.
 - **Still slower than stock Lean:** `nqueens` and `compaction`.
+- **Still behind its best run:** `matmul`, which takes 1.11 times as long against naive C as with `4a3980b` (`PROGRESS.md`).
 - **Now with an answer:** the large inputs of `divisor_sum` and `max_subarray`, which took more than 20 s before. `walsh_hadamard`, `matmul` and `lower_bound` still have none.
 
-The CUDA times of `chacha20` and `matmul` are noisy in this round: two equal runs differ by 13%.
+The CUDA times are noisy in this round: two equal runs differ by 13 to 14% for `chacha20` and `matmul`, and by 8% for `compaction`.
 
 On lean.ci, against the round before (`1ad7ed1`), over the random orders:
 
@@ -92,7 +93,7 @@ With the source rewrites switched off (`--no-rewrites`), the same compiler build
 | `histogram` | 11.6 | 12.2 | 9.8 | 14.1 |
 | `expr_trees` | 5.4 | 6.7 | 5.3 | 7.8 |
 
-These are single builds without other code layouts, and disturbed runs were not repeated.
+These are single builds without other code layouts, and disturbed runs were not repeated. On the DGX Spark two equal runs of the large `histogram` and `expr_trees` differ by 5 to 6%.
 
 ## Run it
 
