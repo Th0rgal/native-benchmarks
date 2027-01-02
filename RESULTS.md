@@ -8,146 +8,146 @@ Rattle compiles the Rust source at `-O3` without proofs. Its Rust mode checks ev
 
 ## lean.ci virtual machine
 
-AMD Ryzen 9 9950X 16-Core Processor. Medians of 11 rounds in microseconds, measured on 2027-01-01 with suite `09d904c18217`. All samples, versions, commands and discarded runs are in [`results/runs/2027-01-01-5-lean-ci.json`](results/runs/2027-01-01-5-lean-ci.json).
+AMD Ryzen 9 9950X3D 16-Core Processor. Medians of 11 rounds in microseconds, measured on 2027-01-02 with suite `5819e969f0ef`. All samples, versions, commands and discarded runs are in [`results/runs/2027-01-02-2-lean-ci.json`](results/runs/2027-01-02-2-lean-ci.json).
 
-- lean-native LLVM only: `9ac8e711d6b5`, production, default settings
+- lean-native LLVM only: `323bf2d128c1`, production, default settings
 - hybrid (experimental): `29876c4e53da`, experimental, default settings
 - special kernels (prototype): `6c4d90d8921e`, specialised, built with `LEAN_NATIVE_E2=1` `LEAN_NATIVE_MARCH=native` `LEAN_NATIVE_RULES=1`
 
-The C times are with the allocator of the C library. With the one that Lean programs use, naive C differs clearly by more than 10% only here (measured separately: [data](results/checks/lean-ci-lean-allocator.json)):
+The C times are with the allocator of the C library. With the one that Lean programs use, naive C differs clearly by more than 10% only here (measured separately on another CPU, AMD Ryzen 9 9950X 16-Core Processor: [data](results/checks/lean-ci-lean-allocator.json)):
 
-- expr_trees, small input: C is 3.49x as fast with it. lean-native LLVM only is 30.47x as fast as C in the table below, and about 8.74x as fast as C with Lean's allocator.
-- expr_trees, large input: C is 1.90x as fast with it. lean-native LLVM only is 25.68x as fast as C in the table below, and about 13.49x as fast as C with Lean's allocator.
+- expr_trees, small input: C is 3.49x as fast with it. lean-native LLVM only is 31.50x as fast as C in the table below, and about 9.04x as fast as C with Lean's allocator.
+- expr_trees, large input: C is 1.90x as fast with it. lean-native LLVM only is 26.95x as fast as C in the table below, and about 14.15x as fast as C with Lean's allocator.
 
 ### Small inputs, 1 core
 
 | Program | n | C | Rust | Zig | Rattle | Lean | lean-native LLVM only | hybrid (experimental) | special kernels (prototype) | Python | expert C | LLVM only / expert |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| divisor_sum | 1,000,000 | 1,133 | 1,131 | 1,133 | 1,135 | 1,139 | 1,138 | 1,197 | 0.10 | 18,704 | 0.09 | 12,049.9x |
-| walsh_hadamard | 1,024 | 40.58 | 40.38 | 302 | 281 | 1,653 | 959 | 1,442 | 0.46 | 40,580 | 0.14 | 6,640.5x |
-| max_subarray | 2,000 | 590 | 1,135 | 582 | 1,117 | 1,625 | 1,133 | 1,401 | 0.19 | 29,755 | 0.16 | 7,134.5x |
-| pipeline | 100,000 | 169 | 182 | 189 | 188 | 434 | 53.85 | 483 | 4.06 | 9,374 | 3.55 | 15.2x |
-| chacha20 | 16,384 | 28.05 | 35.34 | 30.51 | 19.63 | 158 | 88.72 | 118 | 1.74 | 11,768 | 1.63 | 54.6x |
-| matmul | 96 | 168 | 369 | 152 | 211 | 2,105 | 464 | 2,470 | 12.52 | 50,671 | 9.55 | 48.6x |
-| life | 64 | 269 | 348 | 222 | 443 | 1,574 | 640 | 1,332 | 0.29 | 19,409 | 0.11 | 5,733.2x |
-| histogram | 16,384 | 116 | 42.01 | 612 | 24.80 | 2,591 | 20.75 | 3,050 | 2.33 | 22,074 | 2.59 | 8.0x |
-| compaction | 100,000 | 257 | 251 | 254 | 250 | 317 | 297 | 12.64 | 8.19 | 2,206 | 4.21 | 70.4x |
-| lower_bound | 4,096 | 426 | 426 | 426 | 217 | 1,640 | 441 | 1,589 | 4.25 | 23,112 | 3.71 | 118.8x |
-| crc32c | 16,384 | 24.56 | 25.12 | 23.71 | 75.75 | 98.48 | 37.14 | 76.58 | 0.24 | 5,239 | 0.22 | 172.2x |
-| nqueens | 7 | 4.88 | 5.00 | 4.98 | 6.68 | 9.98 | 9.52 | 10.42 | 0.34 | 277 | 0.35 | 27.3x |
-| expr_trees | 10 | 176 | 241 | 197 | 75.20 | 26.04 | 5.77 | 28.38 | 0.78 | 828 | 0.97 | 6.0x |
+| divisor_sum | 1,000,000 | 1,092 | 1,090 | 1,091 | 1,094 | 1,104 | 0.97 | 1,146 | 0.10 | 19,091 | 0.09 | 10.5x |
+| walsh_hadamard | 1,024 | 39.82 | 40.66 | 293 | 275 | 1,611 | 923 | 1,417 | 0.46 | 38,715 | 0.14 | 6,510.8x |
+| max_subarray | 2,000 | 566 | 1,091 | 565 | 1,092 | 1,574 | 7.64 | 1,351 | 0.18 | 29,815 | 0.15 | 49.9x |
+| pipeline | 100,000 | 166 | 181 | 189 | 187 | 427 | 53.07 | 474 | 4.03 | 9,363 | 3.48 | 15.2x |
+| chacha20 | 16,384 | 27.00 | 32.91 | 29.46 | 18.88 | 152 | 82.71 | 115 | 1.67 | 11,659 | 1.56 | 53.1x |
+| matmul | 96 | 167 | 369 | 152 | 207 | 2,126 | 469 | 2,494 | 12.48 | 50,957 | 9.63 | 48.7x |
+| life | 64 | 264 | 341 | 223 | 433 | 1,566 | 627 | 1,314 | 0.34 | 19,482 | 0.11 | 5,690.7x |
+| histogram | 16,384 | 117 | 41.83 | 615 | 24.66 | 2,615 | 20.98 | 3,043 | 2.39 | 22,366 | 2.57 | 8.2x |
+| compaction | 100,000 | 258 | 248 | 253 | 246 | 327 | 313 | 12.42 | 6.96 | 2,027 | 3.68 | 85.0x |
+| lower_bound | 4,096 | 418 | 420 | 417 | 214 | 1,631 | 436 | 1,568 | 4.27 | 22,618 | 3.69 | 118.3x |
+| crc32c | 16,384 | 24.41 | 25.45 | 24.48 | 77.94 | 101 | 38.85 | 81.28 | 0.25 | 5,283 | 0.22 | 177.8x |
+| nqueens | 7 | 4.73 | 4.88 | 4.85 | 6.54 | 9.72 | 9.06 | 10.06 | 0.34 | 269 | 0.34 | 26.4x |
+| expr_trees | 10 | 178 | 246 | 198 | 76.05 | 25.86 | 5.65 | 28.47 | 0.78 | 835 | 0.95 | 6.0x |
 
 ### Large inputs, 1 core
 
 | Program | n | C | Rust | Zig | Rattle | Lean | lean-native LLVM only | hybrid (experimental) | special kernels (prototype) | expert C | LLVM only / expert |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| divisor_sum | 1,000,000,000,000 | – | – | – | – | – | – | – | 35.41 | 0.78 | – |
-| walsh_hadamard | 1,048,576 | – | – | – | – | – | – | – | 600 | 266 | – |
-| max_subarray | 16,777,216 | – | – | – | – | – | – | – | 3,893 | 1,999 | – |
-| pipeline | 16,777,216 | 34,748 | 35,800 | 35,125 | 75,864 | 78,186 | 9,002 | 84,217 | 1,629 | 1,526 | 5.9x |
-| chacha20 | 67,108,864 | 116,004 | 141,231 | 122,499 | 101,333 | 631,809 | 336,905 | 472,108 | 6,695 | 6,738 | 50.0x |
-| matmul | 2,048 | – | – | – | – | – | – | – | 79,114 | 71,768 | – |
-| life | 4,096 | 1,052,305 | 1,377,009 | 868,273 | 1,751,853 | 6,375,334 | 2,566,412 | 5,386,812 | 1,527 | 1,060 | 2,422.0x |
-| histogram | 67,108,864 | – | – | – | – | – | 87,953 | – | 9,730 | 9,401 | 9.4x |
-| compaction | 16,777,216 | 38,981 | 37,492 | 38,536 | 46,227 | 53,897 | 48,951 | 6,077 | 3,911 | 2,833 | 17.3x |
-| lower_bound | 4,194,304 | – | – | – | – | – | – | – | 43,682 | 31,813 | – |
-| crc32c | 67,108,864 | 98,013 | 97,610 | 98,319 | 312,098 | 397,373 | 154,495 | 309,294 | 1,925 | 1,393 | 110.9x |
-| nqueens | 14 | – | – | – | – | – | 2,764,205 | 2,760,344 | 51,106 | 39,082 | 70.7x |
-| expr_trees | 20 | 230,995 | 309,862 | 269,614 | 189,588 | 55,690 | 8,994 | 57,106 | 4,421 | 2,503 | 3.6x |
+| divisor_sum | 1,000,000,000,000 | – | – | – | – | – | 954 | – | 35.31 | 0.79 | 1,213.1x |
+| walsh_hadamard | 1,048,576 | – | – | – | – | – | – | – | 572 | 263 | – |
+| max_subarray | 16,777,216 | – | – | – | – | – | 57,005 | – | 3,849 | 2,339 | 24.4x |
+| pipeline | 16,777,216 | 33,907 | 35,202 | 34,205 | 79,088 | 79,053 | 9,653 | 84,572 | 1,490 | 1,494 | 6.5x |
+| chacha20 | 67,108,864 | 112,095 | 138,120 | 119,217 | 101,506 | 642,279 | 336,775 | 469,735 | 6,705 | 6,779 | 49.7x |
+| matmul | 2,048 | – | – | – | – | – | – | – | 73,167 | 64,376 | – |
+| life | 4,096 | 1,043,791 | 1,379,213 | 867,836 | 1,747,932 | 6,347,194 | 2,557,357 | 5,328,339 | 1,584 | 1,009 | 2,535.5x |
+| histogram | 67,108,864 | – | – | – | – | – | 87,508 | – | 9,535 | 9,993 | 8.8x |
+| compaction | 16,777,216 | 41,033 | 39,123 | 40,427 | 47,572 | 55,051 | 52,512 | 5,679 | 3,349 | 2,511 | 20.9x |
+| lower_bound | 4,194,304 | – | – | – | – | – | – | – | 48,528 | 31,885 | – |
+| crc32c | 67,108,864 | 101,059 | 101,346 | 101,352 | 319,993 | 405,594 | 159,781 | 316,467 | 1,723 | 1,405 | 113.8x |
+| nqueens | 14 | – | – | – | – | – | 2,819,555 | 2,807,285 | 51,074 | 39,371 | 71.6x |
+| expr_trees | 20 | 234,991 | 314,787 | 273,252 | 194,634 | 54,598 | 8,720 | 55,507 | 3,901 | 1,950 | 4.5x |
 
 ### Large inputs, 8 cores
 
-No times for any program: other work on the machine disturbed too many runs.
+No times for walsh_hadamard, max_subarray, pipeline, chacha20, matmul, life, histogram, compaction, crc32c, nqueens, expr_trees: other work on the machine disturbed too many runs.
 
-| Program | n | LLVM only / expert |
-|:--|--:|--:|
-| divisor_sum | 1,000,000,000,000 | – |
-| walsh_hadamard | 1,048,576 | – |
-| max_subarray | 16,777,216 | – |
-| pipeline | 16,777,216 | – |
-| chacha20 | 67,108,864 | – |
-| matmul | 2,048 | – |
-| life | 4,096 | – |
-| histogram | 67,108,864 | – |
-| compaction | 16,777,216 | – |
-| lower_bound | 4,194,304 | – |
-| crc32c | 67,108,864 | – |
-| nqueens | 14 | – |
-| expr_trees | 20 | – |
+| Program | n | lean-native LLVM only | special kernels (prototype) | expert C | LLVM only / expert |
+|:--|--:|--:|--:|--:|--:|
+| divisor_sum | 1,000,000,000,000 | 890 | 34.67 | 0.73 | 1,220.4x |
+| walsh_hadamard | 1,048,576 | – | – | – | – |
+| max_subarray | 16,777,216 | – | – | – | – |
+| pipeline | 16,777,216 | – | – | – | – |
+| chacha20 | 67,108,864 | – | – | – | – |
+| matmul | 2,048 | – | – | – | – |
+| life | 4,096 | – | – | – | – |
+| histogram | 67,108,864 | – | – | – | – |
+| compaction | 16,777,216 | – | – | – | – |
+| lower_bound | 4,194,304 | – | 44,634 | 4,092 | – |
+| crc32c | 67,108,864 | – | – | – | – |
+| nqueens | 14 | – | – | – | – |
+| expr_trees | 20 | – | – | – | – |
 
 ## NVIDIA DGX Spark (GB10)
 
-10x Cortex-X925 + 10x Cortex-A725. Medians of 11 rounds in microseconds, measured on 2027-01-02 with suite `5819e969f0ef`. All samples, versions, commands and discarded runs are in [`results/runs/2027-01-02-1-spark.json`](results/runs/2027-01-02-1-spark.json).
+10x Cortex-X925 + 10x Cortex-A725. Medians of 11 rounds in microseconds, measured on 2027-01-02 with suite `7c859c3151d4`. All samples, versions, commands and discarded runs are in [`results/runs/2027-01-02-3-spark.json`](results/runs/2027-01-02-3-spark.json).
 
-- lean-native LLVM only: `323bf2d128c1`, production, default settings
+- lean-native LLVM only: `9e0154f7de8c`, production, default settings
 - hybrid (experimental): `b5a59fc6cc89`, experimental, default settings
 - special kernels (prototype): `6c4d90d8921e`, specialised, built with `LEAN_NATIVE_E2=1` `LEAN_NATIVE_MARCH=native` `LEAN_NATIVE_RULES=1`
 
 The C times are with the allocator of the C library. With the one that Lean programs use, naive C differs clearly by more than 10% only here (measured separately: [data](results/checks/spark-lean-allocator.json)):
 
-- expr_trees, small input: C is 1.64x as fast with it. lean-native LLVM only is 29.68x as fast as C in the table below, and about 18.07x as fast as C with Lean's allocator.
-- expr_trees, large input: C is 1.39x as fast with it. lean-native LLVM only is 30.69x as fast as C in the table below, and about 22.11x as fast as C with Lean's allocator.
+- expr_trees, small input: C is 1.64x as fast with it. lean-native LLVM only is 29.04x as fast as C in the table below, and about 17.67x as fast as C with Lean's allocator.
+- expr_trees, large input: C is 1.39x as fast with it. lean-native LLVM only is 30.62x as fast as C in the table below, and about 22.06x as fast as C with Lean's allocator.
 
 ### Small inputs, 1 core
 
 | Program | n | C | Rust | Zig | Lean | lean-native LLVM only | hybrid (experimental) | special kernels (prototype) | Python | expert C | LLVM only / expert |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| divisor_sum | 1,000,000 | 922 | 913 | 1,561 | 1,634 | 1.50 | 1,632 | 0.27 | 33,412 | 0.16 | 9.3x |
-| walsh_hadamard | 1,024 | 178 | 178 | 463 | 1,257 | 520 | 1,418 | 0.65 | 55,603 | 0.26 | 2,032.7x |
-| max_subarray | 2,000 | 1,039 | 1,061 | 1,039 | 1,816 | 11.23 | 2,028 | 0.48 | 54,603 | 0.24 | 47.7x |
-| pipeline | 100,000 | 112 | 144 | 157 | 496 | 49.70 | 547 | 14.34 | 13,983 | 9.81 | 5.1x |
-| chacha20 | 16,384 | 17.74 | 40.89 | 21.19 | 158 | 103 | 293 | 4.58 | 14,739 | 3.47 | 29.8x |
-| matmul | 96 | 167 | 332 | 182 | 2,019 | 995 | 4,274 | 46.55 | 70,372 | 18.03 | 55.1x |
-| life | 64 | 291 | 388 | 243 | 1,491 | 655 | 1,545 | 0.93 | 27,969 | 0.64 | 1,023.8x |
-| histogram | 16,384 | 560 | 198 | 1,090 | 2,829 | 21.16 | 3,278 | 4.54 | 30,191 | 4.40 | 4.8x |
-| compaction | 100,000 | 157 | 150 | 156 | 249 | 256 | 20.13 | 256 | 2,929 | 11.41 | 22.4x |
-| lower_bound | 4,096 | 548 | 549 | 546 | 1,962 | 610 | 2,109 | 6.95 | 37,672 | 3.28 | 185.7x |
-| crc32c | 16,384 | 29.43 | 29.44 | 29.51 | 107 | 48.37 | 107 | 1.82 | 7,135 | 0.19 | 254.9x |
-| nqueens | 7 | 5.78 | 5.60 | 6.95 | 12.00 | 13.22 | 15.88 | 0.58 | 323 | 0.49 | 27.2x |
-| expr_trees | 10 | 160 | 225 | 174 | 27.25 | 5.40 | – | 1.82 | 1,216 | 1.06 | 5.1x |
+| divisor_sum | 1,000,000 | 918 | 915 | 1,562 | 1,633 | 1.50 | 1,624 | 0.26 | 32,280 | 0.15 | 10.3x |
+| walsh_hadamard | 1,024 | 178 | 177 | 467 | 1,251 | 13.79 | 1,439 | 0.65 | 54,480 | 0.26 | 53.9x |
+| max_subarray | 2,000 | 1,037 | 1,061 | 1,038 | 1,817 | 11.25 | 2,026 | 0.49 | 53,111 | 0.24 | 47.8x |
+| pipeline | 100,000 | 111 | 143 | 157 | 488 | 49.74 | 540 | 14.14 | 13,707 | 9.77 | 5.1x |
+| chacha20 | 16,384 | 17.27 | 41.09 | 21.14 | 157 | 55.99 | 288 | 4.56 | 14,439 | 3.42 | 16.4x |
+| matmul | 96 | 166 | 327 | 179 | 1,999 | 168 | 4,220 | 46.07 | 68,050 | 17.74 | 9.5x |
+| life | 64 | 288 | 388 | 241 | 1,471 | 644 | 1,517 | 0.92 | 27,500 | 0.64 | 1,013.8x |
+| histogram | 16,384 | 549 | 195 | 1,077 | 2,808 | 20.92 | 3,236 | 4.49 | 29,574 | 4.28 | 4.9x |
+| compaction | 100,000 | 157 | 150 | 156 | 247 | 256 | 19.83 | 257 | 2,871 | 11.28 | 22.7x |
+| lower_bound | 4,096 | 546 | 547 | 546 | 1,960 | 99.87 | 2,103 | 6.92 | 36,451 | 3.28 | 30.4x |
+| crc32c | 16,384 | 29.43 | 29.49 | 29.49 | 107 | 7.26 | 107 | 1.86 | 6,984 | 0.19 | 38.3x |
+| nqueens | 7 | 5.83 | 5.49 | 6.56 | 12.23 | 13.06 | 15.52 | 0.58 | 322 | 0.50 | 26.3x |
+| expr_trees | 10 | 161 | 225 | 174 | 26.97 | 5.54 | – | 1.83 | 1,220 | 1.05 | 5.3x |
 
 ### Large inputs, 1 core
 
 | Program | n | C | Rust | Zig | Lean | lean-native LLVM only | hybrid (experimental) | special kernels (prototype) | expert C | LLVM only / expert |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| divisor_sum | 1,000,000,000,000 | – | – | – | – | 1,944 | – | 135 | 0.83 | 2,336.6x |
-| walsh_hadamard | 1,048,576 | – | – | – | – | – | – | 1,375 | 619 | – |
-| max_subarray | 16,777,216 | – | – | – | – | 86,810 | – | 4,389 | 2,238 | 38.8x |
-| pipeline | 16,777,216 | 23,497 | 28,693 | 27,726 | 90,610 | 9,831 | 98,437 | 2,775 | 2,160 | 4.6x |
-| chacha20 | 67,108,864 | 70,976 | 166,067 | 86,648 | 639,212 | 420,687 | 1,175,285 | 18,977 | 14,029 | 30.0x |
-| matmul | 2,048 | – | – | – | – | – | – | 392,738 | 138,750 | – |
-| life | 4,096 | 1,136,878 | 1,549,162 | 957,272 | 6,071,231 | 2,626,972 | 6,200,636 | 4,455 | 2,648 | 992.0x |
-| histogram | 67,108,864 | – | – | – | – | 82,920 | – | 18,322 | 16,051 | 5.2x |
-| compaction | 16,777,216 | 25,953 | 25,210 | 26,417 | 43,247 | 45,017 | 5,530 | 45,171 | 2,640 | 17.1x |
-| lower_bound | 4,194,304 | – | – | – | – | – | – | 48,996 | 30,634 | – |
-| crc32c | 67,108,864 | 120,885 | 120,872 | 120,873 | 438,296 | 198,329 | 437,718 | 6,777 | 1,879 | 105.5x |
-| nqueens | 14 | – | – | – | – | 2,936,717 | 3,200,219 | 61,667 | 44,083 | 66.6x |
-| expr_trees | 20 | 191,798 | 272,468 | 215,939 | 45,849 | 6,249 | – | 3,004 | 2,551 | 2.4x |
+| divisor_sum | 1,000,000,000,000 | – | – | – | – | 1,945 | – | 136 | 0.75 | 2,586.3x |
+| walsh_hadamard | 1,048,576 | – | – | – | – | 24,194 | – | 1,362 | 621 | 38.9x |
+| max_subarray | 16,777,216 | – | – | – | – | 86,154 | – | 4,288 | 2,176 | 39.6x |
+| pipeline | 16,777,216 | 23,382 | 28,605 | 27,421 | 89,512 | 9,527 | 97,466 | 2,702 | 2,102 | 4.5x |
+| chacha20 | 67,108,864 | 71,005 | 166,552 | 86,640 | 639,043 | 230,060 | 1,174,590 | 18,956 | 14,020 | 16.4x |
+| matmul | 2,048 | – | – | – | – | 2,025,945 | – | 392,110 | 138,510 | 14.6x |
+| life | 4,096 | 1,136,925 | 1,549,835 | 957,349 | 6,078,483 | 2,627,752 | 6,199,641 | 4,389 | 2,657 | 989.0x |
+| histogram | 67,108,864 | – | – | – | – | 82,954 | – | 18,308 | 16,070 | 5.2x |
+| compaction | 16,777,216 | 25,974 | 25,298 | 26,502 | 43,302 | 45,227 | 5,673 | 45,289 | 2,666 | 17.0x |
+| lower_bound | 4,194,304 | – | – | – | – | 484,560 | – | 49,478 | 31,622 | 15.3x |
+| crc32c | 67,108,864 | 120,801 | 120,869 | 120,872 | 438,190 | 30,080 | 437,525 | 6,848 | 1,945 | 15.5x |
+| nqueens | 14 | – | – | – | – | 2,936,429 | 3,201,279 | 61,723 | 44,079 | 66.6x |
+| expr_trees | 20 | 191,712 | 273,101 | 215,834 | 45,876 | 6,260 | – | 3,020 | 2,610 | 2.4x |
 
 ### Large inputs, 10 cores
 
 | Program | n | lean-native LLVM only | hybrid (experimental) | special kernels (prototype) | expert C | LLVM only / expert |
 |:--|--:|--:|--:|--:|--:|--:|
-| divisor_sum | 1,000,000,000,000 | 1,814 | – | 134 | 0.84 | 2,172.2x |
-| walsh_hadamard | 1,048,576 | – | – | 1,076 | 318 | – |
-| max_subarray | 16,777,216 | 85,337 | – | 4,246 | 411 | 207.5x |
-| pipeline | 16,777,216 | 9,845 | 99,412 | 2,790 | 484 | 20.4x |
-| chacha20 | 67,108,864 | 416,241 | 1,167,933 | 18,913 | 1,863 | 223.4x |
-| matmul | 2,048 | – | – | 384,347 | 18,181 | – |
-| life | 4,096 | 2,602,801 | 6,205,324 | 4,212 | 341 | 7,621.8x |
-| histogram | 67,108,864 | 82,237 | – | 18,176 | 1,621 | 50.7x |
-| compaction | 16,777,216 | 44,093 | 5,209 | 44,396 | 1,118 | 39.5x |
-| lower_bound | 4,194,304 | – | – | 38,444 | 3,650 | – |
-| crc32c | 67,108,864 | 195,547 | 433,017 | 6,639 | 652 | 300.1x |
-| nqueens | 14 | 2,907,839 | 3,155,832 | 61,289 | 4,487 | 648.1x |
-| expr_trees | 20 | 5,879 | – | 2,659 | 660 | 8.9x |
+| divisor_sum | 1,000,000,000,000 | 1,814 | – | 134 | 0.81 | 2,240.3x |
+| walsh_hadamard | 1,048,576 | 23,930 | – | 1,051 | 315 | 76.0x |
+| max_subarray | 16,777,216 | 84,367 | – | 4,177 | 408 | 206.6x |
+| pipeline | 16,777,216 | 9,366 | 95,764 | 2,646 | 479 | 19.5x |
+| chacha20 | 67,108,864 | 227,631 | 1,164,565 | 18,675 | 1,864 | 122.1x |
+| matmul | 2,048 | 1,780,945 | – | 385,581 | 18,013 | 98.9x |
+| life | 4,096 | 2,618,984 | 6,155,685 | 4,277 | 336 | 7,797.7x |
+| histogram | 67,108,864 | 82,092 | – | 18,306 | 1,624 | 50.5x |
+| compaction | 16,777,216 | 44,007 | 5,203 | 44,158 | 1,120 | 39.3x |
+| lower_bound | 4,194,304 | 396,882 | – | 39,942 | 3,671 | 108.1x |
+| crc32c | 67,108,864 | 30,076 | 435,629 | 6,831 | 673 | 44.7x |
+| nqueens | 14 | 2,918,877 | 3,203,812 | 61,791 | 4,497 | 649.0x |
+| expr_trees | 20 | 6,015 | – | 2,695 | 666 | 9.0x |
 
 ### Large inputs, GPU
 
 | Program | n | CUDA C | LLVM only / expert |
 |:--|--:|--:|--:|
-| chacha20 | 67,108,864 | 4,387 | – |
-| matmul | 2,048 | 4,702 | – |
-| life | 4,096 | 1,841 | – |
-| histogram | 67,108,864 | 2,693 | – |
-| compaction | 16,777,216 | 3,098 | – |
+| chacha20 | 67,108,864 | 4,849 | – |
+| matmul | 2,048 | 4,934 | – |
+| life | 4,096 | 1,658 | – |
+| histogram | 67,108,864 | 2,362 | – |
+| compaction | 16,777,216 | 3,203 | – |
